@@ -26,6 +26,7 @@ export function AccountBasicsForm({
   initialProvinceId,
   showDisplayName,
   showLocation = true,
+  profileHost,
 }: {
   initialName: string | null;
   initialUsername: string | null;
@@ -34,6 +35,8 @@ export function AccountBasicsForm({
   showDisplayName: boolean;
   /** Off where the page below asks for its own province and ward. */
   showLocation?: boolean;
+  /** The site's own host, for the example profile link in the hint. */
+  profileHost: string;
 }) {
   const t = useTranslations("dashboardSettings.profile.basics");
   const [name, setName] = useState(initialName ?? "");
@@ -224,7 +227,9 @@ export function AccountBasicsForm({
             <XCircle className="size-4 text-danger" />
           ) : null}
         </div>
-        <p className="text-body-sm text-text-tertiary">{t("usernameHint")}</p>
+        <p className="text-body-sm text-text-tertiary">
+          {t("usernameHint", { host: profileHost })}
+        </p>
         {usernameStatus === "saved" ? (
           <p className="text-body-sm text-success" role="status">
             {t("usernameSaved")}

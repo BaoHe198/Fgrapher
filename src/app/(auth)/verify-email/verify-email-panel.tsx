@@ -260,7 +260,7 @@ export function ResendVerificationForm({
         type="email"
         required
         autoComplete="email"
-        placeholder="you@studio.com"
+        placeholder={t("emailPlaceholder")}
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />

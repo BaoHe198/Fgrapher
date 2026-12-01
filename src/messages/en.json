@@ -243,6 +243,7 @@
     "pointVerified": "Identity verified",
     "pointReviews": "Real reviews after the shoot",
     "pointFree": "Free to book",
+    "trustLine": "Every artist is identity-verified",
     "searchPh": "Search artists or studios",
     "city": "Ho Chi Minh City",
     "cta": "Search",
@@ -803,6 +804,7 @@
       "title": "Welcome back",
       "subtitle": "Sign in to manage your bookings and portfolio.",
       "emailLabel": "Email",
+      "emailPlaceholder": "you@email.com",
       "passwordLabel": "Password",
       "rememberMe": "Remember me",
       "forgotPassword": "Forgot password?",
@@ -834,6 +836,7 @@
       "fullNameLabel": "Full name",
       "fullNamePlaceholder": "Jordan Rivera",
       "emailLabel": "Email",
+      "emailPlaceholder": "you@email.com",
       "dobLabel": "Date of birth",
       "passwordLabel": "Password",
       "passwordPlaceholder": "At least 8 characters",
@@ -861,6 +864,7 @@
       "title": "Reset your password",
       "subtitle": "Enter your email and we'll send you a reset link.",
       "emailLabel": "Email",
+      "emailPlaceholder": "you@email.com",
       "submit": "Send reset link"
     },
     "resetPassword": {
@@ -1323,6 +1327,7 @@
       "invalidBody": "This link is wrong or has already been used. Enter your email to get a new one.",
       "missingToken": "This link has no verification code. Open the link from your email again, or request a new one.",
       "emailLabel": "Email",
+      "emailPlaceholder": "you@email.com",
       "resend": "Resend link",
       "resending": "Sending...",
       "resendSent": "If this address needs verifying, we've sent a new link.",
@@ -3403,7 +3408,7 @@
       "basics": {
         "displayNameLabel": "Display name",
         "usernameLabel": "Username",
-        "usernameHint": "Used for your profile link (e.g. fgrapher.vn/profile/yourname) — unaccented letters, numbers and underscores only. The name customers see, accents and all, goes in the name field, not here.",
+        "usernameHint": "Used for your profile link (e.g. {host}/profile/yourname) — unaccented letters, numbers and underscores only. The name customers see, accents and all, goes in the name field, not here.",
         "usernameTaken": "That username is taken",
         "usernameTooShort": "Usernames need at least 3 characters",
         "usernameTooLong": "Usernames can be at most 30 characters",
@@ -6059,6 +6064,9 @@
       "sentPhoto": "Sent a photo",
       "sentBooking": "Sent a booking request",
       "now": "now",
+      "minutesAgo": "{count}m",
+      "hoursAgo": "{count}h",
+      "daysAgo": "{count}d",
       "yesterday": "Yesterday"
     },
     "environmentBanner": {

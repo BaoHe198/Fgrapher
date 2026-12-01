@@ -30,19 +30,27 @@ export interface ConversationSummary {
   unreadCount: number;
 }
 
+// The units come from the catalogue: "3d" is English shorthand, and in
+// Vietnamese the list reads "3 ngày".
 function relativeTime(
   dateIso: string,
-  labels: { now: string; yesterday: string },
+  labels: {
+    now: string;
+    yesterday: string;
+    minutes: (count: number) => string;
+    hours: (count: number) => string;
+    days: (count: number) => string;
+  },
 ) {
   const diffMs = Date.now() - new Date(dateIso).getTime();
   const minutes = Math.floor(diffMs / 60_000);
   if (minutes < 1) return labels.now;
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return labels.minutes(minutes);
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return labels.hours(hours);
   const days = Math.floor(hours / 24);
   if (days === 1) return labels.yesterday;
-  if (days < 7) return `${days}d`;
+  if (days < 7) return labels.days(days);
   return formatDayMonth(dateIso);
 }
 
@@ -167,6 +175,9 @@ export function ConversationList({
                       {relativeTime(conversation.lastMessageAt, {
                         now: t("now"),
                         yesterday: t("yesterday"),
+                        minutes: (count) => t("minutesAgo", { count }),
+                        hours: (count) => t("hoursAgo", { count }),
+                        days: (count) => t("daysAgo", { count }),
                       })}
                     </span>
                   ) : null}

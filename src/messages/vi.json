@@ -67,8 +67,8 @@
     "places": "Địa điểm chụp"
   },
   "fmap": {
-    "title": "Bản đồ F — tìm nhà cung cấp theo khu vực và lịch trống",
-    "subtitle": "Chọn thời gian và khu vực trên bản đồ để tìm nhà cung cấp đang sẵn lịch.",
+    "title": "Bản đồ F — tìm nghệ sĩ theo khu vực và lịch trống",
+    "subtitle": "Chọn thời gian và khu vực trên bản đồ để tìm nghệ sĩ đang sẵn lịch.",
     "searchArea": "Tìm trong khu vực này",
     "truncated": "Hãy phóng to bản đồ để xem thêm kết quả",
     "golden": "Giờ vàng {date}: sáng {morningStart}–{morningEnd}, chiều {eveningStart}–{eveningEnd}",
@@ -82,13 +82,13 @@
       "myLocation": "Vị trí của tôi",
       "province": "Tỉnh/Thành",
       "chooseProvince": "Chọn tỉnh/thành",
-      "provinceEmpty": "Tỉnh/thành này chưa có nhà cung cấp nào trên Bản đồ F.",
+      "provinceEmpty": "Tỉnh/thành này chưa có nghệ sĩ nào trên Bản đồ F.",
       "date": "Ngày (chọn được nhiều ngày)",
       "daysShort": "{first} +{more} ngày",
       "start": "Bắt đầu",
       "end": "Kết thúc",
       "invalidTime": "Giờ kết thúc phải sau giờ bắt đầu",
-      "role": "Nhà cung cấp",
+      "role": "Nghệ sĩ",
       "category": "Thể loại",
       "allCategories": "Tất cả thể loại",
       "search": "Tìm trên bản đồ",
@@ -99,16 +99,16 @@
       "wardNeedsProvince": "Chọn tỉnh/thành trước",
       "areaTitle": "Khu vực",
       "whenTitle": "Thời gian & dịch vụ",
-      "wardEmpty": "Phường/xã này chưa có nhà cung cấp nào trên Bản đồ F.",
+      "wardEmpty": "Phường/xã này chưa có nghệ sĩ nào trên Bản đồ F.",
       "wardOption": "{name} ({count})",
-      "noWardsWithProviders": "Chưa có phường/xã nào có nhà cung cấp",
+      "noWardsWithProviders": "Chưa có phường/xã nào có nghệ sĩ",
       "wholeMap": "Toàn khung bản đồ",
       "more": "Bộ lọc",
       "close": "Đóng",
       "whenPill": "Ngày & giờ cần chụp"
     },
     "empty": {
-      "title": "Chưa có nhà cung cấp phù hợp",
+      "title": "Chưa có nghệ sĩ phù hợp",
       "body": "Hãy thử đổi thời gian, dịch vụ hoặc mở rộng khu vực tìm kiếm.",
       "changeTime": "Đổi thời gian",
       "expandArea": "Mở rộng khu vực",
@@ -116,7 +116,7 @@
       "clearWard": "Bỏ lọc phường/xã"
     },
     "preview": {
-      "close": "Đóng thông tin nhà cung cấp",
+      "close": "Đóng thông tin nghệ sĩ",
       "loading": "Đang tải thông tin...",
       "verified": "Đã xác minh",
       "newProvider": "Mới",
@@ -125,7 +125,7 @@
       "available": "Đang sẵn lịch vào thời gian bạn chọn",
       "viewProfile": "Xem hồ sơ",
       "book": "Đặt lịch",
-      "error": "Không tải được thông tin nhà cung cấp.",
+      "error": "Không tải được thông tin nghệ sĩ.",
       "retry": "Thử lại",
       "hours": "{hours} giờ"
     },
@@ -138,7 +138,7 @@
       "missingDate": "Hãy chọn ít nhất một ngày."
     },
     "cluster": {
-      "title": "{count} nhà cung cấp ở cùng vị trí",
+      "title": "{count} nghệ sĩ ở cùng vị trí",
       "close": "Đóng danh sách"
     },
     "resultCount": "{count, plural, other {# nhà cung cấp}}",
@@ -150,8 +150,8 @@
       "reset": "Đặt lại",
       "seeResults": "Xem {count} kết quả",
       "noResults": "Chưa có kết quả",
-      "countInView": "{count}{more} nhà cung cấp trong vùng đang xem",
-      "countNone": "Không có nhà cung cấp trong vùng này",
+      "countInView": "{count}{more} nghệ sĩ trong vùng đang xem",
+      "countNone": "Không có nghệ sĩ trong vùng này",
       "seeList": "Xem danh sách",
       "seeMap": "Xem bản đồ",
       "expandList": "Mở rộng danh sách",
@@ -243,6 +243,7 @@
     "pointVerified": "Đã xác minh danh tính",
     "pointReviews": "Đánh giá thật sau buổi chụp",
     "pointFree": "Đặt lịch không mất phí",
+    "trustLine": "Mọi nghệ sĩ đều đã xác minh danh tính",
     "searchPh": "Tìm nghệ sĩ hoặc studio",
     "city": "Thành phố Hồ Chí Minh",
     "cta": "Tìm kiếm",
@@ -656,7 +657,7 @@
         },
         "studio": {
           "label": "Studio cho thuê",
-          "description": "Đăng không gian của bạn cho nhà sáng tạo"
+          "description": "Đăng không gian của bạn để nghệ sĩ thuê"
         },
         "cameraShop": {
           "label": "Cửa hàng máy ảnh",
@@ -803,6 +804,7 @@
       "title": "Chào mừng trở lại",
       "subtitle": "Đăng nhập để quản lý lịch đặt và portfolio của bạn.",
       "emailLabel": "Email",
+      "emailPlaceholder": "ten@email.com",
       "passwordLabel": "Mật khẩu",
       "rememberMe": "Duy trì đăng nhập",
       "forgotPassword": "Quên mật khẩu?",
@@ -824,7 +826,7 @@
       "iAmA": "Tôi là",
       "customerLabel": "Khách hàng",
       "customerDesc": "Đặt lịch nghệ sĩ và mua thiết bị",
-      "providerLabel": "Nhà sáng tạo",
+      "providerLabel": "Nhà cung cấp",
       "providerDesc": "Nhận đặt lịch và bán hàng",
       "whatDoYouOffer": "Bạn cung cấp dịch vụ gì?",
       "changeLaterNote": "Bạn có thể thay đổi sau. Quyền truy cập của khách hàng luôn miễn phí.",
@@ -834,6 +836,7 @@
       "fullNameLabel": "Họ và tên",
       "fullNamePlaceholder": "Nguyễn Văn A",
       "emailLabel": "Email",
+      "emailPlaceholder": "ten@email.com",
       "dobLabel": "Ngày sinh",
       "passwordLabel": "Mật khẩu",
       "passwordPlaceholder": "Tối thiểu 8 ký tự",
@@ -861,6 +864,7 @@
       "title": "Đặt lại mật khẩu",
       "subtitle": "Nhập email của bạn và chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
       "emailLabel": "Email",
+      "emailPlaceholder": "ten@email.com",
       "submit": "Gửi liên kết đặt lại"
     },
     "resetPassword": {
@@ -1323,6 +1327,7 @@
       "invalidBody": "Liên kết này không đúng hoặc đã được sử dụng. Nhập email của bạn để nhận liên kết mới.",
       "missingToken": "Liên kết thiếu mã xác minh. Hãy mở lại liên kết trong email, hoặc yêu cầu một liên kết mới.",
       "emailLabel": "Email",
+      "emailPlaceholder": "ten@email.com",
       "resend": "Gửi lại liên kết",
       "resending": "Đang gửi...",
       "resendSent": "Nếu địa chỉ này cần xác minh, chúng tôi đã gửi một liên kết mới.",
@@ -2936,7 +2941,7 @@
       "submitFailed": "Chưa gửi được.",
       "offline": "Kiểm tra kết nối rồi bấm Gửi lại. Bản nháp vẫn được lưu.",
       "previewLabel": "Xem trước · nghệ sĩ sẽ thấy",
-      "sheetButton": "Call sheet",
+      "sheetButton": "Phiếu yêu cầu",
       "done": {
         "eyebrow": "Đã gửi · chờ duyệt",
         "title": "Yêu cầu {code} đã được gửi",
@@ -3403,7 +3408,7 @@
       "basics": {
         "displayNameLabel": "Tên hiển thị",
         "usernameLabel": "Tên người dùng",
-        "usernameHint": "Dùng cho đường dẫn hồ sơ của bạn (vd: fgrapher.vn/profile/tenban) — chỉ chữ không dấu, số và dấu gạch dưới. Tên có dấu mà khách nhìn thấy đặt ở ô tên, không phải ở đây.",
+        "usernameHint": "Dùng cho đường dẫn hồ sơ của bạn (vd: {host}/profile/tenban) — chỉ chữ không dấu, số và dấu gạch dưới. Tên có dấu mà khách nhìn thấy đặt ở ô tên, không phải ở đây.",
         "usernameTaken": "Tên người dùng này đã được sử dụng",
         "usernameTooShort": "Tên người dùng cần ít nhất 3 ký tự",
         "usernameTooLong": "Tên người dùng tối đa 30 ký tự",
@@ -4493,11 +4498,11 @@
       "previous": "Trước",
       "loadMore": "Xem thêm",
       "nationwideSection": {
-        "heading": "Nhà cung cấp nhận job toàn quốc"
+        "heading": "Nghệ sĩ nhận job toàn quốc"
       },
       "nationwideBadge": "Nhận job toàn quốc",
       "waitlist": {
-        "prompt": "Thông báo cho tôi khi có nhà cung cấp ở khu vực này",
+        "prompt": "Thông báo cho tôi khi có nghệ sĩ ở khu vực này",
         "emailPlaceholder": "Email của bạn",
         "submit": "Đăng ký",
         "roleRequired": "Chọn một vai trò ở trên trước để đăng ký cho tỉnh/thành này"
@@ -4796,7 +4801,7 @@
         "local": "Nhận việc trong khu vực này. Nơi chụp khác hãy nhắn tin để hỏi.",
         "localWithRadius": "Nhận việc trong bán kính {km} km. Xa hơn, hãy nhắn tin để thỏa thuận phí di chuyển.",
         "mapLabel": "Bản đồ khu vực làm việc quanh {place}",
-        "approximate": "Bản đồ chỉ khu vực gần đúng, không phải địa chỉ của nhà cung cấp."
+        "approximate": "Bản đồ chỉ khu vực gần đúng, không phải địa chỉ của nghệ sĩ."
       },
       "sections": {
         "navLabel": "Các mục trong hồ sơ",
@@ -5057,10 +5062,10 @@
         "noCard": "Không cần thẻ thanh toán, không có phí ẩn"
       },
       "launch": {
-        "eyebrow": "Bảng giá cho provider",
+        "eyebrow": "Bảng giá cho nhà cung cấp",
         "title": "Miễn phí trong giai đoạn ra mắt",
         "lead": "Fgrapher chưa thu phí đăng hồ sơ, phí nhận yêu cầu hay phí trên mỗi lượt đặt lịch. Khi có thay đổi, bạn được báo trước ít nhất 30 ngày qua email và thông báo trong ứng dụng.",
-        "cta": "Tạo hồ sơ provider",
+        "cta": "Tạo hồ sơ nhà cung cấp",
         "benefitsHeading": "Bạn dùng được những gì",
         "benefits": {
           "profile": {
@@ -5097,7 +5102,7 @@
           }
         },
         "groupsHeading": "Áp dụng cho",
-        "groupsLead": "Mọi provider đã xác minh danh tính, cá nhân hoặc doanh nghiệp.",
+        "groupsLead": "Mọi nhà cung cấp đã xác minh danh tính, cá nhân hoặc doanh nghiệp.",
         "sellerGroup": "Người bán thiết bị",
         "faqHeading": "Câu hỏi thường gặp",
         "faq": {
@@ -5107,7 +5112,7 @@
           },
           "autoCharge": {
             "q": "Tôi có bị trừ tiền tự động không?",
-            "a": "Không. Fgrapher không lưu thẻ hay tài khoản ngân hàng của provider trong giai đoạn này, nên không có khoản trừ tự động nào."
+            "a": "Không. Fgrapher không lưu thẻ hay tài khoản ngân hàng của nhà cung cấp trong giai đoạn này, nên không có khoản trừ tự động nào."
           },
           "deposit": {
             "q": "Đặt cọc hoạt động thế nào?",
@@ -5730,8 +5735,8 @@
         "flex": "Linh hoạt ± 3 ngày",
         "style": "Ánh sáng tự nhiên, tông ấm",
         "note": "Chụp ngoài trời lúc hoàng hôn, khoảng 40 khách.",
-        "open": "Xem ví dụ call sheet",
-        "title": "Ví dụ call sheet",
+        "open": "Xem ví dụ phiếu yêu cầu",
+        "title": "Ví dụ phiếu yêu cầu",
         "close": "Đóng",
         "useIt": "Dùng mẫu này"
       },
@@ -6059,6 +6064,9 @@
       "sentPhoto": "Đã gửi một ảnh",
       "sentBooking": "Đã gửi yêu cầu đặt lịch",
       "now": "vừa xong",
+      "minutesAgo": "{count} phút",
+      "hoursAgo": "{count} giờ",
+      "daysAgo": "{count} ngày",
       "yesterday": "Hôm qua"
     },
     "environmentBanner": {
@@ -6177,8 +6185,8 @@
       }
     },
     "callSheet": {
-      "label": "Call sheet {code}",
-      "heading": "Call sheet · Đặt lịch F",
+      "label": "Phiếu yêu cầu {code}",
+      "heading": "Phiếu yêu cầu · Đặt lịch F",
       "empty": "Chưa điền",
       "footer": "Đặt cọc thỏa thuận trực tiếp với nghệ sĩ. Fgrapher không thu tiền buổi chụp.",
       "rows": {
