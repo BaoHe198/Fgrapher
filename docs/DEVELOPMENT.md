@@ -151,6 +151,21 @@ role ở giao diện.
    `useTranslations("publicPages.browse")`. Không gọi `useTranslations()` trống
    hay với tên tính toán.
 
+### Một tên cho một đối tượng
+
+Người nhận đặt lịch chỉ có hai tên, mỗi tên một việc (chốt ngày 01/12/2026, kiểm
+thử giữ là `src/i18n/__tests__/wording.test.ts`):
+
+- **"nghệ sĩ"** khi nói với khách về người họ đang tìm để đặt: Tìm kiếm F, Bản đồ
+  F, trang hồ sơ.
+- **"nhà cung cấp"** khi nói về loại tài khoản: đăng ký, bảng giá, cài đặt, quản
+  trị, điều khoản.
+
+Không dùng "provider", "nhà sáng tạo" hay tên nào khác. Thuật ngữ tiếng Anh của
+nghề mà khách không quen thì đổi sang tiếng Việt ("call sheet" là "phiếu yêu
+cầu"). Chỗ nào cần hiện địa chỉ trang web thì truyền `{host}` lấy từ `appHost()`
+trong `lib/app-url.ts`, không ghi cứng tên miền trong bảng câu chữ.
+
 ### Câu chữ gửi cho trình duyệt theo từng khu vực
 
 Trình duyệt không nhận cả bảng câu chữ. Layout gốc gửi vài nhóm mọi trang đều

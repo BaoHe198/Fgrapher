@@ -12,6 +12,7 @@ import { EnvironmentBanner } from "@/components/layout/environment-banner";
 import { Toaster } from "@/components/ui/toast";
 import { CLIENT_MESSAGE_SCOPES } from "@/i18n/client-message-scopes.generated";
 import { pickMessages, type MessageTree } from "@/i18n/pick-messages";
+import { appUrl } from "@/lib/app-url";
 import { auth } from "@/lib/auth";
 import { features } from "@/lib/features";
 import { readCookieConsent } from "@/lib/privacy/cookie-consent-server";
@@ -56,6 +57,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = await getTranslations("seo.default");
   return {
+    // Every page writes its canonical address as a path ("/browse"). Without
+    // a base that path went out as it was, and a relative canonical is not a
+    // valid one: search engines ignore it (Lighthouse SEO audit, 30/11/2026).
+    metadataBase: new URL(appUrl("/")),
     title: t("title"),
     description: t("description"),
     openGraph: {

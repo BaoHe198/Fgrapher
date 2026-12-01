@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
@@ -168,9 +169,36 @@ export default async function LandingPage({
       <HomeFilter>
         <section className="border-b border-border-subtle bg-bg-page pt-6 pb-8 max-md:pt-4 max-md:pb-6">
           <div className="mx-auto max-w-[1440px] px-8 max-md:px-5">
-            {/* Airbnb opens on the search, not a headline; the page still
-              needs its one h1 for screen readers and search engines. */}
-            <h1 className="sr-only">{t("hero.title")}</h1>
+            {/* The page opens on the search, as Airbnb's does, but under a
+              headline (01/12/2026): Airbnb can skip one because everyone
+              knows what it is. A first-time visitor here saw role icons and
+              a form, and nothing saying what Fgrapher is or why to trust
+              it. One sentence and what makes it trustworthy: three facts on a
+              wide screen, one line on a phone. */}
+            <div className="mx-auto mb-6 flex max-w-3xl flex-col gap-2 text-center max-md:mb-3 max-md:gap-1.5 max-md:text-left">
+              <h1 className="text-display-md text-text-primary max-md:text-heading-lg">
+                {t("hero.title")}
+              </h1>
+              {/* A phone gets one line, not three: every line here pushes
+                  the search button down, and on a first visit the cookie
+                  notice already covers the bottom third of the screen. */}
+              <p className="flex items-center gap-1.5 text-body-sm text-text-secondary md:hidden">
+                <Check aria-hidden className="size-4 shrink-0 text-success" />
+                {t("hero.trustLine")}
+              </p>
+              <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-body-sm text-text-secondary max-md:hidden">
+                {[
+                  t("hero.pointVerified"),
+                  t("hero.pointReviews"),
+                  t("hero.pointFree"),
+                ].map((point) => (
+                  <li key={point} className="flex items-center gap-1.5">
+                    <Check aria-hidden className="size-4 text-success" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
             <HomeSearch
               provinces={provinces.map((p) => ({ code: p.code, name: p.name }))}
               roles={rowRoles}

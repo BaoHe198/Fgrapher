@@ -7,6 +7,7 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { appHost } from "@/lib/app-url";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PAID_ROLES, PROVIDER_ROLES } from "@/lib/constants";
@@ -96,6 +97,7 @@ export default async function ProfileSettingsPage({
               // Customers have no Profile at all, so this is their only
               // place to set one (backed by User.name instead).
               showDisplayName={providerRoles.length === 0}
+              profileHost={appHost()}
             />
           </div>
         </AccordionPanel>

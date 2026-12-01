@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
+import { appHost } from "@/lib/app-url";
 import { auth } from "@/lib/auth";
 import { PAID_ROLES, PROVIDER_ROLES } from "@/lib/constants";
 import { db } from "@/lib/db";
@@ -88,6 +89,7 @@ export default async function MyPageInfo() {
           // the ones customers search by. Asking twice left people filling
           // in the wrong pair.
           showLocation={false}
+          profileHost={appHost()}
         />
       </section>
 

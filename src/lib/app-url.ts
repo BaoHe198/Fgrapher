@@ -24,6 +24,11 @@ function getAppUrl(): string {
   return candidate.replace(/\/+$/, "");
 }
 
+/** The site's host as a visitor types it, e.g. "fgrapher.vercel.app". */
+export function appHost(): string {
+  return new URL(getAppUrl()).host;
+}
+
 /** Absolute URL for an app-relative path, e.g. appUrl("/verify-email"). */
 export function appUrl(path: string): string {
   return `${getAppUrl()}${path.startsWith("/") ? path : `/${path}`}`;

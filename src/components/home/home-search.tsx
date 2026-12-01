@@ -67,11 +67,11 @@ export function HomeSearch({
   };
 
   const field =
-    "flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-6 py-3 text-left transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken focus-within:bg-bg-sunken max-md:rounded-[var(--fg-radius-lg)] max-md:px-4";
+    "flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-6 py-3 text-left transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken focus-within:bg-bg-sunken max-md:rounded-[var(--fg-radius-lg)] max-md:px-4 max-md:py-2";
   const label = "text-meta font-semibold! text-text-primary";
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex flex-col items-center gap-6 max-md:gap-3">
       <nav aria-label={t("tabsLabel")} className="w-full">
         <ul className="mx-auto flex w-fit max-w-full gap-6 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:gap-9 [&::-webkit-scrollbar]:hidden">
           {([null, ...roles] as (Role | null)[]).map((r) => {

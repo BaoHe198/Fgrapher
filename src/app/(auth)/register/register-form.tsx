@@ -379,7 +379,7 @@ export function RegisterForm({
         <Input
           label={t("emailLabel")}
           type="email"
-          placeholder="you@studio.com"
+          placeholder={t("emailPlaceholder")}
           autoComplete="email"
           error={errors.email?.message}
           {...register("email")}
