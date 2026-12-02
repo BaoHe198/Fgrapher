@@ -6515,7 +6515,14 @@
       "open": "Xem địa điểm",
       "close": "Đóng",
       "loading": "Đang tải địa điểm chụp…",
-      "cluster": "{count} địa điểm chụp — bấm để phóng to"
+      "cluster": "{count} địa điểm chụp — bấm để phóng to",
+      "hoverHint": "Bấm vào điểm để xem chi tiết",
+      "noPhotos": "Chưa có ảnh",
+      "morePhotos": "+{count}",
+      "photoAlt": "Ảnh chụp tại {name}",
+      "photoAltBy": "Ảnh của {credit} chụp tại {name}",
+      "photosBy": "Ảnh: <names></names>",
+      "photosByMore": "Ảnh: <names></names> và {count} người khác"
     },
     "mine": {
       "metaTitle": "Địa điểm chụp",

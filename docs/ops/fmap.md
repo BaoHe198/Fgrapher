@@ -35,8 +35,18 @@ Geocoding = đổi địa chỉ dạng chữ thành vĩ độ/kinh độ. Lưu h
 
 MapLibre GL (thư viện bản đồ mã nguồn mở). `NEXT_PUBLIC_MAP_STYLE_URL` để dùng nhà cung cấp bản đồ trả phí (ví dụ MapTiler); để trống thì dùng OpenFreeMap (miễn phí, không cần key). Không dùng `tile.openstreetmap.org` vì chính sách của họ không cho ứng dụng dùng và một số nhà mạng Việt Nam không phân giải được tên miền đó. File worker của MapLibre được copy vào `public/vendor/maplibre-gl/` bởi `scripts/copy-maplibre-worker.mjs` mỗi lần `pnpm install` — nếu thiếu bước này bản đồ sẽ trắng, vì Turbopack làm hỏng đường dẫn MapLibre tự dò. CSP trong `next.config.ts` cho phép `api.maptiler.com`, `tiles.openfreemap.org` và `worker-src blob:`; Permissions-Policy cho phép `geolocation=(self)`.
 
+## Lớp "Địa điểm chụp"
+
+Bật bằng nút "Địa điểm chụp" trên bản đồ. Mỗi địa điểm công khai trong khung nhìn là một chấm vàng; các chấm gần nhau gộp thành bong bóng có số, bấm vào thì phóng to.
+
+- **Rê chuột vào một chấm** (máy tính) hiện thẻ ảnh: tối đa 3 ảnh, tên, loại địa điểm, và tên những nhà cung cấp có ảnh trong thẻ. Thẻ chỉ để nhìn, con trỏ đi xuyên qua nó.
+- **Bấm hoặc chạm vào chấm** mở thẻ chi tiết: tối đa 5 ảnh (điện thoại là một dải ảnh vuốt ngang), tên nhà cung cấp là liên kết tới album của họ, và nút "Xem địa điểm".
+- **Ảnh lấy từ đâu** (`placePreviewPhotos` trong `services/places.ts`, thứ tự ở `lib/places/preview-photos.ts`): ảnh bìa của địa điểm trước, rồi ảnh từ các album mà nhà cung cấp gắn địa điểm này, rồi các ảnh còn lại của địa điểm. Chỉ ảnh đã duyệt, chỉ album đang công khai của nhà cung cấp công chúng được thấy. Ảnh của địa điểm do người đề xuất hoặc admin thêm ở `/admin/places/[id]`; biểu mẫu đó yêu cầu xác nhận ảnh là do chính người thêm chụp.
+- **Quy tắc khi sửa mã:** phần tử trao cho `new maplibregl.Marker` phải là khung bọc `div`, không bao giờ là `<button>`. `globals.css` phóng mọi nút 4% khi rê chuột; MapLibre định vị marker bằng `transform` ngay trên phần tử đó, nên phép phóng kéo cả vị trí đi và chấm chạy khỏi con trỏ, cú bấm bị mất (lỗi sửa ngày 02/12/2026). Lớp định kiểu cho popup của MapLibre phải có dấu `!`, vì tệp CSS của MapLibre nằm ngoài mọi layer nên thắng utility của Tailwind. Kiểm thử giữ: `src/lib/__tests__/fmap-places.test.ts`.
+
 ## Hiệu năng
 
+- Ảnh của một địa điểm chỉ được hỏi khi rê chuột hoặc bấm vào nó, một lần cho mỗi địa điểm, không nằm trong lượt tải các chấm.
 - Chỉ truy vấn trong khung bản đồ (tối đa 6° mỗi chiều); tối đa 600 ứng viên và 250 marker mỗi lần; kiểm tra lịch rảnh theo lô, chỉ 3 truy vấn cho tất cả ứng viên; khi bật "Tìm khi di chuyển bản đồ" (mặc định) chỉ tìm lại 400 ms sau khi thôi kéo, không tìm trong lúc kéo; tắt đi thì khách bấm "Tìm trong khu vực này"; thẻ xem nhanh chỉ tải khi bấm marker; giới hạn 60 lượt tìm/phút mỗi IP.
 - Chưa dùng PostGIS; khi dữ liệu lớn có thể chuyển sang `geography(Point)` kèm chỉ mục GiST.
 
@@ -70,6 +80,10 @@ DELETE FROM "_prisma_migrations" WHERE migration_name = '20260919000000_add_geoc
 | `src/components/fmap/fmap-map.tsx`                | Trình bày bản đồ với marker, cụm điểm, hệ thống điều hướng        |
 | `src/components/fmap/fmap-filter-bar.tsx`         | Bộ lọc tìm kiếm theo thời gian, vị trí, vai trò và thể loại       |
 | `src/components/fmap/fmap-provider-preview.tsx`   | Thẻ xem nhanh thông tin provider khi click marker trên bản đồ     |
+| `src/components/fmap/fmap-place-hover-card.tsx`   | Thẻ ảnh hiện khi rê chuột vào một địa điểm chụp                   |
+| `src/components/fmap/fmap-place-preview.tsx`      | Thẻ chi tiết của địa điểm chụp khi bấm vào chấm                   |
+| `src/components/fmap/fmap-place-photos.tsx`       | Lấy và vẽ ảnh của địa điểm cho hai thẻ trên                       |
+| `src/app/api/places/[id]/photos/route.ts`         | API endpoint trả ảnh xem nhanh của một địa điểm công khai         |
 | `src/services/fmap.ts`                            | Logic kiểm tra khả dụng và tạo marker trên bản đồ                 |
 | `src/services/geocoding.ts`                       | Dịch địa chỉ thành tọa độ GPS                                     |
 | `src/app/api/fmap/providers/route.ts`             | API endpoint để tìm provider theo vị trí bản đồ                   |

@@ -8,8 +8,10 @@ import type {
 } from "maplibre-gl";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
+import { hoverCardAnchor } from "@/components/fmap/hover-card-anchor";
 import { compactVnd, MAP_MARKER_CLASSES } from "@/components/fmap/map-marker";
 import { applyBaseMapStyle } from "@/lib/map-style";
 import {
@@ -38,6 +40,19 @@ const PLACES_LABEL_LAYER = "fmap-places-label";
 // on screen, so each gets a DOM marker (above the providers' photos).
 const PLACES_HIT_LAYER = "fmap-places-hit";
 
+// The popup a spot's hover preview is drawn in. MapLibre's own popup is a
+// white box with a pointer; these restyle it as one of the app's cards, and
+// let the pointer pass through it, so it can never come between the pointer
+// and a dot (two spots 20px apart: the first one's card covered the second
+// dot as the pointer reached it).
+//
+// Every one is `!important`. MapLibre's stylesheet is outside any cascade
+// layer and Tailwind's utilities are inside one, and unlayered rules win
+// over layered ones whatever their specificity: without the `!` the box
+// stayed white, padded and clickable.
+const PLACE_HOVER_POPUP_CLASS =
+  "z-10 [&_.maplibregl-popup-content]:pointer-events-none! [&_.maplibregl-popup-content]:overflow-hidden! [&_.maplibregl-popup-content]:rounded-[var(--fg-radius-lg)]! [&_.maplibregl-popup-content]:border! [&_.maplibregl-popup-content]:border-border-subtle! [&_.maplibregl-popup-content]:bg-surface-card! [&_.maplibregl-popup-content]:p-0! [&_.maplibregl-popup-content]:shadow-[var(--shadow-lg)]! [&_.maplibregl-popup-tip]:hidden!";
+
 export interface FmapPlacePin {
   id: string;
   name: string;
@@ -49,24 +64,44 @@ export interface FmapPlacePin {
 // sat under the providers' photo markers and could not be tapped at city
 // zoom (found in the 21/11/2026 walk-through). As a button it is also
 // reachable by keyboard and named for screen readers.
+//
+// The element MapLibre positions is a plain wrapper, never the button
+// itself (02/12/2026). MapLibre places a marker with an inline
+// `transform: translate(x, y)` from the map's corner, and globals.css gives
+// every raw <button> `scale: 1.04` on hover and `0.97` when pressed. On the
+// positioned element that scale multiplies the translation too: a spot
+// 500px into the map jumped 20px the moment the pointer touched it, out
+// from under the pointer, back, and out again. A press began on the dot and
+// ended on the map, so the click never arrived: spots could be seen and not
+// chosen. The button inside the wrapper scales about its own centre.
 function placeMarkerElement(
   place: FmapPlacePin,
   onSelect: (placeId: string) => void,
+  onHover: (placeId: string | null) => void,
 ) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "group size-11";
   const button = document.createElement("button");
   button.type = "button";
   button.setAttribute("aria-label", place.name);
   button.className =
-    "group block size-11 cursor-pointer rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
+    "block size-11 cursor-pointer rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
   const dot = document.createElement("span");
   dot.className =
     "m-auto block size-5 rounded-full border-[3px] border-white bg-[#c8a36a] shadow-[0_1px_4px_rgb(0_0_0/0.35)] transition-transform duration-[var(--fg-dur-200)] group-hover:scale-110 group-data-[selected=true]:scale-125 group-data-[selected=true]:border-[#0b2d27]";
   button.appendChild(dot);
   button.addEventListener("click", (event) => {
     event.stopPropagation();
+    onHover(null);
     onSelect(place.id);
   });
-  return button;
+  // Pointing at a spot (or reaching it with the keyboard) previews it.
+  button.addEventListener("mouseenter", () => onHover(place.id));
+  button.addEventListener("mouseleave", () => onHover(null));
+  button.addEventListener("focus", () => onHover(place.id));
+  button.addEventListener("blur", () => onHover(null));
+  wrapper.appendChild(button);
+  return wrapper;
 }
 
 // Spots closer than a marker's width at the current zoom become one gold
@@ -77,11 +112,17 @@ function placeClusterElement(
   label: string,
   onSelect: () => void,
 ) {
+  // A wrapper for MapLibre to position, the button inside it: see
+  // placeMarkerElement for why the button must not be the positioned element.
+  const wrapper = document.createElement("div");
+  wrapper.className = "group size-11";
   const button = document.createElement("button");
   button.type = "button";
   button.setAttribute("aria-label", label);
+  // The same words as a tooltip: a bubble says nothing to a mouse otherwise.
+  button.title = label;
   button.className =
-    "group grid size-11 cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
+    "grid size-11 cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
   const bubble = document.createElement("span");
   bubble.className =
     "grid size-8 place-items-center rounded-full border-[3px] border-white bg-[#c8a36a] text-[13px] font-bold text-white shadow-[0_1px_4px_rgb(0_0_0/0.35)] transition-transform duration-[var(--fg-dur-200)] group-hover:scale-110";
@@ -91,7 +132,8 @@ function placeClusterElement(
     event.stopPropagation();
     onSelect();
   });
-  return button;
+  wrapper.appendChild(button);
+  return wrapper;
 }
 
 function placeFeatures(places: FmapPlacePin[]) {
@@ -233,8 +275,15 @@ export function FmapMap({
   places = [],
   selectedPlaceId = null,
   onSelectPlace,
+  renderPlaceHover,
   placeClusterLabel = (count) => String(count),
 }: {
+  /**
+   * What to show beside a spot while the pointer (or keyboard focus) is on
+   * it. Rendered into a map popup, so it follows the spot and flips at the
+   * map's edges. Only on devices that can hover.
+   */
+  renderPlaceHover?: (placeId: string) => ReactNode;
   /** Accessible name of a bubble of `count` spots. */
   placeClusterLabel?: (count: number) => string;
   /** Photo spots to draw; empty when the layer is off. */
@@ -276,6 +325,39 @@ export function FmapMap({
   useEffect(() => {
     placeClusterLabelRef.current = placeClusterLabel;
   }, [placeClusterLabel]);
+  // The spot under the pointer, and the popup its preview is drawn in.
+  const [hoveredPlaceId, setHoveredPlaceId] = useState<string | null>(null);
+  const [hoverNode] = useState(() => document.createElement("div"));
+  const hoverPopupRef = useRef<maplibregl.Popup | null>(null);
+  const hoverPlaceRef = useRef<(placeId: string | null) => void>(() => {});
+  const hoverTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    hoverPlaceRef.current = (placeId) => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+        hoverTimerRef.current = null;
+      }
+      if (placeId === null) {
+        setHoveredPlaceId(null);
+        return;
+      }
+      // A finger has no hover: there a tap goes straight to the full card.
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        return;
+      }
+      // A beat before the card: a pointer crossing the map passes over dots
+      // it is not interested in, and each would flash its card.
+      hoverTimerRef.current = window.setTimeout(() => {
+        hoverTimerRef.current = null;
+        setHoveredPlaceId(placeId);
+      }, 120);
+    };
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
   const bottomInsetRef = useRef(bottomInset);
   useEffect(() => {
     bottomInsetRef.current = bottomInset;
@@ -356,15 +438,27 @@ export function FmapMap({
             async () => {
               const source = map.getSource(PLACES_SOURCE) as GeoJSONSource;
               const zoom = await source.getClusterExpansionZoom(clusterId);
-              map.easeTo({ center: at, zoom }, { fgUser: true });
+              // Into the part of the map the phone's sheet leaves visible:
+              // centred on the whole map, the spots a bubble opens into
+              // landed under the sheet, where they cannot be tapped.
+              map.easeTo(
+                {
+                  center: at,
+                  zoom,
+                  offset: [0, -bottomInsetRef.current / 2],
+                },
+                { fgUser: true },
+              );
             },
           );
         } else {
           const place = placesRef.current.find((p) => p.id === props.placeId);
           if (!place) continue;
           at = [place.longitude, place.latitude];
-          element = placeMarkerElement(place, (id) =>
-            selectPlaceRef.current?.(id),
+          element = placeMarkerElement(
+            place,
+            (id) => selectPlaceRef.current?.(id),
+            (id) => hoverPlaceRef.current(id),
           );
           if (place.id === selectedPlaceRef.current) {
             element.dataset.selected = "true";
@@ -384,6 +478,9 @@ export function FmapMap({
       }
     };
     refreshPlaceMarkersRef.current = refreshPlaceMarkers;
+    // A moving map rebuilds its markers, and a marker taken away under the
+    // pointer never reports that the pointer left it.
+    map.on("movestart", () => hoverPlaceRef.current(null));
     // Draw spot markers as soon as their data is in, not once every map
     // tile has loaded ("idle" could take seconds on a phone).
     map.on("sourcedata", (event) => {
@@ -556,6 +653,8 @@ export function FmapMap({
           {
             center: feature.geometry.coordinates as [number, number],
             zoom,
+            // Above the phone's results sheet, as for a spot bubble.
+            offset: [0, -bottomInsetRef.current / 2],
           },
           { fgUser: true },
         );
@@ -621,18 +720,34 @@ export function FmapMap({
   }, [markers]);
 
   // Spots: names on the map layer, the dots as markers above everything.
+  //
+  // Keyed on which spots there are and where, not on the array: every move
+  // of the map fetches the spots in view again, and usually gets the same
+  // ones back. Rebuilding their dots each time took a dot away from under
+  // the pointer a moment after the map settled, and its hover card with it.
+  const placesKey = places
+    .map((place) => `${place.id}:${place.latitude}:${place.longitude}`)
+    .join("|");
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     const source = map.getSource(PLACES_SOURCE) as GeoJSONSource | undefined;
     if (!source) return;
-    // New data, new clusters: rebuild the markers once the map has drawn it.
-    for (const marker of placeMarkersRef.current.values()) marker.remove();
-    placeMarkersRef.current.clear();
-    void source.setData(placeFeatures(places));
+    // New data, new clusters: the bubbles are rebuilt once the map has drawn
+    // it (their ids start again from zero, so an old bubble could be taken
+    // for a new one). A single spot that is still there keeps its dot: it
+    // has not moved, and it may be the one under the pointer.
+    const still = new Set(placesRef.current.map((place) => place.id));
+    for (const [key, marker] of placeMarkersRef.current) {
+      if (key.startsWith("c:") || !still.has(key)) {
+        marker.remove();
+        placeMarkersRef.current.delete(key);
+      }
+    }
+    void source.setData(placeFeatures(placesRef.current));
     map.once("idle", () => refreshPlaceMarkersRef.current());
     map.triggerRepaint();
-  }, [places]);
+  }, [placesKey]);
 
   useEffect(() => {
     for (const [id, marker] of placeMarkersRef.current) {
@@ -661,6 +776,49 @@ export function FmapMap({
       markers.clear();
     };
   }, []);
+
+  // The hover preview: one popup, moved to whichever spot is pointed at. The
+  // spot already open in the full card needs no second, smaller card.
+  const hoverTarget =
+    renderPlaceHover && hoveredPlaceId && hoveredPlaceId !== selectedPlaceId
+      ? (places.find((place) => place.id === hoveredPlaceId) ?? null)
+      : null;
+  const hoverLongitude = hoverTarget?.longitude ?? null;
+  const hoverLatitude = hoverTarget?.latitude ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || hoverLongitude === null || hoverLatitude === null) {
+      hoverPopupRef.current?.remove();
+      hoverPopupRef.current = null;
+      return;
+    }
+    // A new popup for each spot: which side of the dot it opens on is fixed
+    // when it is made, and depends on where this dot is in the map.
+    hoverPopupRef.current?.remove();
+    const at: [number, number] = [hoverLongitude, hoverLatitude];
+    hoverPopupRef.current = new maplibregl.Popup({
+      closeButton: false,
+      closeOnClick: false,
+      focusAfterOpen: false,
+      maxWidth: "none",
+      offset: 18,
+      anchor: hoverCardAnchor(map.project(at), {
+        width: map.getContainer().clientWidth,
+        height: map.getContainer().clientHeight,
+      }),
+      className: PLACE_HOVER_POPUP_CLASS,
+    })
+      .setDOMContent(hoverNode)
+      .setLngLat(at)
+      .addTo(map);
+  }, [hoverLongitude, hoverLatitude, hoverNode]);
+  useEffect(
+    () => () => {
+      hoverPopupRef.current?.remove();
+      hoverPopupRef.current = null;
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!zoomRequest || !mapRef.current) return;
@@ -733,6 +891,9 @@ export function FmapMap({
     // the map to zero height — so the positioning lives on a wrapper.
     <div className="absolute inset-0">
       <div ref={containerRef} className="size-full" aria-label="Fmap" />
+      {hoverTarget && renderPlaceHover
+        ? createPortal(renderPlaceHover(hoverTarget.id), hoverNode)
+        : null}
     </div>
   );
 }

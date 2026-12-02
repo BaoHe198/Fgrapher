@@ -6515,7 +6515,14 @@
       "open": "See this spot",
       "close": "Close",
       "loading": "Loading photo spots…",
-      "cluster": "{count} photo spots — press to zoom in"
+      "cluster": "{count} photo spots — press to zoom in",
+      "hoverHint": "Click the spot for details",
+      "noPhotos": "No photos yet",
+      "morePhotos": "+{count}",
+      "photoAlt": "Photo taken at {name}",
+      "photoAltBy": "Photo by {credit} at {name}",
+      "photosBy": "Photos: <names></names>",
+      "photosByMore": "Photos: <names></names> and {count} more"
     },
     "mine": {
       "metaTitle": "Photo spots",

@@ -34,6 +34,10 @@ import {
 } from "@/lib/vietnam/fold";
 import { notify } from "@/services/notification";
 import { PUBLIC_USER_FILTER } from "@/services/search";
+import {
+  orderPreviewPhotos,
+  PLACE_PREVIEW_PHOTO_LIMIT,
+} from "@/lib/places/preview-photos";
 
 // Photo spots ("địa điểm chụp", project owner 20/11/2026). See the Place
 // model in prisma/schema.prisma for what a spot is and who may add one.
@@ -1382,6 +1386,84 @@ export async function albumsShotAt(placeId: string, limit = 12) {
       messageHref: `/dashboard/messages?to=${album.profile.user.id}&consult=1`,
     })),
   };
+}
+
+/**
+ * Photos for a spot's preview on Bản đồ F: what the place looks like, and
+ * who has shot there (project owner, 02/12/2026: pointing at a spot should
+ * show pictures, from providers who tagged the spot or added by an admin).
+ *
+ * Which photos may be shown is decided here, by the rules of the spot's own
+ * page: approved photos only, and only published albums of providers the
+ * public may see. Their order is orderPreviewPhotos' (lib/places/
+ * preview-photos.ts).
+ *
+ * Null when the spot itself is not public.
+ */
+export async function placePreviewPhotos(
+  placeId: string,
+  limit = PLACE_PREVIEW_PHOTO_LIMIT,
+) {
+  const [place, albums] = await Promise.all([
+    db.place.findFirst({
+      where: { id: placeId, ...PUBLIC_PLACE },
+      select: {
+        coverMedia: {
+          select: { url: true, moderationStatus: true, deletedAt: true },
+        },
+        media: {
+          where: APPROVED_PHOTO,
+          orderBy: { order: "asc" },
+          take: limit,
+          select: { url: true },
+        },
+      },
+    }),
+    db.album.findMany({
+      where: {
+        placeId,
+        deletedAt: null,
+        isPublished: true,
+        media: { some: APPROVED_ALBUM_IMAGE },
+        profile: { isPublished: true, user: PUBLIC_USER_FILTER },
+      },
+      orderBy: [
+        { shootDate: { sort: "desc", nulls: "last" } },
+        { createdAt: "desc" },
+      ],
+      take: limit,
+      select: {
+        id: true,
+        media: {
+          where: APPROVED_ALBUM_IMAGE,
+          orderBy: { order: "asc" },
+          take: 2,
+          select: { url: true },
+        },
+        profile: {
+          select: {
+            displayName: true,
+            user: { select: { name: true, username: true } },
+          },
+        },
+      },
+    }),
+  ]);
+  if (!place) return null;
+
+  const cover = coverOf(place);
+  return orderPreviewPhotos({
+    own: [...(cover ? [cover] : []), ...place.media.map((item) => item.url)],
+    albums: albums.map((album) => {
+      const username = album.profile.user.username;
+      return {
+        photos: album.media.map((item) => item.url),
+        credit: album.profile.displayName ?? album.profile.user.name ?? null,
+        href: username ? `/profile/${username}/albums/${album.id}` : null,
+      };
+    }),
+    limit,
+  });
 }
 
 /**
