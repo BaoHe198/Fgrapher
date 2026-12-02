@@ -18,6 +18,7 @@ import {
   fmapRolesParam,
 } from "@/components/fmap/fmap-filter-bar";
 import type { FmapBounds, MarkerLabels } from "@/components/fmap/fmap-map";
+import { FmapPlaceHoverCard } from "@/components/fmap/fmap-place-hover-card";
 import { FmapPlacePreview } from "@/components/fmap/fmap-place-preview";
 import { FmapProviderPreviewCard } from "@/components/fmap/fmap-provider-preview";
 import { Button } from "@/components/ui/button";
@@ -855,6 +856,10 @@ export function FmapClient({
               places={placesOn ? places : []}
               placeClusterLabel={placeClusterLabel}
               selectedPlaceId={selectedPlace ? selectedPlace.id : null}
+              renderPlaceHover={(placeId) => {
+                const place = places.find((item) => item.id === placeId);
+                return place ? <FmapPlaceHoverCard place={place} /> : null;
+              }}
               onSelectPlace={(placeId) => {
                 setSelectedProfileId(null);
                 setPreview(null);
