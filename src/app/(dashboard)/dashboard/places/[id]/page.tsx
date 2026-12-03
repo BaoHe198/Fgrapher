@@ -8,10 +8,11 @@ import { placeHref } from "@/lib/places";
 import { db } from "@/lib/db";
 import { listProvinces } from "@/services/geography";
 import { getMyPlaceForEdit } from "@/services/places";
+import { tabTitle } from "@/lib/page-title";
 
 export async function generateMetadata() {
   const t = await getTranslations("places.form");
-  return { title: t("editTitle") };
+  return { title: tabTitle(t("editTitle")) };
 }
 
 /** The proposer edits a spot that is waiting, or re-sends one sent back. */

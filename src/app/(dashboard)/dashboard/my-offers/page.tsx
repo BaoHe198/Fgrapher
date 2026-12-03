@@ -9,10 +9,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { SectionHead } from "@/components/ui/section-head";
 import { auth } from "@/lib/auth";
+import { PROVIDER_ROLES } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { offerDisplayStatus } from "@/lib/request-offer-status";
 import { formatCurrency } from "@/lib/utils";
 import { listProviderOffers } from "@/services/request-offers";
+import { tabTitle } from "@/lib/page-title";
 
 const STATUS_VARIANT: Record<
   string,
@@ -28,7 +30,7 @@ const STATUS_VARIANT: Record<
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboardCore.myOffers");
-  return { title: t("title") };
+  return { title: tabTitle(t("title")) };
 }
 
 export default async function MyOffersPage() {
@@ -37,6 +39,12 @@ export default async function MyOffersPage() {
   const session = await auth();
   if (!session?.user) {
     redirect("/login");
+  }
+  // A provider's page. An account without such a role has no link to it;
+  // opened by address it showed an empty copy of someone else's screen
+  // with nothing marked in the menu. Same answer as Lịch làm việc.
+  if (!session.user.roles.some((role) => PROVIDER_ROLES.includes(role))) {
+    redirect("/dashboard");
   }
 
   const offers = await listProviderOffers(session.user.id);

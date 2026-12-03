@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
@@ -5,8 +7,14 @@ import { isDateKey, monthWindow, vietnamTodayKey } from "@/lib/calendar/agenda";
 import { PROVIDER_ROLES } from "@/lib/constants";
 import { listWeeklyRules } from "@/services/resource-calendar";
 import { getWorkAgenda } from "@/services/work-calendar";
+import { tabTitle } from "@/lib/page-title";
 
 import { CalendarClient } from "./calendar-client";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.calendar");
+  return { title: tabTitle(t("title")) };
+}
 
 export default async function CalendarPage({
   searchParams,

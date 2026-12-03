@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
@@ -5,14 +6,32 @@ import { auth } from "@/lib/auth";
 import { rolePricesVnd } from "@/lib/constants/plans";
 import { features } from "@/lib/features";
 import { getBillingOverview } from "@/services/subscription";
+import { tabTitle } from "@/lib/page-title";
 
 import { BillingSettingsContent } from "./billing-settings-content";
 import { LocalPaymentsContent } from "./local-payments-content";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, sectionT] = await Promise.all([
+    getTranslations("dashboardSettings.nav"),
+    getTranslations("dashboardSettings.layout"),
+  ]);
+  return { title: tabTitle(t("billing"), sectionT("title")) };
+}
 
 export default async function BillingSettingsPage() {
   const session = await auth();
   if (!session?.user) {
     redirect("/login");
+  }
+  // A plan belongs to a provider or shop role. An account without one has
+  // no Billing tab (settings-nav.tsx), so on this page no tab was marked;
+  // it goes to the settings it does have.
+  const hasPlan = session.user.roles.some(
+    (role) => role !== "CUSTOMER" && role !== "ADMIN",
+  );
+  if (!hasPlan) {
+    redirect("/dashboard/settings");
   }
 
   const localPaymentsEnabled =
@@ -27,9 +46,10 @@ export default async function BillingSettingsPage() {
     const t = await getTranslations("dashboardSettings.billing");
     return (
       <div className="rounded-[var(--fg-radius-lg)] border border-border-subtle bg-surface-card p-8 text-center">
-        <h1 className="text-heading-lg text-text-primary">
+        {/* h2: the settings layout above already carries the page's h1. */}
+        <h2 className="text-heading-lg text-text-primary">
           {t("disabledTitle")}
-        </h1>
+        </h2>
         <p className="mt-2 text-body-md text-text-secondary">
           {t("disabledBody")}
         </p>

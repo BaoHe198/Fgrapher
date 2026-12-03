@@ -164,7 +164,10 @@ export default async function PlacePage({ params }: PageProps) {
         ])}
       />
 
-      <nav aria-label="Breadcrumb" className="text-body-sm text-text-secondary">
+      <nav
+        aria-label={indexT("breadcrumbLabel")}
+        className="text-body-sm text-text-secondary"
+      >
         <Link href="/dia-diem" className="hover:underline">
           {indexT("breadcrumb")}
         </Link>

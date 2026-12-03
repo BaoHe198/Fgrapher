@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -5,8 +6,14 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { PAID_ROLES } from "@/lib/constants";
 import { db } from "@/lib/db";
+import { tabTitle } from "@/lib/page-title";
 
 import { VerificationForm } from "./verification-form";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("accountFlows.onboarding.verification");
+  return { title: tabTitle(t("chooseRoleTitle")) };
+}
 
 export default async function OnboardingVerificationPage({
   searchParams,

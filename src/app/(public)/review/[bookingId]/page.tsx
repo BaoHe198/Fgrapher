@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
@@ -5,8 +7,14 @@ import { getReviewEligibility } from "@/services/reviews";
 import { db } from "@/lib/db";
 import { resolvePartyName } from "@/lib/party-name";
 import { PAID_ROLES } from "@/lib/constants";
+import { tabTitle } from "@/lib/page-title";
 
 import { ReviewPageContent } from "./review-page-content";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.reviews");
+  return { title: tabTitle(t("title")) };
+}
 
 export default async function ReviewPage({
   params,

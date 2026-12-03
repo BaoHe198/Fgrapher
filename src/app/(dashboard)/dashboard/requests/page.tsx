@@ -13,6 +13,7 @@ import { auth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { formatBudgetRange } from "@/lib/utils";
 import { listCustomerRequests } from "@/services/service-requests";
+import { tabTitle } from "@/lib/page-title";
 
 const STATUS_VARIANT: Record<
   string,
@@ -29,7 +30,7 @@ const STATUS_VARIANT: Record<
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboardCore.serviceRequests");
-  return { title: t("title") };
+  return { title: tabTitle(t("title")) };
 }
 
 export default async function ServiceRequestsPage() {

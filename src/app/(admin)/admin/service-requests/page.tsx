@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Clock3, Handshake, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
@@ -9,8 +10,17 @@ import { formatDateTime } from "@/lib/format";
 import { resolvePartyName } from "@/lib/party-name";
 import { formatBudgetRange } from "@/lib/utils";
 import { listServiceRequestsForAdmin } from "@/services/service-requests";
+import { tabTitle } from "@/lib/page-title";
 
 import { ServiceRequestReviewActions } from "./service-request-review-actions";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, sectionT] = await Promise.all([
+    getTranslations("accountFlows.admin.sidebar"),
+    getTranslations("sharedComponents.dashboardNav.items"),
+  ]);
+  return { title: tabTitle(t("serviceRequests"), sectionT("admin")) };
+}
 
 export default async function AdminServiceRequestsPage() {
   const t = await getTranslations("accountFlows.admin.serviceRequests");

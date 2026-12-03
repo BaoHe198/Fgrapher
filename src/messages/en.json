@@ -900,7 +900,7 @@
       },
       "roles": {
         "title": "How will you use Fgrapher?",
-        "subtitle": "Pick every role that fits — you can always add more later. Customer is included by default so you can always book and browse."
+        "subtitle": "Pick the one role that fits; you can change it later in Settings. Customer is always included, so you can browse and book."
       },
       "verification": {
         "picker": {
@@ -2799,6 +2799,7 @@
       "viewDetails": "View details"
     },
     "orderDetail": {
+      "pageTitle": "Order details",
       "status": {
         "PENDING": "Processing",
         "CONFIRMED": "Confirmed",
@@ -4870,6 +4871,7 @@
     "checkout": {
       "heading": "Checkout",
       "emptyCart": "Your cart is empty",
+      "emptyCartCta": "Browse gear",
       "paymentsNotConfigured": "Payments aren't set up in this environment yet.",
       "genericError": "Something went wrong. Please try again.",
       "deliveryMethod": {
@@ -4895,6 +4897,7 @@
       "deliveryFee": "Delivery fee"
     },
     "checkoutSuccess": {
+      "pageTitle": "Your order",
       "settingUp": "Setting up your order...",
       "momentNote": "This only takes a moment.",
       "orderConfirmed": "Order confirmed!",
@@ -6446,6 +6449,7 @@
       "seeMap": "See them on Fmap",
       "emptyKind": "No spots of this kind yet.",
       "breadcrumb": "Photo spots",
+      "breadcrumbLabel": "Breadcrumb",
       "proposeQuestion": "Know a great spot?",
       "proposeLink": "Propose it"
     },

@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { listConversations } from "@/services/messaging";
+import { tabTitle } from "@/lib/page-title";
 
 import { MessagesClient } from "./messages-client";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboardCore.messages");
-  return { title: t("pageTitle") };
+  return { title: tabTitle(t("pageTitle")) };
 }
 
 export default async function MessagesPage() {

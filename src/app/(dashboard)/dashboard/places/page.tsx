@@ -9,12 +9,13 @@ import { FgImage } from "@/components/ui/fg-image";
 import { auth } from "@/lib/auth";
 import { MAX_PENDING_PLACES } from "@/lib/places";
 import { canProposePlaces, listMyPlaces } from "@/services/places";
+import { tabTitle } from "@/lib/page-title";
 
 import { WithdrawPlaceButton } from "./withdraw-place-button";
 
 export async function generateMetadata() {
   const t = await getTranslations("places.mine");
-  return { title: t("metaTitle") };
+  return { title: tabTitle(t("metaTitle")) };
 }
 
 const REVIEW_BADGE = {

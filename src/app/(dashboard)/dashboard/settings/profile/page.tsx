@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
@@ -11,11 +12,20 @@ import { appHost } from "@/lib/app-url";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PAID_ROLES, PROVIDER_ROLES } from "@/lib/constants";
+import { tabTitle } from "@/lib/page-title";
 
 import { AccountBasicsForm } from "./account-basics-form";
 import { AccountMedia } from "./account-media";
 import { AvailabilitySettings } from "./availability-settings";
 import { RoleProfileSwitcher } from "./role-profile-switcher";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, sectionT] = await Promise.all([
+    getTranslations("dashboardSettings.nav"),
+    getTranslations("dashboardSettings.layout"),
+  ]);
+  return { title: tabTitle(t("profile"), sectionT("title")) };
+}
 
 export default async function ProfileSettingsPage({
   searchParams,

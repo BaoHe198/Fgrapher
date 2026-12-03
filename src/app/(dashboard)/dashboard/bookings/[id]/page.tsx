@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { asApiJson, sessionForPage } from "@/lib/auth-helpers";
 import { getBookingDetail } from "@/services/bookings";
+import { tabTitle } from "@/lib/page-title";
 
 import {
   BookingDetailClient,
@@ -10,6 +13,11 @@ import {
 // be a Client Component that opened on a skeleton and then asked
 // GET /api/bookings/[id] for the booking: a second trip to the server, with
 // its own sign-in check, before anything useful was on screen.
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.bookingDetail");
+  return { title: tabTitle(t("title")) };
+}
+
 export default async function BookingDetailPage({
   params,
 }: {

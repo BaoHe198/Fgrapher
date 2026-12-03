@@ -2,10 +2,11 @@ import { getTranslations } from "next-intl/server";
 
 import { EMPTY_PLACE_FORM, PlaceForm } from "@/components/places/place-form";
 import { listProvinces } from "@/services/geography";
+import { tabTitle } from "@/lib/page-title";
 
 export async function generateMetadata() {
   const t = await getTranslations("places.form");
-  return { title: t("adminNewTitle") };
+  return { title: tabTitle(t("adminNewTitle")) };
 }
 
 /**

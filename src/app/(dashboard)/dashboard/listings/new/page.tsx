@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
@@ -6,6 +7,12 @@ import { SubscriptionGate } from "@/components/subscription/subscription-gate";
 import { auth } from "@/lib/auth";
 import { SELLER_ROLES } from "@/lib/constants";
 import { features } from "@/lib/features";
+import { tabTitle } from "@/lib/page-title";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.listings");
+  return { title: tabTitle(t("addProductTitle")) };
+}
 
 export default async function NewProductPage() {
   if (!features.marketplaceEnabled) {

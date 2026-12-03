@@ -14,12 +14,13 @@ import {
   placeAdminCounts,
   placeProvinces,
 } from "@/services/places";
+import { tabTitle } from "@/lib/page-title";
 
 import { NativeSelectField } from "./native-select-field";
 
 export async function generateMetadata() {
   const t = await getTranslations("places.admin");
-  return { title: t("metaTitle") };
+  return { title: tabTitle(t("metaTitle")) };
 }
 
 type Tab = Exclude<ModerationStatus, "AUTO_REJECTED"> | "ATTENTION";

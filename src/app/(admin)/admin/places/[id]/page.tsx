@@ -21,6 +21,7 @@ import { formatDate, formatDateTime, formatVND } from "@/lib/format";
 import { DUPLICATE_RADIUS_M } from "@/lib/places";
 import { listProvinces } from "@/services/geography";
 import { getPlaceForAdmin } from "@/services/places";
+import { tabTitle } from "@/lib/page-title";
 
 import {
   PlaceDeleteButton,
@@ -32,7 +33,7 @@ import {
 
 export async function generateMetadata() {
   const t = await getTranslations("places.admin");
-  return { title: t("metaTitle") };
+  return { title: tabTitle(t("metaTitle")) };
 }
 
 /**

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { SuspendedAccountNotice } from "@/components/auth/suspended-account-notice";
@@ -14,6 +16,14 @@ import { auth } from "@/lib/auth";
 import { loadAccountStatus } from "@/lib/auth-helpers";
 import { features } from "@/lib/features";
 import { hasPublicPlaces } from "@/services/places";
+import { tabTitle } from "@/lib/page-title";
+
+// The area's own fallback title. Without it a page here that names no title
+// took the home page's ("Fgrapher — Tìm nghệ sĩ nhiếp ảnh của bạn").
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("nav");
+  return { title: tabTitle(t("dashboard")) };
+}
 
 export default async function DashboardLayout({
   children,

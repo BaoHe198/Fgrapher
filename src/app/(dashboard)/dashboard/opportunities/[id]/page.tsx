@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { Role } from "@prisma/client";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
@@ -6,8 +7,14 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { resolvePartyName } from "@/lib/party-name";
 import { OfferError, getOpportunityDetail } from "@/services/request-offers";
+import { tabTitle } from "@/lib/page-title";
 
 import { OpportunityDetail } from "./opportunity-detail";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.opportunities");
+  return { title: tabTitle(t("title")) };
+}
 
 export default async function OpportunityDetailPage({
   params,

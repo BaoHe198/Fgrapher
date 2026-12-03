@@ -5,10 +5,11 @@ import { EMPTY_PLACE_FORM, PlaceForm } from "@/components/places/place-form";
 import { auth } from "@/lib/auth";
 import { listProvinces } from "@/services/geography";
 import { canProposePlaces } from "@/services/places";
+import { tabTitle } from "@/lib/page-title";
 
 export async function generateMetadata() {
   const t = await getTranslations("places.form");
-  return { title: t("newTitle") };
+  return { title: tabTitle(t("newTitle")) };
 }
 
 export default async function NewPlacePage() {
