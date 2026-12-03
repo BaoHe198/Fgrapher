@@ -159,6 +159,7 @@ export default async function RoleProvinceLandingPage({ params }: PageProps) {
               // The first card's photo is the largest thing on this page's
               // first screen (two cards across from the sm breakpoint).
               priority={index < 2}
+              save={{ profileId: profile.profileId, ownerId: profile.userId }}
               artist={{
                 id: profile.userId,
                 name:

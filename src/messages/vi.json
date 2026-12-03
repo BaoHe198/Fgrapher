@@ -5829,6 +5829,17 @@
     }
   },
   "sharedComponents": {
+    "saveButton": {
+      "save": "Lưu {name}",
+      "unsave": "Bỏ lưu {name}",
+      "saveShort": "Lưu",
+      "unsaveShort": "Bỏ lưu",
+      "saved": "Đã lưu {name}",
+      "removed": "Đã bỏ lưu {name}",
+      "viewSaved": "Xem đã lưu",
+      "undo": "Hoàn tác",
+      "failed": "Chưa lưu được. Thử lại sau."
+    },
     "loadFailed": {
       "title": "Chưa tải được dữ liệu",
       "body": "Kiểm tra kết nối rồi thử lại.",

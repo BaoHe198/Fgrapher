@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import { setProfileSaved } from "@/lib/saved-profiles-store";
 import { cn } from "@/lib/utils";
 
 interface ProfileActionsProps {
@@ -49,6 +50,7 @@ export function ProfileActions({
   isOwnProfile,
 }: ProfileActionsProps) {
   const t = useTranslations("publicPages.profile.shareMenu");
+  const saveT = useTranslations("sharedComponents.saveButton");
   const { data: session, status } = useSession();
   const isAuthenticated = status === "authenticated" && Boolean(session?.user);
   const router = useRouter();
@@ -65,6 +67,8 @@ export function ProfileActions({
 
   const [isFollowing, setIsFollowing] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  // Only a press pops the bookmark, not a profile that opens already saved.
+  const [savePopped, setSavePopped] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
 
@@ -117,17 +121,15 @@ export function ProfileActions({
     if (requireSignIn()) return;
     const next = !isSaved;
     setIsSaved(next);
-
-    if (next) {
-      await fetch("/api/saved-profiles", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profileId }),
-      }).catch(() => {});
-    } else {
-      await fetch(`/api/saved-profiles?profileId=${profileId}`, {
-        method: "DELETE",
-      }).catch(() => {});
+    setSavePopped(next);
+    // Through the store the cards read (lib/saved-profiles-store.ts), so a
+    // list opened after this agrees with it. A save that did not hold is
+    // taken back and said, where it used to stay filled.
+    const held = await setProfileSaved(profileId, next);
+    if (!held) {
+      setIsSaved(!next);
+      setSavePopped(false);
+      toast.add({ title: saveT("failed"), type: "error" });
     }
   };
 
@@ -180,7 +182,11 @@ export function ProfileActions({
         >
           <Bookmark
             aria-hidden
-            className={cn("size-[18px]", isSaved && "fill-current")}
+            className={cn(
+              "size-[18px]",
+              isSaved && "fill-current",
+              isSaved && savePopped && "animate-pop",
+            )}
           />
           <span className="md:hidden">{t("saveShort")}</span>
         </button>

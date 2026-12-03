@@ -86,6 +86,7 @@ export default async function LandingPage({
     const place = profile.location ? shortPlace(profile.location) : "";
     return {
       id: profile.userId,
+      profileId: profile.profileId,
       username: profile.user.username ?? "",
       name:
         profile.displayName ??

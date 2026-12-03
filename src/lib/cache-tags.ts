@@ -45,7 +45,9 @@ export const profileUserTag = (userId: string) => `profile:user:${userId}`;
 // /browse on a cache hit. Exactly the return-shape case described above.
 // v4 (29/09/2026): provider cards gained `categories` (landing page style
 // chips), and the landing page's showcase cache was added.
-export const CACHE_KEY_VERSION = "v4";
+// v5 (03/12/2026): provider cards gained `profileId`, which the save button
+// on a card needs; a card from an older entry has no button.
+export const CACHE_KEY_VERSION = "v5";
 
 /** Revalidate seconds per cached read. Kept together so the policy is legible. */
 export const CACHE_TTL = {

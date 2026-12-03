@@ -194,6 +194,10 @@ function groupProfilesByUser(
 
     return {
       userId: userProfiles[0].userId,
+      // The profile a card's "Lưu" button saves (SavedProfile is per
+      // profile): the person's first matching one, which under the
+      // one-paid-role cap is their only one.
+      profileId: userProfiles[0].id,
       user: userProfiles[0].user,
       location,
       roles: userProfiles.map((p) => p.role),

@@ -234,6 +234,8 @@ Nguồn: `docs/design-reference/redesign-2026-09/templates/system-audit/`.
 
 Keyframe: `animate-develop` (chỉ ảnh), `animate-rise` (chỉ tiêu đề section),
 `animate-page-in`, `animate-step-next` / `animate-step-back`,
+`animate-pop` (chỉ biểu tượng vừa được bấm để lưu: nảy 260ms; biểu tượng đã
+lưu sẵn khi mở trang thì không nảy),
 `animate-fg-pulse` (skeleton, ngoại lệ duy nhất vượt 400ms).
 
 **Trạng thái**

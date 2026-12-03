@@ -5,11 +5,15 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { SaveProfileButton } from "@/components/profile/save-profile-button";
 import { FgImage } from "@/components/ui/fg-image";
 import { cn } from "@/lib/utils";
 
 export interface RowArtist {
+  /** The account's id. */
   id: string;
+  /** The profile "Lưu" saves; absent on a result cached before 03/12/2026. */
+  profileId?: string;
   username: string;
   name: string;
   /** "Nhiếp ảnh gia ở Thủ Đức, TP. Hồ Chí Minh". */
@@ -119,8 +123,17 @@ export function ArtistRow({
         {artists.map((artist, index) => (
           <li
             key={artist.id}
-            className="w-[calc((100%-4rem)/5)] shrink-0 snap-start max-xl:w-[calc((100%-3rem)/4)] max-lg:w-[calc((100%-2rem)/3)] max-md:w-[44%] max-sm:w-[66%]"
+            className="relative w-[calc((100%-4rem)/5)] shrink-0 snap-start max-xl:w-[calc((100%-3rem)/4)] max-lg:w-[calc((100%-2rem)/3)] max-md:w-[44%] max-sm:w-[66%]"
           >
+            {/* Beside the link, over the photo's corner: see the button. */}
+            {artist.profileId ? (
+              <SaveProfileButton
+                profileId={artist.profileId}
+                ownerId={artist.id}
+                name={artist.name}
+                className="absolute top-2.5 right-2.5 z-[1]"
+              />
+            ) : null}
             <Link
               href={`/profile/${artist.username}`}
               data-shutter

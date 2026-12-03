@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { VideoTile } from "@/components/media/portfolio-video";
+import { SaveProfileButton } from "@/components/profile/save-profile-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -40,9 +41,19 @@ interface ArtistCardProps {
     availabilityLabel?: string;
   };
   onClick?: () => void;
+  /**
+   * Shows the bookmark over the photo's corner: the profile it saves and
+   * the account the card is about (nobody saves themselves).
+   */
+  save?: { profileId: string; ownerId: string };
 }
 
-export function ArtistCard({ artist, onClick, priority }: ArtistCardProps) {
+export function ArtistCard({
+  artist,
+  onClick,
+  priority,
+  save,
+}: ArtistCardProps) {
   const t = useTranslations("sharedComponents.artistCard");
   const [{ activeIndex, previousIndex, direction }, setCarousel] = useState<{
     activeIndex: number;
@@ -153,155 +164,172 @@ export function ArtistCard({ artist, onClick, priority }: ArtistCardProps) {
     // bottom. A bare <Link> is inline, so the card inside it could never
     // fill the row, and one provider with a two-line name or an extra role
     // badge made their card visibly taller than its neighbours.
-    <Link
-      href={`/profile/${artist.username}`}
-      onClick={onClick}
-      className="block h-full"
-    >
-      <Card
-        padding={false}
-        interactive
-        className="group flex h-full flex-col overflow-hidden"
+    <div className="relative h-full">
+      {/* Beside the link, not in it: a press must not open the profile. */}
+      {save ? (
+        <SaveProfileButton
+          profileId={save.profileId}
+          ownerId={save.ownerId}
+          name={artist.name}
+          className="absolute top-2.5 right-2.5 z-30"
+        />
+      ) : null}
+      <Link
+        href={`/profile/${artist.username}`}
+        onClick={onClick}
+        className="block h-full"
       >
-        <div
-          className="relative aspect-[4/5] w-full bg-bg-sunken"
-          onTouchStart={hasPhotos ? onTouchStart : undefined}
-          onTouchEnd={hasPhotos ? onTouchEnd : undefined}
+        <Card
+          padding={false}
+          interactive
+          className="group flex h-full flex-col overflow-hidden"
         >
-          {hasPhotos ? (
-            <>
-              {previousPhoto ? (
+          <div
+            className="relative aspect-[4/5] w-full bg-bg-sunken"
+            onTouchStart={hasPhotos ? onTouchStart : undefined}
+            onTouchEnd={hasPhotos ? onTouchEnd : undefined}
+          >
+            {hasPhotos ? (
+              <>
+                {previousPhoto ? (
+                  <div
+                    key={`previous-${previousPhoto.url}`}
+                    aria-hidden="true"
+                    onAnimationEnd={() =>
+                      setCarousel((current) =>
+                        current.previousIndex === previousIndex
+                          ? { ...current, previousIndex: null }
+                          : current,
+                      )
+                    }
+                    className={cn(
+                      "absolute inset-0",
+                      direction === 1
+                        ? "fg-provider-slide-exit-next"
+                        : "fg-provider-slide-exit-previous",
+                    )}
+                  >
+                    {renderPhoto(previousPhoto)}
+                  </div>
+                ) : null}
+
                 <div
-                  key={`previous-${previousPhoto.url}`}
-                  aria-hidden="true"
-                  onAnimationEnd={() =>
-                    setCarousel((current) =>
-                      current.previousIndex === previousIndex
-                        ? { ...current, previousIndex: null }
-                        : current,
-                    )
-                  }
+                  key={`active-${activePhoto.url}`}
                   className={cn(
-                    "absolute inset-0",
-                    direction === 1
-                      ? "fg-provider-slide-exit-next"
-                      : "fg-provider-slide-exit-previous",
+                    "absolute inset-0 z-10",
+                    previousPhoto &&
+                      (direction === 1
+                        ? "fg-provider-slide-enter-next"
+                        : "fg-provider-slide-enter-previous"),
                   )}
                 >
-                  {renderPhoto(previousPhoto)}
+                  {renderPhoto(activePhoto)}
                 </div>
-              ) : null}
 
+                {photos.length > 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => stopAndGo(e, activeIndex - 1, -1)}
+                      aria-label={t("previousPhoto")}
+                      className="group/nav absolute top-1/2 left-0.5 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <span
+                        aria-hidden
+                        className="grid size-8 place-items-center rounded-full bg-black/40 opacity-80 shadow-[0_1px_4px_rgba(0,0,0,0.3)] transition-[background-color,opacity] duration-200 group-hover/nav:bg-black/60 group-hover/nav:opacity-100"
+                      >
+                        <ChevronLeft className="size-4" />
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => stopAndGo(e, activeIndex + 1, 1)}
+                      aria-label={t("nextPhoto")}
+                      className="group/nav absolute top-1/2 right-0.5 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <span
+                        aria-hidden
+                        className="grid size-8 place-items-center rounded-full bg-black/40 opacity-80 shadow-[0_1px_4px_rgba(0,0,0,0.3)] transition-[background-color,opacity] duration-200 group-hover/nav:bg-black/60 group-hover/nav:opacity-100"
+                      >
+                        <ChevronRight className="size-4" />
+                      </span>
+                    </button>
+                    {/* A counter, not dots: 6px dots were tap targets far
+                      under 44px (Core MVP pass, 02/10/2026). */}
+                    <span className="absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/45 px-2.5 py-1 text-body-sm font-semibold text-white tabular-nums">
+                      {activeIndex + 1}/{photos.length}
+                    </span>
+                  </>
+                ) : null}
+              </>
+            ) : (
               <div
-                key={`active-${activePhoto.url}`}
+                className="flex size-full items-center justify-center"
+                // Quiet on purpose: a provider with no work yet should not
+                // out-shout the ones with a portfolio. Was a saturated brand
+                // gradient, which made every empty card the brightest tile
+                // in the grid.
+                style={{ background: "var(--bg-sunken)" }}
+              >
+                <Avatar className="size-[64px] border border-border-default">
+                  {artist.avatar ? (
+                    <AvatarImage src={artist.avatar} alt={artist.name} />
+                  ) : null}
+                  <AvatarFallback
+                    className={cn(
+                      "text-heading-md text-white",
+                      avatarFallbackColor(artist.name),
+                    )}
+                  >
+                    {initial}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-caption text-text-tertiary">
+                  {t("noPhotoLabel")}
+                </span>
+              </div>
+            )}
+
+            {artist.nationwideLabel ? (
+              <Badge variant="neutral" className="absolute top-2 left-2 z-20">
+                {artist.nationwideLabel}
+              </Badge>
+            ) : null}
+            {artist.availabilityLabel ? (
+              <Badge
+                variant="neutral"
                 className={cn(
-                  "absolute inset-0 z-10",
-                  previousPhoto &&
-                    (direction === 1
-                      ? "fg-provider-slide-enter-next"
-                      : "fg-provider-slide-enter-previous"),
+                  "absolute right-2 z-20 gap-1.5 bg-bg-surface text-meta text-text-primary shadow-[var(--shadow-sm)]",
+                  // Below the bookmark when the card has one.
+                  save ? "top-14" : "top-2",
                 )}
               >
-                {renderPhoto(activePhoto)}
-              </div>
+                <span
+                  aria-hidden
+                  className="size-1.5 rounded-full bg-success"
+                />
+                {artist.availabilityLabel}
+              </Badge>
+            ) : null}
+          </div>
 
-              {photos.length > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={(e) => stopAndGo(e, activeIndex - 1, -1)}
-                    aria-label={t("previousPhoto")}
-                    className="group/nav absolute top-1/2 left-0.5 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-white"
-                  >
-                    <span
-                      aria-hidden
-                      className="grid size-8 place-items-center rounded-full bg-black/40 opacity-80 shadow-[0_1px_4px_rgba(0,0,0,0.3)] transition-[background-color,opacity] duration-200 group-hover/nav:bg-black/60 group-hover/nav:opacity-100"
-                    >
-                      <ChevronLeft className="size-4" />
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => stopAndGo(e, activeIndex + 1, 1)}
-                    aria-label={t("nextPhoto")}
-                    className="group/nav absolute top-1/2 right-0.5 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-white"
-                  >
-                    <span
-                      aria-hidden
-                      className="grid size-8 place-items-center rounded-full bg-black/40 opacity-80 shadow-[0_1px_4px_rgba(0,0,0,0.3)] transition-[background-color,opacity] duration-200 group-hover/nav:bg-black/60 group-hover/nav:opacity-100"
-                    >
-                      <ChevronRight className="size-4" />
-                    </span>
-                  </button>
-                  {/* A counter, not dots: 6px dots were tap targets far
-                      under 44px (Core MVP pass, 02/10/2026). */}
-                  <span className="absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/45 px-2.5 py-1 text-body-sm font-semibold text-white tabular-nums">
-                    {activeIndex + 1}/{photos.length}
-                  </span>
-                </>
-              ) : null}
-            </>
-          ) : (
-            <div
-              className="flex size-full items-center justify-center"
-              // Quiet on purpose: a provider with no work yet should not
-              // out-shout the ones with a portfolio. Was a saturated brand
-              // gradient, which made every empty card the brightest tile
-              // in the grid.
-              style={{ background: "var(--bg-sunken)" }}
-            >
-              <Avatar className="size-[64px] border border-border-default">
+          <div className="flex flex-1 flex-col gap-2 p-4">
+            <div className="flex min-w-0 items-center gap-2">
+              {/* Prompt G5, VIỆC 2 — placed next to the name rather than
+                overlapping the image, since the carousel's dot indicators
+                already occupy the image's bottom-center and a "no photo"
+                card already shows a large centered avatar of its own. */}
+              <Avatar size="sm" className="shrink-0 border-2 border-bg-surface">
                 {artist.avatar ? (
                   <AvatarImage src={artist.avatar} alt={artist.name} />
                 ) : null}
                 <AvatarFallback
-                  className={cn(
-                    "text-heading-md text-white",
-                    avatarFallbackColor(artist.name),
-                  )}
+                  className={cn("text-white", avatarFallbackColor(artist.name))}
                 >
                   {initial}
                 </AvatarFallback>
               </Avatar>
-              <span className="absolute bottom-2 left-1/2 -translate-x-1/2 text-caption text-text-tertiary">
-                {t("noPhotoLabel")}
-              </span>
-            </div>
-          )}
-
-          {artist.nationwideLabel ? (
-            <Badge variant="neutral" className="absolute top-2 left-2 z-20">
-              {artist.nationwideLabel}
-            </Badge>
-          ) : null}
-          {artist.availabilityLabel ? (
-            <Badge
-              variant="neutral"
-              className="absolute top-2 right-2 z-20 gap-1.5 bg-bg-surface text-meta text-text-primary shadow-[var(--shadow-sm)]"
-            >
-              <span aria-hidden className="size-1.5 rounded-full bg-success" />
-              {artist.availabilityLabel}
-            </Badge>
-          ) : null}
-        </div>
-
-        <div className="flex flex-1 flex-col gap-2 p-4">
-          <div className="flex min-w-0 items-center gap-2">
-            {/* Prompt G5, VIỆC 2 — placed next to the name rather than
-                overlapping the image, since the carousel's dot indicators
-                already occupy the image's bottom-center and a "no photo"
-                card already shows a large centered avatar of its own. */}
-            <Avatar size="sm" className="shrink-0 border-2 border-bg-surface">
-              {artist.avatar ? (
-                <AvatarImage src={artist.avatar} alt={artist.name} />
-              ) : null}
-              <AvatarFallback
-                className={cn("text-white", avatarFallbackColor(artist.name))}
-              >
-                {initial}
-              </AvatarFallback>
-            </Avatar>
-            {/* min-h-[2lh]: always two lines' worth of height, whether the
+              {/* min-h-[2lh]: always two lines' worth of height, whether the
                 name needs one line or two (line-clamp-2 caps it there). Was a
                 fixed 2.5rem, which is less than two lines of text-heading-sm
                 (1.0625rem × 1.5 ≈ 3.19rem), so a wrapping name still pushed
@@ -314,50 +342,51 @@ export function ArtistCard({ artist, onClick, priority }: ArtistCardProps) {
                 box — putting min-h on the span instead left short names at
                 the top while the avatar beside them centred, so the two sat
                 visibly out of line. */}
-            <div className="flex min-h-[2lh] min-w-0 flex-1 items-center text-heading-sm">
-              <span className="line-clamp-2 text-heading-sm font-semibold! text-text-primary">
-                {artist.name}
-              </span>
+              <div className="flex min-h-[2lh] min-w-0 flex-1 items-center text-heading-sm">
+                <span className="line-clamp-2 text-heading-sm font-semibold! text-text-primary">
+                  {artist.name}
+                </span>
+              </div>
             </div>
-          </div>
 
-          {/* One row, never wrapping — a second row of badges is the other
+            {/* One row, never wrapping — a second row of badges is the other
               way a card got taller than its neighbours. Each role badge
               truncates on its own; the "+N" count must not, so it keeps
               shrink-0. */}
-          <div className="flex min-w-0 flex-nowrap gap-1 overflow-hidden">
-            {visibleRoles.map((role) => (
-              // min-w-0 + truncate: Badge is shrink-0 by default, and a long
-              // Vietnamese role name ("Chuyên viên trang điểm") overflowed
-              // the card at two-column mobile widths, getting clipped
-              // mid-word by the card's overflow-hidden.
-              <Badge key={role} variant="accent" className="min-w-0 shrink">
-                <span className="truncate">{role}</span>
-              </Badge>
-            ))}
-            {extraRoleCount > 0 ? (
-              <Badge variant="neutral" className="shrink-0">
-                +{extraRoleCount}
-              </Badge>
-            ) : null}
+            <div className="flex min-w-0 flex-nowrap gap-1 overflow-hidden">
+              {visibleRoles.map((role) => (
+                // min-w-0 + truncate: Badge is shrink-0 by default, and a long
+                // Vietnamese role name ("Chuyên viên trang điểm") overflowed
+                // the card at two-column mobile widths, getting clipped
+                // mid-word by the card's overflow-hidden.
+                <Badge key={role} variant="accent" className="min-w-0 shrink">
+                  <span className="truncate">{role}</span>
+                </Badge>
+              ))}
+              {extraRoleCount > 0 ? (
+                <Badge variant="neutral" className="shrink-0">
+                  +{extraRoleCount}
+                </Badge>
+              ) : null}
+            </div>
+
+            <div className="flex items-center gap-1 text-body-sm text-text-secondary">
+              <MapPin className="size-3.5 shrink-0" />
+              <span className="truncate">{artist.city}</span>
+            </div>
+
+            <StarRating
+              rating={artist.rating}
+              reviews={artist.reviews}
+              hideCountWhenZero
+            />
+
+            <span className="mt-auto pt-1 text-body-md font-semibold! text-text-primary">
+              {artist.price}
+            </span>
           </div>
-
-          <div className="flex items-center gap-1 text-body-sm text-text-secondary">
-            <MapPin className="size-3.5 shrink-0" />
-            <span className="truncate">{artist.city}</span>
-          </div>
-
-          <StarRating
-            rating={artist.rating}
-            reviews={artist.reviews}
-            hideCountWhenZero
-          />
-
-          <span className="mt-auto pt-1 text-body-md font-semibold! text-text-primary">
-            {artist.price}
-          </span>
-        </div>
-      </Card>
-    </Link>
+        </Card>
+      </Link>
+    </div>
   );
 }
