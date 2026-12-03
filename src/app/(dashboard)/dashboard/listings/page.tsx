@@ -42,6 +42,7 @@ export default async function ListingsPage() {
     return (
       <EmptyState
         icon={isCostumeShop ? <Shirt /> : <ShoppingBag />}
+        titleAs="h1"
         title={t(
           isCostumeShop
             ? "roleRequired.costumeShopTitle"

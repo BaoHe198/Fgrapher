@@ -42,6 +42,7 @@ export default async function PortfolioPage({
     return (
       <EmptyState
         icon={<Camera />}
+        titleAs="h1"
         title={t("proOnly.title")}
         description={t("proOnly.body")}
         primaryAction={
@@ -69,6 +70,7 @@ export default async function PortfolioPage({
     return (
       <EmptyState
         icon={<Camera />}
+        titleAs="h1"
         title={t("noProfile.title")}
         description={t("noProfile.body")}
         primaryAction={

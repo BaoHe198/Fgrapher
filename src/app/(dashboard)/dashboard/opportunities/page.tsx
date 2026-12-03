@@ -56,6 +56,7 @@ export default async function OpportunitiesPage({
     return (
       <EmptyState
         icon={<Handshake />}
+        titleAs="h1"
         title={t("proOnly.title")}
         description={t("proOnly.body")}
       />

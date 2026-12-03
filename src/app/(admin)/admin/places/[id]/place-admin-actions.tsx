@@ -219,6 +219,7 @@ export function PlacePhotosPanel({
               href={photo.url}
               target="_blank"
               rel="noreferrer"
+              aria-label={t("openPhoto")}
               className="block"
             >
               {/* The link opens the photo as uploaded; the tile shows the

@@ -4904,6 +4904,9 @@
       "orderLine": "Đơn hàng #{orderId} — {items}",
       "shopWillConfirm": "Cửa hàng sẽ xác nhận đơn hàng của bạn trong thời gian sớm nhất. Bạn sẽ nhận được email cập nhật.",
       "viewOrder": "Xem đơn hàng",
+      "noRecentTitle": "Chưa thấy đơn hàng mới",
+      "noRecentBody": "Nếu bạn vừa đặt hàng, đơn có thể cần thêm vài phút mới hiện. Mọi đơn của bạn đều nằm trong Đơn hàng của tôi.",
+      "viewOrders": "Xem đơn hàng của tôi",
       "continueShopping": "Tiếp tục mua sắm"
     },
     "landing": {
@@ -5826,6 +5829,11 @@
     }
   },
   "sharedComponents": {
+    "loadFailed": {
+      "title": "Chưa tải được dữ liệu",
+      "body": "Kiểm tra kết nối rồi thử lại.",
+      "retry": "Thử lại"
+    },
     "subscriptionGate": {
       "defaultTitle": "Kích hoạt gói {role} của bạn",
       "defaultText": "Cần có gói {role} đang hoạt động để dùng tính năng này.",
@@ -5919,7 +5927,10 @@
       "shippingNote": "Phí vận chuyển sẽ tính khi thanh toán",
       "checkout": "Thanh toán",
       "continueShopping": "Tiếp tục mua sắm",
-      "shopFallback": "Cửa hàng"
+      "shopFallback": "Cửa hàng",
+      "loadFailedTitle": "Chưa tải được giỏ hàng",
+      "loadFailedBody": "Kiểm tra kết nối rồi thử lại. Các món bạn đã thêm vẫn được giữ.",
+      "retry": "Thử lại"
     },
     "cartItemRow": {
       "rentalBadge": "Thuê — {days} ngày",
@@ -6683,6 +6694,7 @@
       "approvePhoto": "Duyệt ảnh",
       "rejectPhoto": "Từ chối ảnh",
       "makeCover": "Đặt làm ảnh bìa",
+      "openPhoto": "Mở ảnh gốc trong thẻ mới",
       "isCover": "Ảnh bìa",
       "addPhotos": "Thêm ảnh (duyệt luôn)",
       "photoStatus": {

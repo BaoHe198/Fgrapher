@@ -107,7 +107,38 @@ describe("the basket is an account's", () => {
   });
 });
 
+describe("the order page stops waiting", () => {
+  const page = code(
+    "src/app/(public)/checkout/success/checkout-success-content.tsx",
+  );
+
+  it("says so when there is no recent order, with a way on", () => {
+    // Reopened later (a reload, Back, the history) it spun for good: there
+    // is no order from the last five minutes to find.
+    assert.match(page, /const gaveUp = !orders && attempts >= MAX_ATTEMPTS;/);
+    assert.match(page, /\{gaveUp \? \(/);
+    assert.match(page, /href="\/dashboard\/orders"/);
+  });
+
+  it("a failed look is counted, so the wait still ends", () => {
+    const at = page.indexOf("setTimeout(async () => {");
+    assert.ok(at > 0);
+    const body = page.slice(at, at + 700);
+    assert.match(body, /try \{/);
+    assert.match(body, /\} catch \{/);
+    // After the try, not inside an else: reached on a miss and on an error.
+    assert.match(body, /\}\s+setAttempts\(\(a\) => a \+ 1\);/);
+  });
+});
+
 describe("menus mark the page you are on, on whole path segments", () => {
+  it("the admin menu has a name a screen reader can announce", () => {
+    assert.match(
+      code("src/app/(admin)/admin-sidebar.tsx"),
+      /<nav aria-label=\{t\("menuTitle"\)\}/,
+    );
+  });
+
   for (const [name, path] of [
     ["admin menu", "src/app/(admin)/admin-sidebar.tsx"],
     [

@@ -5,8 +5,12 @@ import { listProvinces } from "@/services/geography";
 import { tabTitle } from "@/lib/page-title";
 
 export async function generateMetadata() {
-  const t = await getTranslations("places.form");
-  return { title: tabTitle(t("adminNewTitle")) };
+  // "— Quản trị —": a provider has a page of the same name in the dashboard.
+  const [t, sectionT] = await Promise.all([
+    getTranslations("places.form"),
+    getTranslations("sharedComponents.dashboardNav.items"),
+  ]);
+  return { title: tabTitle(t("adminNewTitle"), sectionT("admin")) };
 }
 
 /**

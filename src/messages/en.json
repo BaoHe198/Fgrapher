@@ -4904,6 +4904,9 @@
       "orderLine": "Order #{orderId} — {items}",
       "shopWillConfirm": "The shop will confirm your order shortly. You'll get an email with updates.",
       "viewOrder": "View order",
+      "noRecentTitle": "No new order found",
+      "noRecentBody": "If you have just placed an order, it can take a few more minutes to appear. All your orders are in My orders.",
+      "viewOrders": "View my orders",
       "continueShopping": "Continue shopping"
     },
     "landing": {
@@ -5826,6 +5829,11 @@
     }
   },
   "sharedComponents": {
+    "loadFailed": {
+      "title": "This could not be loaded",
+      "body": "Check your connection and try again.",
+      "retry": "Try again"
+    },
     "subscriptionGate": {
       "defaultTitle": "Activate your {role} subscription",
       "defaultText": "An active {role} subscription is required to use this feature.",
@@ -5919,7 +5927,10 @@
       "shippingNote": "Shipping calculated at checkout",
       "checkout": "Checkout",
       "continueShopping": "Continue shopping",
-      "shopFallback": "Shop"
+      "shopFallback": "Shop",
+      "loadFailedTitle": "Your cart could not be loaded",
+      "loadFailedBody": "Check your connection and try again. What you added is still there.",
+      "retry": "Try again"
     },
     "cartItemRow": {
       "rentalBadge": "Rental — {days}d",
@@ -6683,6 +6694,7 @@
       "approvePhoto": "Approve photo",
       "rejectPhoto": "Reject photo",
       "makeCover": "Make cover",
+      "openPhoto": "Open the original photo in a new tab",
       "isCover": "Cover",
       "addPhotos": "Add photos (approved at once)",
       "photoStatus": {

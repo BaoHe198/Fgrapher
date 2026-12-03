@@ -58,7 +58,7 @@ export function AdminSidebar({ counts }: { counts: AdminQueueCounts }) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-1">
+    <nav aria-label={t("menuTitle")} className="flex flex-col gap-1">
       {ITEMS.map(({ href, key, icon: Icon }) => {
         // On whole path segments: "/admin/places" must not light up for a
         // later "/admin/places-archive".
