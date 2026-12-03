@@ -37,7 +37,7 @@ export function UnsaveButton({ profileId }: UnsaveButtonProps) {
     <Button
       variant="ghost"
       size="sm"
-      className="self-end"
+      className="shrink-0"
       disabled={isRemoving}
       onClick={remove}
     >

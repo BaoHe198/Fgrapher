@@ -272,10 +272,17 @@ describe("ảnh trên màn hình đầu được tải trước mã của trang"
   });
 
   it("thẻ nghệ sĩ đầu trang Tìm kiếm F và trang theo tỉnh xin ảnh với mức ưu tiên cao", () => {
-    const browseCard = codeOnly(
-      read("src/components/browse/browse-artist-card.tsx"),
+    // The card's photos are a strip to swipe; only its cover, and only on a
+    // card of the first screen, is fetched ahead of the page's scripts.
+    const browseCard = codeOnly(read("src/components/browse/card-photos.tsx"));
+    assert.match(
+      browseCard,
+      /fetchPriority=\{at === 0 && eager \? "high" : "auto"\}/,
     );
-    assert.match(browseCard, /fetchPriority=\{eager \? "high" : "auto"\}/);
+    assert.match(
+      browseCard,
+      /loading=\{at === 0 && !eager \? "lazy" : "eager"\}/,
+    );
 
     const card = codeOnly(read("src/components/cards/artist-card.tsx"));
     assert.match(card, /fetchPriority=\{priority \? "high" : "auto"\}/);

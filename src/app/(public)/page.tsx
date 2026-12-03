@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { ArtistRow, type RowArtist } from "@/components/home/artist-row";
+import { RecentlyViewedRow } from "@/components/home/recently-viewed-row";
 import { ClosingCta } from "@/components/home/closing-cta";
 import { Darkroom } from "@/components/home/darkroom";
 import { HomeFilter, HomeRows } from "@/components/home/home-filter";
@@ -217,6 +218,9 @@ export default async function LandingPage({
               artists={row.artists}
             />
           ))}
+          {/* Last, so a row that only appears once the browser has woken
+              moves nothing that is already being read. */}
+          <RecentlyViewedRow />
         </HomeRows>
       </HomeFilter>
 

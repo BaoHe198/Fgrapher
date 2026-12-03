@@ -112,6 +112,7 @@ export async function exportUserData(userId: string) {
     products,
     productReviews,
     savedProfiles,
+    savedLists,
     following,
     calendarEntries,
     bookingNotes,
@@ -200,7 +201,19 @@ export async function exportUserData(userId: string) {
     db.productReview.findMany({ where: { reviewerId: userId } }),
     db.savedProfile.findMany({
       where: { userId },
-      select: { profileId: true, createdAt: true },
+      select: {
+        profileId: true,
+        createdAt: true,
+        // Which of their own lists it is in, by the name they gave it.
+        list: { select: { name: true } },
+      },
+    }),
+    // The lists themselves: the names are the person's own words. Whether a
+    // list is shared by link and since when, but not the link's token.
+    db.savedList.findMany({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+      select: { name: true, createdAt: true, sharedAt: true },
     }),
     db.follow.findMany({
       where: { followerId: userId },
@@ -266,6 +279,7 @@ export async function exportUserData(userId: string) {
     products,
     productReviews,
     savedProfiles,
+    savedLists,
     following,
     calendarEntries,
     bookingNotes,
@@ -458,6 +472,9 @@ export async function processDeletion(userId: string, requestId?: string) {
         ],
       },
     }),
+    // The lists they grouped their saves under: the names are their own
+    // words, and a list shared by link stops opening with this.
+    db.savedList.deleteMany({ where: { userId } }),
     // Their inbox of notifications (other people's names and what they
     // did), the sign-in links to Google, and mail still queued for or
     // recorded against the address being erased.

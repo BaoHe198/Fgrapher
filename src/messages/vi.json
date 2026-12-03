@@ -1812,6 +1812,19 @@
         "already_reviewed": "Địa điểm đã được duyệt hoặc từ chối trước đó.",
         "merge_self": "Không gộp một địa điểm vào chính nó."
       }
+    },
+    "savedLists": {
+      "loadFailed": "Không thể tải danh sách",
+      "invalidName": "Tên danh sách cần từ 1 đến 60 ký tự",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "notFound": "Không tìm thấy danh sách này",
+      "nameTaken": "Bạn đã có một danh sách tên này",
+      "limit": "Mỗi tài khoản có tối đa 20 danh sách. Xóa bớt một danh sách rồi thử lại.",
+      "created": "Đã tạo danh sách",
+      "saved": "Đã lưu thay đổi",
+      "deleted": "Đã xóa danh sách",
+      "moved": "Đã cập nhật danh sách",
+      "saveFailed": "Chưa lưu được, vui lòng thử lại"
     }
   },
   "dashboardCore": {
@@ -2113,9 +2126,55 @@
       },
       "remove": "Bỏ lưu",
       "removeFailed": "Không bỏ lưu được, vui lòng thử lại",
-      "unnamed": "Chưa đặt tên",
-      "priceFrom": "Từ {amount}",
-      "newBadge": "Mới"
+      "lists": "Danh sách của bạn",
+      "all": "Tất cả",
+      "newList": "Danh sách mới",
+      "count": "{count} nghệ sĩ",
+      "addToList": "Thêm vào danh sách",
+      "sharedBadge": "Đang chia sẻ",
+      "emptyList": {
+        "title": "Danh sách này chưa có ai",
+        "body": "Mở “Tất cả” rồi bấm “Thêm vào danh sách” dưới một nghệ sĩ để đưa họ vào đây.",
+        "cta": "Xem tất cả đã lưu"
+      },
+      "share": "Chia sẻ",
+      "rename": "Đổi tên",
+      "delete": "Xóa danh sách",
+      "nameDialog": {
+        "createTitle": "Danh sách mới",
+        "createBody": "Đặt tên theo dịp bạn đang chuẩn bị, rồi thêm các nghệ sĩ đã lưu vào.",
+        "renameTitle": "Đổi tên danh sách",
+        "label": "Tên danh sách",
+        "placeholder": "Ví dụ: Cưới tháng 3",
+        "required": "Hãy nhập tên danh sách.",
+        "create": "Tạo danh sách",
+        "save": "Lưu",
+        "cancel": "Hủy",
+        "failed": "Chưa lưu được. Thử lại sau."
+      },
+      "deleteDialog": {
+        "title": "Xóa danh sách “{name}”?",
+        "body": "Các nghệ sĩ trong danh sách vẫn được lưu ở “Tất cả”. Đường liên kết chia sẻ của danh sách này, nếu có, sẽ ngừng hoạt động.",
+        "confirm": "Xóa danh sách",
+        "cancel": "Hủy",
+        "failed": "Chưa xóa được. Thử lại sau.",
+        "done": "Đã xóa danh sách"
+      },
+      "shareDialog": {
+        "title": "Chia sẻ “{name}”",
+        "offBody": "Tạo một đường liên kết để gửi cho người thân hoặc ê-kíp. Ai có đường liên kết đều xem được tên danh sách và các nghệ sĩ trong đó, không cần đăng nhập. Họ không thấy tên hay tài khoản của bạn.",
+        "onBody": "Ai có đường liên kết này đều xem được tên danh sách và các nghệ sĩ trong đó, không cần đăng nhập. Họ không thấy tên hay tài khoản của bạn.",
+        "turnOn": "Tạo đường liên kết",
+        "linkLabel": "Đường liên kết",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép đường liên kết",
+        "copyFailed": "Chưa sao chép được. Hãy chọn đường liên kết rồi sao chép bằng tay.",
+        "turnOff": "Tắt chia sẻ",
+        "turnedOff": "Đã tắt chia sẻ. Đường liên kết cũ không còn mở được.",
+        "offNote": "Tắt chia sẻ thì đường liên kết này ngừng hoạt động ngay. Bật lại sẽ có một đường liên kết khác.",
+        "failed": "Chưa đổi được. Thử lại sau.",
+        "done": "Xong"
+      }
     },
     "notifications": {
       "title": "Thông báo",
@@ -5844,6 +5903,20 @@
       "by": "Album của {name}",
       "viewProfile": "Xem hồ sơ",
       "shotAt": "Chụp tại {place}"
+    },
+    "sharedList": {
+      "metaTitle": "{name} · Danh sách nghệ sĩ",
+      "eyebrow": "Danh sách được chia sẻ",
+      "count": "{count} nghệ sĩ",
+      "intro": "Một người dùng Fgrapher gửi bạn danh sách này. Mở hồ sơ từng nghệ sĩ để xem ảnh, giá và lịch trống.",
+      "empty": {
+        "title": "Danh sách này chưa có nghệ sĩ nào",
+        "body": "Người chia sẻ chưa thêm ai, hoặc các nghệ sĩ trong danh sách hiện không còn hiển thị công khai.",
+        "cta": "Tìm nghệ sĩ"
+      },
+      "ctaTitle": "Lập danh sách của riêng bạn",
+      "ctaBody": "Lưu những nghệ sĩ bạn thích, xếp theo từng dịp và gửi cho người cùng quyết định.",
+      "ctaButton": "Tìm nghệ sĩ"
     }
   },
   "sharedComponents": {
@@ -5854,9 +5927,9 @@
       "unsaveShort": "Bỏ lưu",
       "saved": "Đã lưu {name}",
       "removed": "Đã bỏ lưu {name}",
-      "viewSaved": "Xem đã lưu",
       "undo": "Hoàn tác",
-      "failed": "Chưa lưu được. Thử lại sau."
+      "failed": "Chưa lưu được. Thử lại sau.",
+      "chooseList": "Chọn danh sách"
     },
     "loadFailed": {
       "title": "Chưa tải được dữ liệu",
@@ -6306,6 +6379,29 @@
           "shopOrders": "Đơn hàng"
         }
       }
+    },
+    "savedLists": {
+      "title": "Lưu vào danh sách",
+      "description": "Chọn danh sách cho {name}.",
+      "none": "Chỉ lưu, không vào danh sách nào",
+      "sharedHint": "Danh sách đang chia sẻ: ai có đường liên kết sẽ thấy nghệ sĩ bạn thêm vào.",
+      "emptyHint": "Bạn chưa có danh sách nào. Tạo một danh sách để xếp nghệ sĩ theo từng dịp.",
+      "nameLabel": "Tên danh sách mới",
+      "namePlaceholder": "Ví dụ: Cưới tháng 3",
+      "create": "Tạo và lưu",
+      "movedTo": "Đã đưa {name} vào “{list}”",
+      "movedOut": "{name} không còn trong danh sách nào",
+      "failed": "Chưa lưu được. Thử lại sau.",
+      "viewAll": "Xem tất cả đã lưu",
+      "loading": "Đang tải danh sách"
+    },
+    "recentlyViewed": {
+      "title": "Đã xem gần đây",
+      "clear": "Xóa",
+      "clearAria": "Xóa danh sách đã xem gần đây",
+      "cleared": "Đã xóa danh sách đã xem gần đây",
+      "unnamed": "Nghệ sĩ Fgrapher",
+      "roleIn": "{role} ở {place}"
     }
   },
   "serviceKind": {

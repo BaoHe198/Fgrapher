@@ -231,6 +231,33 @@ Từ 09/2026:
   (16/11/2026).
 - Chip cho từng bộ lọc đang bật (bỏ riêng từng cái) và "Xóa tất cả" (giữ từ khoá).
 
+### Thẻ nghệ sĩ, đã lưu và đã xem gần đây (03/12/2026)
+
+Bốn việc làm theo cách của Airbnb, cùng một đợt:
+
+- **Vuốt xem ảnh ngay trên thẻ.** Thẻ ở Tìm kiếm F (và ở trang Đã lưu, trang
+  danh sách được chia sẻ) có tối đa 5 ảnh đã duyệt: vuốt ngang trên điện
+  thoại, hai mũi tên hiện ra khi rê chuột trên máy tính, các chấm cho biết
+  đang ở ảnh nào (`components/browse/card-photos.tsx`). Ban đầu mỗi thẻ chỉ
+  tải một ảnh; ảnh kế tiếp chỉ được tải khi người xem rê chuột hoặc bắt đầu
+  vuốt. Mũi tên nằm ngoài đường liên kết của thẻ và không nhận phím Tab, nên
+  thẻ vẫn là một điểm dừng cho bàn phím và trình đọc màn hình. Hàng thẻ ở
+  trang chủ giữ một ảnh (hàng đó tự nó đã vuốt ngang).
+- **Danh sách đã lưu** (`/saved`, `services/saved-lists.ts`): hàng nhãn "Tất
+  cả" và từng danh sách, nút "Danh sách mới"; dưới mỗi thẻ là danh sách đang
+  chứa nghệ sĩ đó (bấm để đổi) và "Bỏ lưu". Sau khi bấm lưu ở bất cứ đâu,
+  thông báo có nút "Chọn danh sách". Xoá danh sách không bỏ lưu ai. API:
+  `GET/POST /api/saved-lists`, `PATCH/DELETE /api/saved-lists/[id]`,
+  `PUT /api/saved-profiles/list`.
+- **Chia sẻ danh sách** (`/lists/[token]`): xem mục "Danh sách đã lưu" trong
+  `docs/MVP_SCOPE.md` cho các quy tắc về quyền riêng tư. Thẻ trên trang này
+  đọc qua đúng bộ lọc công khai của tìm kiếm (`getProviderCards` trong
+  `services/search.ts`), nên hồ sơ bị gỡ sẽ tự biến mất khỏi danh sách.
+- **Đã xem gần đây**: hàng cuối cùng ở trang chủ và cuối trang Đã lưu, kèm nút
+  "Xóa" (`components/home/recently-viewed-row.tsx`, `lib/recently-viewed.ts`).
+  Trình duyệt gửi các tên tài khoản tới `GET /api/search/cards` để lấy thẻ
+  mới nhất; máy chủ không lưu gì.
+
 **Fmap** (`/fmap`) là cách tìm thứ hai, trên bản đồ: khách chọn khu vực (GPS, tỉnh/thành
 hoặc kéo bản đồ), một hoặc nhiều ngày (tối đa 7, lịch tháng `MultiDateCalendar`), giờ,
 vai trò và thể loại, và chỉ thấy provider **đang rảnh** vào khung giờ đó ở **ít nhất

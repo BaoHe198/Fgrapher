@@ -39,14 +39,23 @@ export interface RowArtist {
 // six across at 1280px and up where there were five, and a little over two
 // on a phone where there was one and a half - with the name at 14px and
 // the two lines under it at 12px.
+//
+// "Đã xem gần đây" is the same row with no search behind its title (no
+// href), a "Xóa" beside the arrows (action), and, on the saved page, kept
+// inside that page's own margins (contained) where the home page's row runs
+// to the screen's edge.
 export function ArtistRow({
   title,
   href,
   artists,
+  action,
+  contained = false,
 }: {
   title: string;
-  href: string;
+  href?: string;
   artists: RowArtist[];
+  action?: React.ReactNode;
+  contained?: boolean;
 }) {
   const t = useTranslations("home.rows");
   const scroller = useRef<HTMLUListElement>(null);
@@ -87,21 +96,31 @@ export function ArtistRow({
     "focus-ring flex size-8 items-center justify-center rounded-full bg-bg-sunken text-text-primary transition-[opacity,transform] duration-[var(--fg-dur-150)] hover:scale-105 hover:shadow-[var(--shadow-sm)] disabled:cursor-default disabled:opacity-30 disabled:hover:scale-100";
 
   return (
-    <section className="mx-auto max-w-[1440px] px-8 pt-10 max-md:px-5 max-md:pt-8">
-      <div className="mb-3 flex items-center justify-between gap-4">
+    <section
+      className={cn(
+        "pt-10 max-md:pt-8",
+        !contained && "mx-auto max-w-[1440px] px-8 max-md:px-5",
+      )}
+    >
+      <div className="mb-3 flex items-center gap-4">
         <h2 className="text-heading-md text-text-primary max-md:text-heading-sm">
-          <Link
-            href={href}
-            className="group/title focus-ring inline-flex items-center gap-1.5"
-          >
-            {title}
-            <ArrowRight
-              aria-hidden
-              className="size-4 shrink-0 transition-transform duration-[var(--fg-dur-260)] ease-fg-out group-hover/title:translate-x-1"
-            />
-          </Link>
+          {href ? (
+            <Link
+              href={href}
+              className="group/title focus-ring inline-flex items-center gap-1.5"
+            >
+              {title}
+              <ArrowRight
+                aria-hidden
+                className="size-4 shrink-0 transition-transform duration-[var(--fg-dur-260)] ease-fg-out group-hover/title:translate-x-1"
+              />
+            </Link>
+          ) : (
+            title
+          )}
         </h2>
-        <div className="flex gap-2 max-md:hidden">
+        {action}
+        <div className="ml-auto flex gap-2 max-md:hidden">
           <button
             type="button"
             aria-label={t("previous")}
@@ -124,7 +143,13 @@ export function ArtistRow({
       </div>
       <ul
         ref={scroller}
-        className="-mx-8 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-8 px-8 pb-2 [scrollbar-width:none] max-md:-mx-5 max-md:scroll-px-5 max-md:px-5 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          // To the screen's edge and back, so a card slides out from under
+          // the edge instead of being cut at the page's margin.
+          !contained &&
+            "-mx-8 scroll-px-8 px-8 max-md:-mx-5 max-md:scroll-px-5 max-md:px-5",
+        )}
       >
         {artists.map((artist, index) => (
           <li
