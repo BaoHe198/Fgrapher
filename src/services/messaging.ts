@@ -15,6 +15,7 @@ import {
   verifyPurposeImageUpload,
 } from "@/lib/media/cloudinary";
 import { newMessageEmailHtml } from "@/lib/email";
+import { hasPublicPage, PUBLIC_PAGE_PROFILES } from "@/lib/public-page";
 import { messagePreview } from "@/lib/notifications";
 import { notify } from "@/services/notification";
 
@@ -30,12 +31,22 @@ const PARTY_SELECT = {
   // /profile/[username] shows. Without it the chat UI fell back to the
   // account holder's personal name and disagreed with their own profile —
   // see lib/party-name.ts.
+  // The same rows decide whether "Xem hồ sơ" has a page to open: a customer
+  // has a username and none of these (lib/public-page.ts).
   profiles: {
-    where: { isPublished: true },
+    where: PUBLIC_PAGE_PROFILES,
     select: { displayName: true },
     orderBy: { role: "asc" },
     take: 1,
   },
+} as const;
+
+// The other person in a conversation, with what it takes to know whether
+// their page is public. Neither flag leaves this file.
+const LISTED_PARTY_SELECT = {
+  ...PARTY_SELECT,
+  isSuspended: true,
+  deletedAt: true,
 } as const;
 
 export class MessagingError extends Error {
@@ -77,7 +88,9 @@ export async function listConversations(userId: string, page = 1) {
     include: {
       conversation: {
         include: {
-          participants: { include: { user: { select: PARTY_SELECT } } },
+          participants: {
+            include: { user: { select: LISTED_PARTY_SELECT } },
+          },
           messages: { orderBy: { createdAt: "desc" }, take: 1 },
         },
       },
@@ -109,9 +122,18 @@ export async function listConversations(userId: string, page = 1) {
     )?.user;
     const lastMessage = row.conversation.messages[0] ?? null;
 
+    let otherUser = null;
+    if (other) {
+      const { isSuspended, deletedAt, ...party } = other;
+      otherUser = {
+        ...party,
+        hasPublicPage: hasPublicPage({ ...party, isSuspended, deletedAt }),
+      };
+    }
+
     return {
       id: row.conversation.id,
-      otherUser: other ?? null,
+      otherUser,
       lastMessage,
       lastMessageAt: row.conversation.lastMessageAt,
       unreadCount: unreadByConversation.get(row.conversationId) ?? 0,

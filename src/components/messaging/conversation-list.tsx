@@ -18,6 +18,8 @@ export interface ConversationSummary {
     firstName: string | null;
     avatar: string | null;
     username: string | null;
+    /** Whether /profile/<username> opens: a customer has no public page. */
+    hasPublicPage?: boolean;
     profiles?: { displayName: string | null }[] | null;
   };
   lastMessage: {

@@ -8,6 +8,7 @@ import type {
 import { getTranslations } from "next-intl/server";
 
 import { appUrl } from "@/lib/app-url";
+import { PUBLIC_PAGE_PROFILES } from "@/lib/public-page";
 import { verifyReferenceMediaUpload } from "@/lib/media/cloudinary";
 import { features } from "@/lib/features";
 import { mediaKindFromUrl } from "@/lib/media/kind";
@@ -967,7 +968,7 @@ export async function getOfferProviderExtras(
         deletedAt: null,
         isSuspended: false,
         username: { not: null },
-        profiles: { some: { isPublished: true } },
+        profiles: { some: PUBLIC_PAGE_PROFILES },
       },
       select: { id: true },
     }),

@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import { resolvePartyName } from "@/lib/party-name";
+import { PUBLIC_PAGE_PROFILES } from "@/lib/public-page";
 
 const repoRoot = path.resolve(__dirname, "../../..");
 const read = (rel: string) => readFileSync(path.join(repoRoot, rel), "utf8");
@@ -126,7 +127,10 @@ describe("the chat UI has no private copy of the naming rule", () => {
   it("the server sends the display name the resolver needs", () => {
     const src = read("src/services/messaging.ts");
     assert.match(src, /profiles:\s*\{[\s\S]{0,200}displayName:\s*true/);
-    assert.match(src, /isPublished:\s*true/);
+    // Published pages only: the rule every link to a public page shares
+    // (lib/public-page.ts), so an unpublished page names no one either.
+    assert.match(src, /profiles:\s*\{\s*where: PUBLIC_PAGE_PROFILES,/);
+    assert.equal(PUBLIC_PAGE_PROFILES.isPublished, true);
   });
 });
 

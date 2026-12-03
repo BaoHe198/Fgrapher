@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
 import { LOCKED_TRANSACTION, lockInTransaction } from "@/lib/db-lock";
 import { verifyPortfolioUpload } from "@/lib/media/cloudinary";
+import { hasPublicPage, PUBLIC_PAGE_PROFILE_SELECT } from "@/lib/public-page";
 import { runPostMediaModeration } from "@/services/moderation";
 import { notify } from "@/services/notification";
 
@@ -185,6 +186,8 @@ const FEED_SELECT = {
       firstName: true,
       username: true,
       avatar: true,
+      // Only to tell whether the name can link anywhere: see feedAuthor().
+      profiles: PUBLIC_PAGE_PROFILE_SELECT,
     },
   },
   media: {
@@ -232,6 +235,19 @@ const FEED_SELECT = {
 } as const;
 
 type SelectedPost = Prisma.PostGetPayload<{ select: typeof FEED_SELECT }>;
+
+/**
+ * The author as the feed names them. A request is posted by a customer, who
+ * has a username but no public page, so the name links only where there is
+ * a page to open (lib/public-page.ts). Suspended and deleted authors are
+ * already out of every feed query (ACTIVE_ACCOUNT).
+ */
+function feedAuthor({ profiles, ...author }: SelectedPost["user"]) {
+  return {
+    ...author,
+    hasPublicPage: hasPublicPage({ username: author.username, profiles }),
+  };
+}
 
 async function addViewerState(posts: SelectedPost[], viewerId: string | null) {
   const postIds = posts.map((post) => post.id);
@@ -315,16 +331,18 @@ async function addViewerState(posts: SelectedPost[], viewerId: string | null) {
             })) ?? [])
           : post.media;
 
+    const author = feedAuthor(post.user);
+
     return {
       ...post,
       user:
         post.kind === "PORTFOLIO_ALBUM" && post.album?.profile.displayName
           ? {
-              ...post.user,
+              ...author,
               name: post.album.profile.displayName,
               firstName: null,
             }
-          : post.user,
+          : author,
       media,
       album: post.album
         ? {
@@ -690,7 +708,11 @@ export async function getPost(postId: string, viewerId: string | null) {
       })
     : null;
 
-  return { ...post, likedByViewer: Boolean(liked) };
+  return {
+    ...post,
+    user: feedAuthor(post.user),
+    likedByViewer: Boolean(liked),
+  };
 }
 
 /**

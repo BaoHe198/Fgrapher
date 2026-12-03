@@ -34,6 +34,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { resolvePartyName, type NamedParty } from "@/lib/party-name";
 import { placeHref } from "@/lib/places";
+import { PUBLIC_PAGE_PROFILES } from "@/lib/public-page";
 import { providerMaySeeContact } from "@/lib/privacy/booking-contact";
 import { PUBLIC_PLACE } from "@/services/places";
 import { normalizeZaloUrl } from "@/lib/zalo";
@@ -479,52 +480,72 @@ export async function getBookingDetail(bookingId: string, userId: string) {
     booking.requesterRole && booking.requesterRole !== "CUSTOMER"
       ? booking.requesterRole
       : null;
-  const [priorBookingCount, providerContact, requesterPage, providerPage] =
-    await Promise.all([
-      db.booking.count({
-        where: {
-          id: { not: booking.id },
-          OR: [
-            { customerId: booking.customerId, providerId: booking.providerId },
-            { customerId: booking.providerId, providerId: booking.customerId },
-          ],
+  const [
+    priorBookingCount,
+    providerContact,
+    requesterPage,
+    providerPage,
+    otherPartyPage,
+  ] = await Promise.all([
+    db.booking.count({
+      where: {
+        id: { not: booking.id },
+        OR: [
+          { customerId: booking.customerId, providerId: booking.providerId },
+          { customerId: booking.providerId, providerId: booking.customerId },
+        ],
+      },
+    }),
+    viewerIsProvider
+      ? Promise.resolve(null)
+      : db.profile.findFirst({
+          where: {
+            userId: booking.providerId,
+            isPublished: true,
+            ...(booking.recipientRole ? { role: booking.recipientRole } : {}),
+            zaloUrl: { not: null },
+          },
+          select: { zaloUrl: true },
+          orderBy: { createdAt: "asc" },
+        }),
+    hiredAs
+      ? db.profile.findFirst({
+          where: { userId: booking.customerId, role: hiredAs },
+          select: { displayName: true },
+        })
+      : Promise.resolve(null),
+    // The page this booking is with: its role picks the page's words, and
+    // its terms are shown to a customer who is about to cancel. All of it
+    // is already public on the provider's profile.
+    db.profile.findFirst({
+      where: {
+        userId: booking.providerId,
+        role: booking.recipientRole ?? { in: PROVIDER_ROLES },
+      },
+      select: {
+        role: true,
+        depositPercent: true,
+        depositPolicy: true,
+        cancellationPolicy: true,
+      },
+      orderBy: { createdAt: "asc" },
+    }),
+    // Whether "Xem hồ sơ" has a page to open. To the provider the other
+    // party is a customer, who has a username and no public page — the
+    // button led to "Không tìm thấy trang" (lib/public-page.ts).
+    db.profile.findFirst({
+      where: {
+        ...PUBLIC_PAGE_PROFILES,
+        user: {
+          id: viewerIsProvider ? booking.customerId : booking.providerId,
+          username: { not: null },
+          deletedAt: null,
+          isSuspended: false,
         },
-      }),
-      viewerIsProvider
-        ? Promise.resolve(null)
-        : db.profile.findFirst({
-            where: {
-              userId: booking.providerId,
-              isPublished: true,
-              ...(booking.recipientRole ? { role: booking.recipientRole } : {}),
-              zaloUrl: { not: null },
-            },
-            select: { zaloUrl: true },
-            orderBy: { createdAt: "asc" },
-          }),
-      hiredAs
-        ? db.profile.findFirst({
-            where: { userId: booking.customerId, role: hiredAs },
-            select: { displayName: true },
-          })
-        : Promise.resolve(null),
-      // The page this booking is with: its role picks the page's words, and
-      // its terms are shown to a customer who is about to cancel. All of it
-      // is already public on the provider's profile.
-      db.profile.findFirst({
-        where: {
-          userId: booking.providerId,
-          role: booking.recipientRole ?? { in: PROVIDER_ROLES },
-        },
-        select: {
-          role: true,
-          depositPercent: true,
-          depositPolicy: true,
-          cancellationPolicy: true,
-        },
-        orderBy: { createdAt: "asc" },
-      }),
-    ]);
+      },
+      select: { id: true },
+    }),
+  ]);
 
   return {
     ...booking,
@@ -551,6 +572,7 @@ export async function getBookingDetail(bookingId: string, userId: string) {
           }
         : null,
     isFirstBookingBetweenParties: priorBookingCount === 0,
+    otherPartyHasPublicPage: otherPartyPage !== null,
     requester: hiredAs
       ? { role: hiredAs, pageName: requesterPage?.displayName ?? null }
       : null,
