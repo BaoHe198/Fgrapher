@@ -1,0 +1,124 @@
+"use client";
+
+import { Bookmark } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+import { toast } from "@/components/ui/toast";
+import {
+  loadSavedProfiles,
+  savedProfilesServerSnapshot,
+  savedProfilesSnapshot,
+  setProfileSaved,
+  subscribeSavedProfiles,
+} from "@/lib/saved-profiles-store";
+import { cn } from "@/lib/utils";
+
+interface SaveProfileButtonProps {
+  profileId: string;
+  /** The account the card is about: nobody saves themselves. */
+  ownerId: string;
+  /** For the button's name and the toast: "Lưu Nam Đặng Photography". */
+  name: string;
+  className?: string;
+}
+
+/**
+ * The bookmark on an artist's card (home rows, Tìm kiếm F), as on Airbnb's
+ * listing cards (owner, 03/12/2026): save without opening the profile.
+ *
+ * It is a sibling of the card's link, never inside it (a button in a link
+ * is invalid, and a press would also follow the link); the card positions
+ * it over the photo's corner. A visitor who is not signed in is sent to
+ * sign in and comes back to the same list.
+ */
+export function SaveProfileButton({
+  profileId,
+  ownerId,
+  name,
+  className,
+}: SaveProfileButtonProps) {
+  const t = useTranslations("sharedComponents.saveButton");
+  const router = useRouter();
+  const { data: session, status } = useSession();
+  const viewerId = session?.user?.id ?? null;
+  const savedIds = useSyncExternalStore(
+    subscribeSavedProfiles,
+    savedProfilesSnapshot,
+    savedProfilesServerSnapshot,
+  );
+  const isSaved = viewerId !== null && savedIds.has(profileId);
+  // Only a press pops the icon: a bookmark that was already saved when the
+  // page opened just appears filled.
+  const [popped, setPopped] = useState(false);
+
+  useEffect(() => {
+    if (viewerId) void loadSavedProfiles(viewerId);
+  }, [viewerId]);
+
+  if (viewerId !== null && viewerId === ownerId) return null;
+
+  const toggle = async () => {
+    if (status === "loading") return;
+    if (!viewerId) {
+      const here = window.location.pathname + window.location.search;
+      router.push(`/login?callbackUrl=${encodeURIComponent(here)}`);
+      return;
+    }
+    const next = !isSaved;
+    setPopped(next);
+    const held = await setProfileSaved(profileId, next);
+    if (!held) {
+      setPopped(false);
+      toast.add({ title: t("failed"), type: "error" });
+      return;
+    }
+    if (next) {
+      toast.add({
+        title: t("saved", { name }),
+        type: "success",
+        actionProps: {
+          children: t("viewSaved"),
+          onClick: () => router.push("/saved"),
+        },
+      });
+    } else {
+      toast.add({
+        title: t("removed", { name }),
+        actionProps: {
+          children: t("undo"),
+          onClick: () => {
+            void setProfileSaved(profileId, true).then((back) => {
+              if (!back) toast.add({ title: t("failed"), type: "error" });
+            });
+          },
+        },
+      });
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={isSaved}
+      aria-label={t(isSaved ? "unsave" : "save", { name })}
+      title={t(isSaved ? "unsaveShort" : "saveShort")}
+      className={cn(
+        "focus-ring grid size-10 place-items-center rounded-full bg-bg-surface/95 text-text-primary shadow-[var(--shadow-sm)] transition-transform duration-[var(--fg-dur-150)] ease-fg-out hover:scale-105 motion-reduce:hover:scale-100",
+        className,
+      )}
+    >
+      <Bookmark
+        aria-hidden
+        className={cn(
+          "size-[18px]",
+          isSaved && "fill-current",
+          isSaved && popped && "animate-pop",
+        )}
+      />
+    </button>
+  );
+}

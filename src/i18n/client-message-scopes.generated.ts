@@ -203,6 +203,7 @@ export const CLIENT_MESSAGE_SCOPES = {
     "sharedComponents.referenceMedia",
     "sharedComponents.respondReviewModal",
     "sharedComponents.reviewModal",
+    "sharedComponents.saveButton",
     "sharedComponents.searchInput",
     "sharedComponents.webNav",
     "uiKit.dateField",

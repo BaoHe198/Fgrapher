@@ -334,6 +334,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     extra: Partial<BrowseArtist> = {},
   ): BrowseArtist => ({
     id: profile.userId,
+    profileId: profile.profileId,
     name: profile.displayName ?? profile.user.name ?? t("unnamed"),
     username: profile.user.username ?? "",
     // The first role only, so the line never wraps.

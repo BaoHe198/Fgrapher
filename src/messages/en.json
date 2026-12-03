@@ -5829,6 +5829,17 @@
     }
   },
   "sharedComponents": {
+    "saveButton": {
+      "save": "Save {name}",
+      "unsave": "Remove {name} from saved",
+      "saveShort": "Save",
+      "unsaveShort": "Remove from saved",
+      "saved": "Saved {name}",
+      "removed": "Removed {name} from saved",
+      "viewSaved": "View saved",
+      "undo": "Undo",
+      "failed": "Could not save. Try again later."
+    },
     "loadFailed": {
       "title": "This could not be loaded",
       "body": "Check your connection and try again.",

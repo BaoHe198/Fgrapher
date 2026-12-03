@@ -1000,6 +1000,25 @@
   animation: fg-draw-check 420ms cubic-bezier(0.65, 0, 0.35, 1) 220ms both;
 }
 
+/* Save (the bookmark on a card or a profile): the icon swells past its
+   size and settles as it fills, once, on the press. It reports that the
+   press took; a bookmark already saved when the page opens does not move. */
+@keyframes fg-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@utility animate-pop {
+  animation: fg-pop var(--fg-dur-260) var(--fg-ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
