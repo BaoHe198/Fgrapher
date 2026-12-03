@@ -12,10 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
+import { LoadFailed } from "@/components/ui/load-failed";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { apiGet } from "@/lib/api-get";
 import { DATA_REQUEST_SLA_DAYS } from "@/lib/constants";
 import { formatDate, formatDateTime } from "@/lib/format";
 
@@ -72,6 +74,7 @@ function DataRequestsPanel({
   const [status, setStatus] = useState("");
   const [requests, setRequests] = useState<DataRequestRow[]>(initialRequests);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const isFirstRun = useRef(true);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -81,14 +84,15 @@ function DataRequestsPanel({
     const params = new URLSearchParams();
     if (type) params.set("type", type);
     if (status) params.set("status", status);
-    fetch(`/api/admin/data-requests?${params.toString()}`)
-      .then((res) => res.json())
-      .then((body) => {
-        startTransition(() => {
-          setRequests(body.data ?? []);
-          setIsLoading(false);
-        });
+    apiGet<DataRequestRow[]>(
+      `/api/admin/data-requests?${params.toString()}`,
+    ).then((body) => {
+      startTransition(() => {
+        if (body) setRequests(body.data ?? []);
+        setLoadFailed(body === null);
+        setIsLoading(false);
       });
+    });
   };
 
   useEffect(() => {
@@ -161,6 +165,8 @@ function DataRequestsPanel({
 
       {isLoading ? (
         <ListSkeleton />
+      ) : loadFailed ? (
+        <LoadFailed onRetry={load} />
       ) : requests.length === 0 ? (
         <EmptyState title={t("empty")} />
       ) : (
@@ -286,6 +292,9 @@ function AuditLogPanel() {
   const [to, setTo] = useState("");
   const [logs, setLogs] = useState<AuditLogRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Bumped by "Thử lại" to run the load again.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     startTransition(() => setIsLoading(true));
@@ -295,17 +304,18 @@ function AuditLogPanel() {
     if (from) params.set("from", from);
     if (to) params.set("to", to);
     const timeout = setTimeout(() => {
-      fetch(`/api/admin/audit-log?${params.toString()}`)
-        .then((res) => res.json())
-        .then((body) => {
+      apiGet<AuditLogRow[]>(`/api/admin/audit-log?${params.toString()}`).then(
+        (body) => {
           startTransition(() => {
-            setLogs(body.data ?? []);
+            if (body) setLogs(body.data ?? []);
+            setLoadFailed(body === null);
             setIsLoading(false);
           });
-        });
+        },
+      );
     }, 300);
     return () => clearTimeout(timeout);
-  }, [actorId, action, from, to]);
+  }, [actorId, action, from, to, attempt]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -338,6 +348,8 @@ function AuditLogPanel() {
 
       {isLoading ? (
         <ListSkeleton />
+      ) : loadFailed ? (
+        <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />
       ) : (
         <Card padding={false} className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-body-sm">
@@ -396,20 +408,34 @@ function ConsentStatsPanel() {
   };
   const [stats, setStats] = useState<ConsentStat[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Bumped by "Thử lại" to run the load again.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    fetch("/api/admin/consent-stats")
-      .then((res) => res.json())
-      .then((body) => {
-        startTransition(() => {
-          setStats(body.data ?? []);
-          setIsLoading(false);
-        });
+    apiGet<ConsentStat[]>("/api/admin/consent-stats").then((body) => {
+      startTransition(() => {
+        if (body) setStats(body.data ?? []);
+        setLoadFailed(body === null);
+        setIsLoading(false);
       });
-  }, []);
+    });
+  }, [attempt]);
 
   if (isLoading) {
     return <DetailSkeleton />;
+  }
+
+  // Not three cards of zeros: the counts were not read.
+  if (loadFailed) {
+    return (
+      <LoadFailed
+        onRetry={() => {
+          setIsLoading(true);
+          setAttempt((n) => n + 1);
+        }}
+      />
+    );
   }
 
   return (

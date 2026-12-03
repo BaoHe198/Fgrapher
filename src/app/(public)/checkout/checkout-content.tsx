@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CartItemRow } from "@/components/cart/cart-item-row";
+import { CartLoadFailed } from "@/components/cart/cart-load-failed";
 import {
   cartTotals,
   deliveryTotals,
@@ -24,7 +25,8 @@ import { formatCurrency } from "@/lib/utils";
 
 export function CheckoutContent() {
   const t = useTranslations("publicPages.checkout");
-  const { items, isLoading, updateQuantity, removeItem } = useCart();
+  const { items, isLoading, loadFailed, retry, updateQuantity, removeItem } =
+    useCart();
   const groups = groupByShop(items);
   const totals = cartTotals(items);
 
@@ -74,6 +76,17 @@ export function CheckoutContent() {
 
   if (isLoading) {
     return <DetailSkeleton />;
+  }
+
+  if (loadFailed && items.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl px-6 py-16">
+        <h1 className="mb-6 text-display-md text-text-primary">
+          {t("heading")}
+        </h1>
+        <CartLoadFailed onRetry={retry} />
+      </div>
+    );
   }
 
   if (items.length === 0) {

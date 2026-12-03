@@ -18,6 +18,8 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { notificationHref } from "@/lib/notifications/href";
+import { LoadFailed } from "@/components/ui/load-failed";
+import { apiGet } from "@/lib/api-get";
 
 type FilterTab =
   "ALL" | "UNREAD" | "BOOKINGS" | "ORDERS" | "MESSAGES" | "SOCIAL";
@@ -125,13 +127,15 @@ export function NotificationsClient({
   // the API when the tab actually changes afterward.
   const isFirstRender = useRef(true);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+
   const load = useCallback(async () => {
-    const res = await fetch(
+    const body = await apiGet<Notification[]>(
       `/api/notifications?${tab === "UNREAD" ? "unread=true" : ""}`,
     );
-    const body = await res.json();
     startTransition(() => {
-      setNotifications(body.data ?? []);
+      if (body) setNotifications(body.data ?? []);
+      setLoadFailed(body === null);
       setIsLoading(false);
     });
   }, [tab]);
@@ -144,6 +148,11 @@ export function NotificationsClient({
     startTransition(() => setIsLoading(true));
     load();
   }, [load]);
+
+  const reload = () => {
+    setIsLoading(true);
+    void load();
+  };
 
   const visible =
     tab === "ALL" || tab === "UNREAD"
@@ -178,6 +187,8 @@ export function NotificationsClient({
 
       {isLoading ? (
         <ListSkeleton />
+      ) : loadFailed ? (
+        <LoadFailed onRetry={reload} />
       ) : visible.length === 0 ? (
         <EmptyState
           icon={<Bell />}

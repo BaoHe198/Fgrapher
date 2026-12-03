@@ -12,6 +12,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { formatDate } from "@/lib/format";
+import { LoadFailed } from "@/components/ui/load-failed";
+import { apiGet } from "@/lib/api-get";
 
 export type AdminUserRow = User & { roles: Pick<UserRole, "role">[] };
 
@@ -43,6 +45,9 @@ export function AdminUsersClient({
   const [role, setRole] = useState("");
   const [users, setUsers] = useState<AdminUserRow[]>(initialUsers);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Bumped by "Thử lại" to run the load again.
+  const [attempt, setAttempt] = useState(0);
   const isFirstRun = useRef(true);
 
   useEffect(() => {
@@ -57,17 +62,18 @@ export function AdminUsersClient({
     if (search) params.set("search", search);
     if (role) params.set("role", role);
     const timeout = setTimeout(() => {
-      fetch(`/api/admin/users?${params.toString()}`)
-        .then((res) => res.json())
-        .then((body) => {
+      apiGet<AdminUserRow[]>(`/api/admin/users?${params.toString()}`).then(
+        (body) => {
           startTransition(() => {
-            setUsers(body.data ?? []);
+            if (body) setUsers(body.data ?? []);
+            setLoadFailed(body === null);
             setIsLoading(false);
           });
-        });
+        },
+      );
     }, 300);
     return () => clearTimeout(timeout);
-  }, [search, role]);
+  }, [search, role, attempt]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -95,6 +101,8 @@ export function AdminUsersClient({
 
       {isLoading ? (
         <ListSkeleton />
+      ) : loadFailed ? (
+        <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />
       ) : (
         <>
           {/* Card below already scrolls its own overflow (no document-

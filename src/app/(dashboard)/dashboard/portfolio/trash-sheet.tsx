@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { buildMediaVariants } from "@/lib/media/variants";
+import { LoadFailed } from "@/components/ui/load-failed";
+import { apiGet } from "@/lib/api-get";
 
 interface TrashedAlbum {
   id: string;
@@ -57,21 +59,29 @@ export function TrashSheet({
   const [albums, setAlbums] = useState<TrashedAlbum[]>([]);
   const [media, setMedia] = useState<TrashedMedia[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // Not "the trash is empty": someone looking for a deleted album must not
+  // be told it is gone because the list could not be read.
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Bumped by "Thử lại" to run the load again.
+  const [attempt, setAttempt] = useState(0);
   const [restoringId, setRestoringId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     startTransition(() => setIsLoading(true));
-    fetch(`/api/albums/trash?profileId=${profileId}`)
-      .then((res) => res.json())
-      .then((body) => {
-        startTransition(() => {
+    apiGet<{ albums?: TrashedAlbum[]; media?: TrashedMedia[] }>(
+      `/api/albums/trash?profileId=${profileId}`,
+    ).then((body) => {
+      startTransition(() => {
+        if (body) {
           setAlbums(body.data?.albums ?? []);
           setMedia(body.data?.media ?? []);
-          setIsLoading(false);
-        });
+        }
+        setLoadFailed(body === null);
+        setIsLoading(false);
       });
-  }, [open, profileId]);
+    });
+  }, [open, profileId, attempt]);
 
   const restoreAlbum = async (id: string) => {
     setRestoringId(id);
@@ -110,6 +120,8 @@ export function TrashSheet({
             <div className="flex justify-center py-10">
               <Loader2 className="size-5 animate-spin text-text-tertiary" />
             </div>
+          ) : loadFailed ? (
+            <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />
           ) : albums.length === 0 && media.length === 0 ? (
             <EmptyState icon={<Trash2 />} title={t("empty")} />
           ) : (

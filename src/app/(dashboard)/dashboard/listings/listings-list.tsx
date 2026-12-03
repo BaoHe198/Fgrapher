@@ -21,6 +21,8 @@ import { MediaPlaceholder } from "@/components/ui/media-placeholder";
 import { Tag } from "@/components/ui/tag";
 import { formatCurrency } from "@/lib/utils";
 import type { ListingFilter } from "@/services/products";
+import { LoadFailed } from "@/components/ui/load-failed";
+import { apiGet } from "@/lib/api-get";
 
 interface ProductRow {
   id: string;
@@ -89,11 +91,12 @@ export function ListingsList() {
   const [filter, setFilter] = useState<ListingFilter>("ALL");
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/products?type=${filter}`);
-    const body = await res.json();
-    setProducts(body.data ?? []);
+    const body = await apiGet<ProductRow[]>(`/api/products?type=${filter}`);
+    if (body) setProducts(body.data ?? []);
+    setLoadFailed(body === null);
     setIsLoading(false);
   }, [filter]);
 
@@ -102,6 +105,11 @@ export function ListingsList() {
       load();
     });
   }, [load]);
+
+  const reload = () => {
+    setIsLoading(true);
+    void load();
+  };
 
   const changeFilter = (value: ListingFilter) => {
     setIsLoading(true);
@@ -115,8 +123,7 @@ export function ListingsList() {
 
   const duplicate = async (id: string) => {
     await fetch(`/api/products/${id}/duplicate`, { method: "POST" });
-    setIsLoading(true);
-    load();
+    reload();
   };
 
   return (
@@ -137,6 +144,8 @@ export function ListingsList() {
 
       {isLoading ? (
         <ListSkeleton />
+      ) : loadFailed ? (
+        <LoadFailed onRetry={reload} />
       ) : products.length === 0 ? (
         <EmptyState
           icon={<ShoppingBag />}
