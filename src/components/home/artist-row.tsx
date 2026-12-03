@@ -33,6 +33,12 @@ export interface RowArtist {
 // and square photo cards - name, what and where, then the price and rating
 // on one line. The row scrolls by touch or trackpad as well; the arrows
 // only appear where there is somewhere to go.
+//
+// Sized against Airbnb's own rows (measured 03/12/2026): a 20px heading,
+// small filled arrows, many small cards with 20px corners and a 12px gap -
+// six across at 1280px and up where there were five, and a little over two
+// on a phone where there was one and a half - with the name at 14px and
+// the two lines under it at 12px.
 export function ArtistRow({
   title,
   href,
@@ -78,20 +84,20 @@ export function ArtistRow({
   if (artists.length === 0) return null;
 
   const arrow =
-    "focus-ring flex size-8 items-center justify-center rounded-full border border-border-default bg-bg-surface text-text-primary transition-[opacity,transform] duration-[var(--fg-dur-150)] hover:scale-105 hover:shadow-[var(--shadow-sm)] disabled:cursor-default disabled:opacity-30 disabled:hover:scale-100";
+    "focus-ring flex size-8 items-center justify-center rounded-full bg-bg-sunken text-text-primary transition-[opacity,transform] duration-[var(--fg-dur-150)] hover:scale-105 hover:shadow-[var(--shadow-sm)] disabled:cursor-default disabled:opacity-30 disabled:hover:scale-100";
 
   return (
     <section className="mx-auto max-w-[1440px] px-8 pt-10 max-md:px-5 max-md:pt-8">
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-heading-xl text-text-primary max-md:text-heading-lg">
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <h2 className="text-heading-md text-text-primary max-md:text-heading-sm">
           <Link
             href={href}
-            className="group/title focus-ring inline-flex items-center gap-2"
+            className="group/title focus-ring inline-flex items-center gap-1.5"
           >
             {title}
             <ArrowRight
               aria-hidden
-              className="size-5 transition-transform duration-[var(--fg-dur-260)] ease-fg-out group-hover/title:translate-x-1"
+              className="size-4 shrink-0 transition-transform duration-[var(--fg-dur-260)] ease-fg-out group-hover/title:translate-x-1"
             />
           </Link>
         </h2>
@@ -103,7 +109,7 @@ export function ArtistRow({
             onClick={() => page(-1)}
             className={arrow}
           >
-            <ChevronLeft aria-hidden className="size-4" />
+            <ChevronLeft aria-hidden className="size-3.5" />
           </button>
           <button
             type="button"
@@ -112,18 +118,18 @@ export function ArtistRow({
             onClick={() => page(1)}
             className={arrow}
           >
-            <ChevronRight aria-hidden className="size-4" />
+            <ChevronRight aria-hidden className="size-3.5" />
           </button>
         </div>
       </div>
       <ul
         ref={scroller}
-        className="-mx-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-8 px-8 pb-2 [scrollbar-width:none] max-md:-mx-5 max-md:scroll-px-5 max-md:px-5 [&::-webkit-scrollbar]:hidden"
+        className="-mx-8 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-8 px-8 pb-2 [scrollbar-width:none] max-md:-mx-5 max-md:scroll-px-5 max-md:px-5 [&::-webkit-scrollbar]:hidden"
       >
         {artists.map((artist, index) => (
           <li
             key={artist.id}
-            className="relative w-[calc((100%-4rem)/5)] shrink-0 snap-start max-xl:w-[calc((100%-3rem)/4)] max-lg:w-[calc((100%-2rem)/3)] max-md:w-[44%] max-sm:w-[66%]"
+            className="relative w-[calc((100%-3.75rem)/6)] shrink-0 snap-start max-xl:w-[calc((100%-3rem)/5)] max-lg:w-[calc((100%-2.25rem)/4)] max-md:w-[calc((100%-1.5rem)/3)] max-sm:w-[44%]"
           >
             {/* Beside the link, over the photo's corner: see the button. */}
             {artist.profileId ? (
@@ -131,37 +137,38 @@ export function ArtistRow({
                 profileId={artist.profileId}
                 ownerId={artist.id}
                 name={artist.name}
-                className="absolute top-2.5 right-2.5 z-[1]"
+                variant="photo"
+                className="absolute top-1.5 right-1.5 z-[1]"
               />
             ) : null}
             <Link
               href={`/profile/${artist.username}`}
               data-shutter
-              className="group/card focus-ring flex flex-col gap-2.5 rounded-[var(--fg-radius-lg)]"
+              className="group/card focus-ring flex flex-col gap-2 rounded-[var(--fg-radius-xl)]"
             >
               <FgImage
                 src={artist.cover}
                 alt=""
                 ratio="1/1"
-                rounded="lg"
+                rounded="xl"
                 revealIndex={index}
-                sizes="(min-width: 1280px) 20vw, (min-width: 768px) 30vw, 66vw"
+                sizes="(min-width: 1280px) 17vw, (min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 44vw"
                 imageClassName="transition-transform duration-[var(--fg-dur-400)] ease-fg-out group-hover/card:scale-[1.04] motion-reduce:group-hover/card:scale-100"
               >
                 {artist.favourite || !artist.rating ? (
-                  <span className="absolute top-3 left-3 rounded-full bg-bg-surface/95 px-2.5 py-1 text-meta font-semibold! text-text-primary shadow-[var(--shadow-sm)]">
+                  <span className="absolute top-2.5 left-2.5 rounded-full bg-bg-surface/95 px-2 py-0.5 text-meta font-semibold! text-text-primary shadow-[var(--shadow-sm)]">
                     {artist.favourite ? t("favourite") : t("new")}
                   </span>
                 ) : null}
               </FgImage>
               <div className="flex flex-col gap-0.5 px-0.5">
-                <span className="truncate text-body-md font-semibold! text-text-primary">
+                <span className="truncate text-body-sm font-semibold! text-text-primary">
                   {artist.name}
                 </span>
-                <span className="truncate text-body-sm text-text-secondary">
+                <span className="truncate text-meta text-text-secondary">
                   {artist.subtitle}
                 </span>
-                <span className="flex items-center gap-1 text-body-sm text-text-secondary">
+                <span className="flex items-center gap-1 text-meta text-text-secondary">
                   <span className={cn(artist.priceFrom && "text-text-primary")}>
                     {artist.priceFrom
                       ? t("from", { price: artist.priceFrom })
@@ -170,7 +177,7 @@ export function ArtistRow({
                   {artist.rating ? (
                     <>
                       <span aria-hidden>·</span>
-                      <Star aria-hidden className="size-3 fill-current" />
+                      <Star aria-hidden className="size-2.5 fill-current" />
                       <span>
                         {artist.rating} ({artist.reviews})
                       </span>

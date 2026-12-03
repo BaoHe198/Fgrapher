@@ -63,16 +63,17 @@ export function BrowseArtistCard({
           profileId={artist.profileId}
           ownerId={artist.id}
           name={artist.name}
-          className="absolute top-2.5 right-2.5 z-[1]"
+          variant="photo"
+          className="absolute top-1.5 right-1.5 z-[1]"
         />
       ) : null}
       <Link
         href={`/profile/${artist.username}`}
         aria-label={labels.aria}
         data-shutter
-        className="focus-ring group flex min-w-0 flex-col gap-2.5 rounded-[var(--fg-radius-lg)] text-text-primary"
+        className="focus-ring group flex min-w-0 flex-col gap-2.5 rounded-[var(--fg-radius-xl)] text-text-primary"
       >
-        <span className="relative block aspect-square overflow-hidden rounded-[var(--fg-radius-lg)] bg-bg-sunken">
+        <span className="relative block aspect-square overflow-hidden rounded-[var(--fg-radius-xl)] bg-bg-sunken">
           {artist.cover ? (
             <CloudinaryImage
               src={artist.cover}

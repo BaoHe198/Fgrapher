@@ -193,10 +193,12 @@ export function DashboardTabBar({
                   )}
                 >
                   <span className="relative">
+                    {/* One weight for every icon on the site, and the tab
+                        you are on a little heavier (globals.css; the public
+                        pages' bar, site-tab-bar.tsx, draws the same). */}
                     <Icon
                       aria-hidden
-                      className="size-[22px]"
-                      strokeWidth={active ? 2.4 : 1.9}
+                      className={cn("size-6", active && "stroke-[2px]")}
                     />
                     {badge ? (
                       <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
@@ -223,7 +225,7 @@ export function DashboardTabBar({
                 moreActive ? "text-brand-primary" : "text-text-tertiary",
               )}
             >
-              <MoreHorizontal aria-hidden className="size-[22px]" />
+              <MoreHorizontal aria-hidden className="size-6" />
               <span>{t("moreTab")}</span>
             </button>
           </li>

@@ -41,7 +41,7 @@ export interface ProvinceOption {
 // a floating rounded panel under the field with an icon tile per row,
 // instead of the browser's own grey <select> list.
 const FIELD =
-  "relative flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-6 py-3 text-left transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken focus-within:bg-bg-sunken data-[popup-open]:bg-bg-sunken max-md:rounded-[var(--fg-radius-lg)] max-md:px-4 max-md:py-2";
+  "relative flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-6 py-1.5 text-left transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken focus-within:bg-bg-sunken data-[popup-open]:bg-bg-sunken max-md:rounded-[var(--fg-radius-lg)] max-md:px-4 max-md:py-2";
 const LABEL = "text-meta font-semibold! text-text-primary";
 const POPUP =
   "w-[min(380px,var(--available-width))] origin-[var(--transform-origin)] overflow-hidden rounded-[var(--fg-radius-xl)] border border-border-subtle bg-bg-surface p-2 text-text-primary shadow-[0_12px_40px_-12px_hsl(264_40%_14%/0.35)] outline-none transition-[scale,opacity] duration-[var(--fg-dur-150)] ease-fg-out data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0";

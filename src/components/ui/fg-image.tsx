@@ -42,6 +42,7 @@ const ROUNDED_CLASS = {
   sm: "rounded-[var(--fg-radius-sm)]",
   md: "rounded-[var(--fg-radius-md)]",
   lg: "rounded-[var(--fg-radius-lg)]",
+  xl: "rounded-[var(--fg-radius-xl)]",
   full: "rounded-full",
 } as const;
 

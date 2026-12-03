@@ -67,7 +67,7 @@ export function HomeSearch({
   };
 
   const field =
-    "flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-6 py-3 text-left transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken focus-within:bg-bg-sunken max-md:rounded-[var(--fg-radius-lg)] max-md:px-4 max-md:py-2";
+    "flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-6 py-1.5 text-left transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken focus-within:bg-bg-sunken max-md:rounded-[var(--fg-radius-lg)] max-md:px-4 max-md:py-2";
   const label = "text-meta font-semibold! text-text-primary";
 
   return (
@@ -125,11 +125,16 @@ export function HomeSearch({
         </ul>
       </nav>
 
+      {/* The id is how the header knows this has scrolled away, and where
+          its small search sends the visitor back to (web-nav.tsx). 68px
+          tall on a wide screen, Airbnb's 66 (measured 03/12/2026); it was
+          84. */}
       <form
+        id="home-search"
         role="search"
         aria-label={t("label")}
         onSubmit={submit}
-        className="flex w-full max-w-[850px] items-center gap-1 rounded-full border border-border-subtle bg-bg-surface p-2 shadow-[0_6px_24px_-8px_hsl(264_40%_14%/0.25)] max-md:flex-col max-md:items-stretch max-md:rounded-[var(--fg-radius-xl)]"
+        className="flex w-full max-w-[850px] items-center gap-1 rounded-full border border-border-subtle bg-bg-surface p-1.5 shadow-[0_6px_24px_-8px_hsl(264_40%_14%/0.25)] max-md:flex-col max-md:items-stretch max-md:rounded-[var(--fg-radius-xl)] max-md:p-2"
       >
         <ProvincePicker provinces={provinces} value={city} onChange={setCity} />
         <span aria-hidden className="h-8 w-px bg-border-subtle max-md:hidden" />

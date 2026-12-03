@@ -1,12 +1,20 @@
 "use client";
 
 import {
+  Bookmark,
+  CalendarDays,
+  Camera,
   Check,
+  CircleHelp,
+  CreditCard,
   Globe,
+  Images,
+  LayoutDashboard,
   Menu,
   MessageCircle,
   Moon,
   Search,
+  Settings,
   ShoppingBag,
   Sun,
   UserRound,
@@ -17,7 +25,14 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-import { useRef, useState, useSyncExternalStore, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type CSSProperties,
+} from "react";
 import { useTheme } from "next-themes";
 
 import { LogoFull } from "@/components/brand/logo-full";
@@ -34,6 +49,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -52,6 +70,9 @@ import { isSiteLinkActive } from "@/lib/site-nav";
 import { cn } from "@/lib/utils";
 
 const WIDE_BREAKPOINT = 1180;
+// The desktop row's height: what the home page's search has to pass under
+// before the header shows its own.
+const HEADER_HEIGHT = 80;
 
 // The bell and the cart drawer are only ever rendered for a signed-in
 // visitor (see the conditions below), but as plain imports their code — and
@@ -113,9 +134,17 @@ const NAV_LINKS = [
 ];
 
 // One look for every text link in the desktop row, tabs and side calls
-// alike: the page you are on is dark and heavier, the rest are quiet.
-const ROW_LINK_ACTIVE = "font-semibold! text-text-primary";
+// alike: the page you are on is dark, the rest are quiet. The weight never
+// changes (Airbnb's tabs, measured 03/12/2026: 14px medium, grey or dark),
+// so the row does not shift by a pixel when the marked tab moves; a tab is
+// marked by the line under it (SectionTabs).
+const ROW_LINK_ACTIVE = "text-text-primary";
 const ROW_LINK_IDLE = "text-text-secondary hover:text-text-primary";
+
+// The account menu, as Airbnb lays its own out: rows run edge to edge and
+// groups are parted by a short rule.
+const MENU_ROW = "min-h-10 gap-3 rounded-none px-6 py-2";
+const MENU_RULE = "mx-6 my-2";
 
 function subscribeResize(callback: () => void) {
   window.addEventListener("resize", callback);
@@ -128,6 +157,31 @@ function useIsWide() {
     () => window.innerWidth >= WIDE_BREAKPOINT,
     () => false,
   );
+}
+
+// True once the home page's big search has gone up behind the header. Read
+// from the page on each scroll, not held by an observer on the form: the
+// form is replaced when the home page is opened again, and an observer left
+// on the old one reports it gone at the top of the new page.
+function useHomeSearchPassed(onHome: boolean) {
+  const [passed, setPassed] = useState(false);
+  useEffect(() => {
+    if (!onHome) return;
+    const read = () => {
+      const form = document.getElementById("home-search");
+      setPassed(
+        form !== null && form.getBoundingClientRect().bottom <= HEADER_HEIGHT,
+      );
+    };
+    const first = requestAnimationFrame(read);
+    window.addEventListener("scroll", read, { passive: true });
+    return () => {
+      cancelAnimationFrame(first);
+      window.removeEventListener("scroll", read);
+      setPassed(false);
+    };
+  }, [onHome]);
+  return onHome && passed;
 }
 
 export function WebNav({
@@ -160,6 +214,8 @@ export function WebNav({
     : navLinks.filter((link) => link.alwaysVisible);
   const dashboardActive = isSiteLinkActive("/dashboard", pathname);
   const pricingActive = isSiteLinkActive("/pricing", pathname);
+  const onHome = isSiteLinkActive("/", pathname);
+  const compact = useHomeSearchPassed(onHome);
 
   return (
     <CommandPalette
@@ -174,40 +230,22 @@ export function WebNav({
         }}
       >
         {/* Desktop / tablet row (>=768px), Airbnb's header (owner,
-            17/11/2026): the logo on the left, the sections as tabs in the
-            middle, and on the right the provider call, a few icons, a globe
-            for language and theme, and one round "menu + avatar" button
-            that holds the account. Which tabs show still collapses at
-            1180px. */}
+            17/11/2026, measured again 03/12/2026): the logo on the left,
+            the sections as tabs in the middle, and on the right the
+            provider call, a few icons, then two round buttons - the
+            account, and the menu that holds everything else, language and
+            theme included. Which tabs show still collapses at 1180px. On
+            the home page the tabs give way to a small search once the big
+            one has scrolled away. */}
         <div className="mx-auto hidden h-[80px] max-w-[1440px] items-center gap-4 px-6 md:flex lg:px-8">
           <div className="flex flex-1 items-center">
             <LogoFull className="shrink-0" />
           </div>
 
-          <nav
-            aria-label={t("sectionsLabel")}
-            className="flex items-center gap-1"
-          >
-            {links.map((link) => {
-              const isActive = isSiteLinkActive(link.href, pathname);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    // Tighter below 1366px: with every section switched on
-                    // the row was wider than a 1180-1280px window and the
-                    // page scrolled sideways (measured 19/11/2026).
-                    "focus-ring rounded-full px-3 py-2.5 text-body-md whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken min-[1366px]:px-4",
-                    isActive ? ROW_LINK_ACTIVE : ROW_LINK_IDLE,
-                  )}
-                >
-                  {t(link.labelKey)}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="grid min-w-0 place-items-center">
+            <SectionTabs links={links} pathname={pathname} away={compact} />
+            {onHome ? <CompactSearch shown={compact} /> : null}
+          </div>
 
           <div className="flex flex-1 items-center justify-end gap-1">
             {/* Drawn like the tabs: dark only on its own pages. Always dark,
@@ -223,7 +261,7 @@ export function WebNav({
                 // pushed 126px off the screen (23/11/2026). The account menu
                 // carries the same link.
                 className={cn(
-                  "focus-ring hidden rounded-full px-4 py-2.5 text-body-md whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken min-[1440px]:inline-flex",
+                  "focus-ring hidden rounded-full px-3 py-2.5 text-body-sm font-medium! whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken min-[1440px]:inline-flex",
                   dashboardActive ? ROW_LINK_ACTIVE : ROW_LINK_IDLE,
                 )}
               >
@@ -234,7 +272,7 @@ export function WebNav({
                 href="/pricing"
                 aria-current={pricingActive ? "page" : undefined}
                 className={cn(
-                  "focus-ring hidden rounded-full px-4 py-2.5 text-body-md whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken",
+                  "focus-ring hidden rounded-full px-3 py-2.5 text-body-sm font-medium! whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken",
                   pricingActive ? ROW_LINK_ACTIVE : ROW_LINK_IDLE,
                   // This side also holds the icons and the account pill.
                   // Shown from "lg" the row overflowed: by 36px at 1366px
@@ -263,23 +301,18 @@ export function WebNav({
                 ) : null}
               </button>
             ) : null}
-            {isWide && marketplaceEnabled ? (
-              isAuthenticated ? (
-                <CartDrawer />
-              ) : (
-                <Link
-                  href="/shop"
-                  aria-label={t("market")}
-                  className="focus-ring grid size-10 place-items-center rounded-full hover:bg-bg-sunken"
-                >
-                  <ShoppingBag className="size-5 text-text-secondary" />
-                </Link>
-              )
+            {/* A guest had a bag here that only led to Chợ F, which is
+                already a tab in this row. */}
+            {isWide && marketplaceEnabled && isAuthenticated ? (
+              <CartDrawer />
             ) : null}
             {isAuthenticated ? <NotificationBell /> : null}
-            <CommandPaletteTrigger compact />
-            <GlobeMenu />
-            <AccountMenu session={session} isAuthenticated={isAuthenticated} />
+            <CommandPaletteTrigger
+              compact
+              className="size-10 border-0 bg-transparent text-text-primary hover:bg-bg-sunken"
+            />
+            <AccountLink session={session} isAuthenticated={isAuthenticated} />
+            <AccountMenu isAuthenticated={isAuthenticated} />
           </div>
         </div>
 
@@ -320,11 +353,169 @@ export function WebNav({
   );
 }
 
-// Airbnb's account button: a pill with the menu icon and the avatar (a
-// person icon before sign-in). Everything about the account lives in it,
-// so the header stays quiet: sign in or up for a guest; bookings,
-// messages, saved, settings and sign out once signed in.
-function AccountMenu({
+// The tabs in the middle of the row. The page you are on is marked by a
+// short line under its name, and the line slides to the next tab when you
+// move, as Airbnb's does. Until the tabs have been measured (the page as
+// the server sent it), the marked tab draws the same line itself.
+function SectionTabs({
+  links,
+  pathname,
+  away,
+}: {
+  links: (typeof NAV_LINKS)[number][];
+  pathname: string;
+  /** The compact search has taken this place. */
+  away: boolean;
+}) {
+  const t = useTranslations("nav");
+  const navRef = useRef<HTMLElement>(null);
+  const measuredFor = useRef<string | null>(null);
+  const [line, setLine] = useState<{
+    left: number;
+    width: number;
+    slide: boolean;
+  } | null>(null);
+  const activeHref =
+    links.find((link) => isSiteLinkActive(link.href, pathname))?.href ?? null;
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    // Runs once on being set up, then whenever the row changes width: more
+    // tabs at 1180px, another language, the font arriving.
+    const observer = new ResizeObserver(() => {
+      const label = nav.querySelector<HTMLElement>(
+        '[aria-current="page"] [data-tab-label]',
+      );
+      if (!label) {
+        measuredFor.current = null;
+        setLine(null);
+        return;
+      }
+      const row = nav.getBoundingClientRect();
+      const box = label.getBoundingClientRect();
+      // Only a move from one tab to another slides. A window being resized
+      // must not send the line travelling.
+      const slide =
+        measuredFor.current !== null && measuredFor.current !== activeHref;
+      measuredFor.current = activeHref;
+      setLine({ left: box.left - row.left, width: box.width, slide });
+    });
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [activeHref]);
+
+  return (
+    <nav
+      ref={navRef}
+      aria-label={t("sectionsLabel")}
+      inert={away}
+      className={cn(
+        "relative col-start-1 row-start-1 flex items-center gap-1 transition-[opacity,translate] duration-[var(--fg-dur-320)] ease-fg-out motion-reduce:transition-none",
+        away && "pointer-events-none -translate-y-3 opacity-0",
+      )}
+    >
+      {links.map((link) => {
+        const isActive = isSiteLinkActive(link.href, pathname);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              // Tighter below 1366px: with every section switched on
+              // the row was wider than a 1180-1280px window and the
+              // page scrolled sideways (measured 19/11/2026).
+              "focus-ring rounded-full px-3 py-2.5 text-body-sm font-medium! whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] min-[1366px]:px-4",
+              isActive ? ROW_LINK_ACTIVE : ROW_LINK_IDLE,
+            )}
+          >
+            <span
+              data-tab-label
+              className={cn(
+                "relative",
+                isActive &&
+                  line === null &&
+                  "after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-text-primary",
+              )}
+            >
+              {t(link.labelKey)}
+            </span>
+          </Link>
+        );
+      })}
+      {line !== null && activeHref !== null ? (
+        <span
+          aria-hidden
+          // Where the marked tab is, as measured: two numbers, handed to
+          // the classes as variables.
+          style={
+            {
+              "--tab-x": `${line.left}px`,
+              "--tab-w": `${line.width}px`,
+            } as CSSProperties
+          }
+          className={cn(
+            "pointer-events-none absolute bottom-1 left-0 h-0.5 w-(--tab-w) translate-x-(--tab-x) rounded-full bg-text-primary",
+            // The design system's curve for a thing that changes place.
+            line.slide &&
+              "transition-[translate,width] duration-[var(--fg-dur-320)] ease-fg-in-out motion-reduce:transition-none",
+          )}
+        />
+      ) : null}
+    </nav>
+  );
+}
+
+// The home page's search, small, in the header once the big one has
+// scrolled away (Airbnb does the same with its own). It is a way back, not
+// a second form: a press returns to the top and puts the cursor in the big
+// search.
+function CompactSearch({ shown }: { shown: boolean }) {
+  const t = useTranslations("nav");
+
+  const open = () => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    document
+      .querySelector<HTMLElement>("#home-search input, #home-search button")
+      ?.focus({ preventScroll: true });
+  };
+
+  const part = "truncate px-4";
+  const rule = "h-6 w-px shrink-0 bg-border-subtle";
+
+  return (
+    <button
+      type="button"
+      onClick={open}
+      inert={!shown}
+      className={cn(
+        "focus-ring col-start-1 row-start-1 flex h-12 max-w-full items-center rounded-full border border-border-subtle bg-bg-surface pr-2 pl-2 text-body-sm font-medium! text-text-primary shadow-[var(--shadow-md)] transition-[opacity,translate,box-shadow] duration-[var(--fg-dur-320)] ease-fg-out hover:shadow-[var(--shadow-lg)] motion-reduce:transition-none",
+        !shown && "pointer-events-none translate-y-3 opacity-0",
+      )}
+    >
+      <span className="sr-only">{t("compactSearch.label")}: </span>
+      <span className={part}>{t("compactSearch.where")}</span>
+      <span aria-hidden className={cn(rule, "max-lg:hidden")} />
+      <span className={cn(part, "max-lg:hidden")}>
+        {t("compactSearch.when")}
+      </span>
+      <span aria-hidden className={rule} />
+      <span className={part}>{t("compactSearch.service")}</span>
+      <span
+        aria-hidden
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-gold-400 text-white"
+      >
+        <Search className="size-3.5" />
+      </span>
+    </button>
+  );
+}
+
+// Airbnb's pair of round buttons at the end of the row. This first one is
+// the account itself: the dashboard once signed in, the sign-in page before.
+function AccountLink({
   session,
   isAuthenticated,
 }: {
@@ -332,16 +523,16 @@ function AccountMenu({
   isAuthenticated: boolean;
 }) {
   const t = useTranslations("nav");
-  const { isPaid } = useUserRoles();
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t("accountMenu")}
-        className="focus-ring ml-1 flex items-center gap-2.5 rounded-full border border-border-default bg-bg-surface py-1.5 pr-1.5 pl-3.5 transition-shadow duration-[var(--fg-dur-150)] hover:shadow-[var(--shadow-md)]"
-      >
-        <Menu aria-hidden className="size-4 text-text-primary" />
-        <Avatar className="size-8">
+    <Link
+      href={isAuthenticated ? "/dashboard" : "/login"}
+      aria-label={t(isAuthenticated ? "account" : "signInOrUp")}
+      title={t(isAuthenticated ? "account" : "signInOrUp")}
+      className="focus-ring ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-bg-sunken text-text-primary transition-transform duration-[var(--fg-dur-150)] ease-fg-out active:scale-95 motion-reduce:active:scale-100"
+    >
+      {isAuthenticated ? (
+        <Avatar className="size-10">
           {session?.user?.avatar ? (
             <AvatarImage
               src={session.user.avatar}
@@ -349,43 +540,90 @@ function AccountMenu({
             />
           ) : null}
           <AvatarFallback className="bg-text-secondary text-bg-page">
-            {isAuthenticated ? (
-              (session?.user?.name?.[0]?.toUpperCase() ?? "?")
-            ) : (
-              <UserRound aria-hidden className="size-4" />
-            )}
+            {session?.user?.name?.[0]?.toUpperCase() ?? "?"}
           </AvatarFallback>
         </Avatar>
+      ) : (
+        <UserRound aria-hidden className="size-5" />
+      )}
+    </Link>
+  );
+}
+
+// The second round button: the menu. Everything that is not a section of
+// the site lives here, in Airbnb's order - what you came back for first
+// (bookings, messages, saved), then the account and its settings, language
+// and theme and help, the call to become a provider, and signing out last.
+function AccountMenu({ isAuthenticated }: { isAuthenticated: boolean }) {
+  const t = useTranslations("nav");
+  const { isPaid } = useUserRoles();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={t("accountMenu")}
+        className="focus-ring grid size-10 shrink-0 place-items-center rounded-full bg-bg-sunken text-text-primary transition-[transform,box-shadow] duration-[var(--fg-dur-150)] ease-fg-out active:scale-95 data-popup-open:shadow-[var(--shadow-md)] motion-reduce:active:scale-100"
+      >
+        <Menu aria-hidden className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-60">
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        className="min-w-[17rem] rounded-[var(--fg-radius-md)] px-0 py-2"
+      >
         {isAuthenticated ? (
           <>
             <DropdownMenuItem
-              className="font-semibold"
+              className={MENU_ROW}
               render={<Link href="/dashboard/bookings" />}
             >
+              <CalendarDays aria-hidden />
               {t("myBookings")}
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/dashboard/messages" />}>
+            <DropdownMenuItem
+              className={MENU_ROW}
+              render={<Link href="/dashboard/messages" />}
+            >
+              <MessageCircle aria-hidden />
               {t("messages")}
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/saved" />}>
+            <DropdownMenuItem
+              className={MENU_ROW}
+              render={<Link href="/saved" />}
+            >
+              <Bookmark aria-hidden />
               {t("saved")}
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/moodboard" />}>
+            <DropdownMenuItem
+              className={MENU_ROW}
+              render={<Link href="/moodboard" />}
+            >
+              <Images aria-hidden />
               {t("moodboard")}
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
             {/* Providers had no way to see the page customers see. */}
             {isPaid ? (
-              <DropdownMenuItem render={<Link href="/profile/me" />}>
+              <DropdownMenuItem
+                className={MENU_ROW}
+                render={<Link href="/profile/me" />}
+              >
+                <UserRound aria-hidden />
                 {t("viewPublicProfile")}
               </DropdownMenuItem>
             ) : null}
-            <DropdownMenuItem render={<Link href="/dashboard" />}>
+            <DropdownMenuSeparator className={MENU_RULE} />
+            <DropdownMenuItem
+              className={MENU_ROW}
+              render={<Link href="/dashboard" />}
+            >
+              <LayoutDashboard aria-hidden />
               {t("dashboard")}
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/dashboard/settings" />}>
+            <DropdownMenuItem
+              className={MENU_ROW}
+              render={<Link href="/dashboard/settings" />}
+            >
+              <Settings aria-hidden />
               {t("settings")}
             </DropdownMenuItem>
             {/* Same rule as the settings tabs and the menu's plan card: a
@@ -393,16 +631,30 @@ function AccountMenu({
                 them to a page about provider plans with no tab marked. */}
             {isPaid ? (
               <DropdownMenuItem
+                className={MENU_ROW}
                 render={<Link href="/dashboard/settings/billing" />}
               >
+                <CreditCard aria-hidden />
                 {t("billing")}
               </DropdownMenuItem>
             ) : null}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem render={<Link href="/help" />}>
+            <LanguageAndTheme />
+            <DropdownMenuItem
+              className={MENU_ROW}
+              render={<Link href="/help" />}
+            >
+              <CircleHelp aria-hidden />
               {t("help")}
             </DropdownMenuItem>
+            <DropdownMenuSeparator className={MENU_RULE} />
+            {isPaid ? null : (
+              <>
+                <BecomeProviderRow />
+                <DropdownMenuSeparator className={MENU_RULE} />
+              </>
+            )}
             <DropdownMenuItem
+              className={MENU_ROW}
               variant="destructive"
               onClick={() => signOut({ callbackUrl: "/" })}
             >
@@ -411,21 +663,35 @@ function AccountMenu({
           </>
         ) : (
           <>
+            <LanguageAndTheme />
             <DropdownMenuItem
-              className="font-semibold"
+              className={MENU_ROW}
+              render={<Link href="/help" />}
+            >
+              <CircleHelp aria-hidden />
+              {t("help")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className={MENU_RULE} />
+            <BecomeProviderRow />
+            <DropdownMenuSeparator className={MENU_RULE} />
+            <DropdownMenuItem
+              className={MENU_ROW}
+              render={<Link href="/about" />}
+            >
+              {t("introduce")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className={MENU_RULE} />
+            <DropdownMenuItem
+              className={cn(MENU_ROW, "font-semibold!")}
               render={<Link href="/login" />}
             >
               {t("signin")}
             </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/register" />}>
+            <DropdownMenuItem
+              className={MENU_ROW}
+              render={<Link href="/register" />}
+            >
               {t("register")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem render={<Link href="/pricing" />}>
-              {t("becomeProvider")}
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<Link href="/help" />}>
-              {t("help")}
             </DropdownMenuItem>
           </>
         )}
@@ -434,9 +700,38 @@ function AccountMenu({
   );
 }
 
-// Airbnb's globe: language, and here the light/dark switch too, in one
-// small menu instead of two always-visible controls.
-function GlobeMenu() {
+// The one row of the menu that is an invitation: a title, a line saying
+// what it gets you, and a small picture, as Airbnb's "become a host" row.
+function BecomeProviderRow() {
+  const t = useTranslations("nav");
+
+  return (
+    <DropdownMenuItem
+      className={cn(MENU_ROW, "py-3")}
+      render={<Link href="/pricing" />}
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="font-semibold! text-text-primary">
+          {t("becomeProvider")}
+        </span>
+        <span className="text-meta font-normal! text-text-secondary">
+          {t("becomeProviderHint")}
+        </span>
+      </span>
+      <span
+        aria-hidden
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-50 text-gold-600 dark:bg-gold-900/40 dark:text-gold-300"
+      >
+        <Camera className="size-5" />
+      </span>
+    </DropdownMenuItem>
+  );
+}
+
+// Language and the light/dark switch: one row of the account menu that
+// opens a small second menu, where Airbnb keeps language and currency. It
+// used to be a globe of its own in the header.
+function LanguageAndTheme() {
   const t = useTranslations("nav");
   const ts = useTranslations("sharedComponents.webNav");
   const locale = useLocale();
@@ -455,19 +750,17 @@ function GlobeMenu() {
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t("languageAndTheme")}
-        className="focus-ring grid size-10 place-items-center rounded-full hover:bg-bg-sunken"
-      >
-        <Globe aria-hidden className="size-5 text-text-primary" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-52">
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className={MENU_ROW}>
+        <Globe aria-hidden />
+        {t("languageAndTheme")}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="min-w-52">
         {routing.locales.map((code) => (
           <DropdownMenuItem
             key={code}
             onClick={() => pickLocale(code)}
-            className={code === locale ? "font-semibold" : undefined}
+            className={code === locale ? "font-semibold!" : undefined}
           >
             {t(`language.${code}`)}
             {code === locale ? (
@@ -484,8 +777,8 @@ function GlobeMenu() {
           )}
           {isDark ? ts("lightMode") : ts("darkMode")}
         </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   );
 }
 

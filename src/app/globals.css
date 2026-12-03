@@ -1000,6 +1000,22 @@
   animation: fg-draw-check 420ms cubic-bezier(0.65, 0, 0.35, 1) 220ms both;
 }
 
+/* Icons are drawn at one weight whatever their size, as Airbnb's are
+   (measured 03/12/2026: 1.5px on screen at 12, 16, 20 and 24px). A line
+   icon's stroke is set in the icon's own 24-unit grid, so at 16px it drew
+   at 1.3px and at 24px at 2px, and a row of mixed sizes looked uneven.
+   Only icons left at the library's default weight: one given its own
+   strokeWidth keeps it. In the base layer, so a class on a single icon
+   (the marked tab's 2px) still wins. */
+@layer base {
+  .lucide[stroke-width="2"] {
+    stroke-width: 1.5px;
+  }
+  .lucide[stroke-width="2"] * {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
 /* Save (the bookmark on a card or a profile): the icon swells past its
    size and settles as it fills, once, on the press. It reports that the
    press took; a bookmark already saved when the page opens does not move. */

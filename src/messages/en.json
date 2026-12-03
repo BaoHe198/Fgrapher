@@ -64,7 +64,25 @@
       "en": "English"
     },
     "skipToContent": "Skip to main content",
-    "places": "Photo spots"
+    "places": "Photo spots",
+    "becomeProviderHint": "Create a profile and take bookings from customers.",
+    "account": "Account",
+    "signInOrUp": "Log in or sign up",
+    "compactSearch": {
+      "label": "Open search",
+      "where": "Any province",
+      "when": "Any date",
+      "service": "Any service"
+    },
+    "tabBar": {
+      "label": "Quick navigation",
+      "explore": "Explore",
+      "search": "Search",
+      "saved": "Saved",
+      "messages": "Messages",
+      "account": "Account",
+      "signin": "Log in"
+    }
   },
   "fmap": {
     "title": "Fmap — find providers by area and availability",
