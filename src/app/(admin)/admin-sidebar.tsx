@@ -60,12 +60,16 @@ export function AdminSidebar({ counts }: { counts: AdminQueueCounts }) {
   return (
     <nav className="flex flex-col gap-1">
       {ITEMS.map(({ href, key, icon: Icon }) => {
+        // On whole path segments: "/admin/places" must not light up for a
+        // later "/admin/places-archive".
         const isActive =
-          href === "/admin" ? pathname === href : pathname.startsWith(href);
+          pathname === href ||
+          (href !== "/admin" && pathname.startsWith(`${href}/`));
         return (
           <Link
             key={href}
             href={href}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
               "flex items-center gap-2.5 rounded-[var(--fg-radius-sm)] px-3 py-2.5 text-body-md font-semibold! transition-colors duration-150",
               isActive

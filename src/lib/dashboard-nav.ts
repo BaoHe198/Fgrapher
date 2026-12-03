@@ -263,6 +263,10 @@ export function dashboardNav({
       ...(persona === "cameraShop"
         ? []
         : ["/dashboard/listings", "/dashboard/shop-orders"]),
+      // A shop has no "Lịch đặt" of its own: the bookings it made are
+      // reached from here ("Lịch tôi đã đặt"), so here is where they are.
+      // Without it nothing in the menu was lit on that page.
+      ...(persona === "provider" ? [] : ["/dashboard/bookings"]),
       "/dashboard/orders",
       "/dashboard/requests",
       "/saved",
