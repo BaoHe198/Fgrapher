@@ -282,3 +282,35 @@ describe("the bookmark on a card", () => {
     assert.ok(pop > 0 && reduced > pop);
   });
 });
+
+describe("the bookmark on the other artist cards", () => {
+  it("the landing page's card puts it beside the link and is told which profile", () => {
+    const card = code("src/components/cards/artist-card.tsx");
+    const button = card.indexOf("<SaveProfileButton");
+    const link = card.indexOf("<Link", button);
+    assert.ok(
+      button > 0 && link > button,
+      "the button must sit before the link",
+    );
+    assert.match(card, /profileId=\{save\.profileId\}/);
+    assert.match(card, /ownerId=\{save\.ownerId\}/);
+    assert.match(
+      code("src/app/(public)/[roleSlug]/[provinceSlug]/page.tsx"),
+      /save=\{\{ profileId: profile\.profileId, ownerId: profile\.userId \}\}/,
+    );
+  });
+
+  it("the map's preview has it, and hides it on the viewer's own preview", () => {
+    const preview = code("src/components/fmap/fmap-provider-preview.tsx");
+    assert.match(preview, /profileId=\{preview\.profileId\}/);
+    assert.match(preview, /ownerId=\{preview\.providerId\}/);
+  });
+
+  it("removing on the saved page goes through the same list", () => {
+    // It used to send its own DELETE: a card opened afterwards without a
+    // reload still showed the artist as saved.
+    const remove = code("src/app/(dashboard)/saved/unsave-button.tsx");
+    assert.match(remove, /await setProfileSaved\(profileId, false\)/);
+    assert.equal(/fetch\(/.test(remove), false);
+  });
+});

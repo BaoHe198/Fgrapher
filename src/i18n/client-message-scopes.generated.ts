@@ -115,6 +115,7 @@ export const CLIENT_MESSAGE_SCOPES = {
     "sharedComponents.referenceMedia",
     "sharedComponents.respondReviewModal",
     "sharedComponents.reviewModal",
+    "sharedComponents.saveButton",
     "sharedComponents.suspendedAccountNotice",
     "sharedComponents.uploadMediaModal",
     "sharedComponents.webNav",

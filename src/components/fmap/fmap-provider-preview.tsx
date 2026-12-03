@@ -3,6 +3,7 @@
 import { BadgeCheck, CalendarCheck, MapPin, Star, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { SaveProfileButton } from "@/components/profile/save-profile-button";
 import { serviceKindsForRole } from "@/lib/constants/service-matrix";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -68,6 +69,16 @@ export function FmapProviderPreviewCard({
       >
         <X />
       </Button>
+      {/* Beside the close button, as on the cards: save without leaving
+          the map. */}
+      {preview && !loading && !error ? (
+        <SaveProfileButton
+          profileId={preview.profileId}
+          ownerId={preview.providerId}
+          name={preview.displayName}
+          className="absolute top-2.5 right-[3.75rem] z-10"
+        />
+      ) : null}
 
       {error ? (
         <div className="flex h-52 flex-col items-center justify-center gap-3 p-4 text-center">
@@ -113,7 +124,13 @@ export function FmapProviderPreviewCard({
             </div>
           ) : null}
           <div className="p-4">
-            <div className="flex items-start gap-3 pr-10">
+            <div
+              className={cn(
+                "flex items-start gap-3",
+                // With no photos the name starts beside the two buttons.
+                preview.photoUrls.length === 0 && "pr-24",
+              )}
+            >
               <Avatar className="size-12 border border-border-default">
                 <AvatarImage src={preview.avatar ?? undefined} alt="" />
                 <AvatarFallback>

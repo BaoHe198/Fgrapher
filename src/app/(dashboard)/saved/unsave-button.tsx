@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { setProfileSaved } from "@/lib/saved-profiles-store";
 
 interface UnsaveButtonProps {
   profileId: string;
@@ -21,10 +22,10 @@ export function UnsaveButton({ profileId }: UnsaveButtonProps) {
 
   const remove = async () => {
     setIsRemoving(true);
-    const res = await fetch(`/api/saved-profiles?profileId=${profileId}`, {
-      method: "DELETE",
-    }).catch(() => null);
-    if (res?.ok) {
+    // Through the list the bookmarks on cards read, so a card opened after
+    // this does not still show the artist as saved.
+    const removed = await setProfileSaved(profileId, false);
+    if (removed) {
       router.refresh();
     } else {
       setIsRemoving(false);
