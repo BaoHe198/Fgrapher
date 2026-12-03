@@ -4,12 +4,14 @@ import type { Booking, User } from "@prisma/client";
 import { Calendar, Loader2, MessageCircle, MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   startTransition,
   useCallback,
   useEffect,
   useRef,
   useState,
+  useTransition,
 } from "react";
 
 import { BookingListItem } from "@/components/booking/booking-list-item";
@@ -25,7 +27,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { Tag } from "@/components/ui/tag";
-import { useUserRoles } from "@/hooks/use-user-roles";
 import { formatAdministrativeLocation } from "@/lib/location";
 import { resolvePartyName } from "@/lib/party-name";
 import type { BookingTab, BookingTabCounts } from "@/services/bookings";
@@ -61,12 +62,23 @@ export function BookingsClient({
   initialBookings,
   initialTotalPages,
   initialCounts,
-  initialSide = "received",
+  side = "received",
+  canReceive = false,
 }: {
   initialBookings: BookingRow[];
   initialTotalPages: number;
   initialCounts: BookingTabCounts;
-  initialSide?: "received" | "sent";
+  /** Which side of the list the address asks for (?side=sent). */
+  side?: "received" | "sent";
+  /**
+   * The account has a role customers can book. The same question the page
+   * and the API ask (isProviderRoleSet), passed down so all three agree: a
+   * costume or camera shop is not a customer-only account, yet nobody can
+   * book it. Asked here as "not customer-only", such a shop was shown a
+   * "Khách đặt tôi" side, selected, over the bookings it had made itself,
+   * and its "Tôi đặt" side held the same list (03/12/2026).
+   */
+  canReceive?: boolean;
 }) {
   const t = useTranslations("dashboardCore.bookings");
   const messaging = useMessaging();
@@ -74,14 +86,19 @@ export function BookingsClient({
   // React Compiler refuses it), and a list that is minutes stale about
   // whether yesterday is over is fine.
   const [now] = useState(() => Date.now());
-  const { isCustomerOnly } = useUserRoles();
   // A provider can also be the one who asked: hiring a model, a make-up
   // artist or a studio for a shoot. Those bookings were accepted by the API
   // and then appeared in no list of theirs — this page only ever showed the
   // ones made WITH them (found 19/11/2026). "sent" shows the other side,
   // rendered exactly as a customer sees their own bookings.
-  const [side, setSide] = useState<"received" | "sent">(initialSide);
-  const asCustomer = isCustomerOnly || side === "sent";
+  //
+  // The side is the address's, not this component's: kept in state it went
+  // its own way. Pressing "Lịch đặt" in the menu left the sent side showing,
+  // a side chosen here was gone after a reload, and Back from a booking
+  // returned to the other list (02/12/2026).
+  const router = useRouter();
+  const [isSwitchingSide, startSideSwitch] = useTransition();
+  const asCustomer = !canReceive || side === "sent";
 
   function partyName(party: BookingParty) {
     return resolvePartyName(party, t("unknownParty"));
@@ -133,12 +150,18 @@ export function BookingsClient({
     setPage(1);
   };
 
+  // The page is keyed by side, so arriving at the new address starts this
+  // list again with that side's first page already in it.
   const changeSide = (next: "received" | "sent") => {
     if (next === side) return;
-    setIsLoading(true);
-    setSide(next);
-    setTab("ALL");
-    setPage(1);
+    startSideSwitch(() => {
+      router.replace(
+        next === "sent"
+          ? "/dashboard/bookings?side=sent"
+          : "/dashboard/bookings",
+        { scroll: false },
+      );
+    });
   };
 
   const changePage = (next: number) => {
@@ -208,7 +231,7 @@ export function BookingsClient({
         ) : null}
       </div>
 
-      {!isCustomerOnly ? (
+      {canReceive ? (
         <div
           role="group"
           aria-label={t("side.label")}
@@ -247,7 +270,7 @@ export function BookingsClient({
         ))}
       </Tabs>
 
-      {isLoading ? (
+      {isLoading || isSwitchingSide ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-36 rounded-[var(--fg-radius-lg)]" />

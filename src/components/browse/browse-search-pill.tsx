@@ -30,9 +30,32 @@ export function BrowseSearchPill({
 }) {
   const t = useTranslations("publicPages.browseV2.pill");
   const { params, navigate } = useSharedFilterParams();
-  const [city, setCity] = useState(params.get("city") ?? "");
-  const [date, setDate] = useState(params.get("date") ?? "");
-  const [from, setFrom] = useState(params.get("from") ?? "");
+  const urlCity = params.get("city") ?? "";
+  const urlDate = params.get("date") ?? "";
+  const urlFrom = params.get("from") ?? "";
+  const [city, setCity] = useState(urlCity);
+  const [date, setDate] = useState(urlDate);
+  const [from, setFrom] = useState(urlFrom);
+  // The fields are a draft until Tìm is pressed, so they keep their own
+  // state — but they were filled from the address once and never again.
+  // After "Xoá bộ lọc", the Back button, or a province picked in the filter
+  // column, the pill went on showing the old place and date over results
+  // that were no longer filtered by them, and the next press of Tìm put
+  // them back (02/12/2026). When the address's own where/when moves, the
+  // draft follows it; a draft in progress survives any other filter.
+  const urlKey = `${urlCity}|${urlDate}|${urlFrom}`;
+  const [seenUrlKey, setSeenUrlKey] = useState(urlKey);
+  if (urlKey !== seenUrlKey) {
+    setSeenUrlKey(urlKey);
+    setCity(urlCity);
+    setDate(urlDate);
+    setFrom(urlFrom);
+  }
+  // A start hour set in the filter drawer need not be one of the pill's.
+  const startHours =
+    from && !START_HOURS.includes(from)
+      ? [...START_HOURS, from].sort()
+      : START_HOURS;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,12 +64,21 @@ export function BrowseSearchPill({
         ["city", city],
         ["date", date],
         ["from", date && from ? from : ""],
-        ["to", date && from ? endOf(from) : ""],
+        // Only a start hour chosen here asks for the two-hour window; one
+        // left as the drawer set it keeps the drawer's own end.
+        [
+          "to",
+          date && from
+            ? from === urlFrom
+              ? (params.get("to") ?? endOf(from))
+              : endOf(from)
+            : "",
+        ],
       ] as const) {
         if (value) next.set(key, value);
         else next.delete(key);
       }
-      if (city !== (params.get("city") ?? "")) next.delete("ward");
+      if (city !== urlCity) next.delete("ward");
       next.delete("page");
     });
   };
@@ -99,7 +131,7 @@ export function BrowseSearchPill({
             className="shrink-0 bg-transparent text-body-sm text-text-secondary outline-none disabled:opacity-50"
           >
             <option value="">{t("anyTime")}</option>
-            {START_HOURS.map((hour) => (
+            {startHours.map((hour) => (
               <option key={hour} value={hour}>
                 {hour}
               </option>

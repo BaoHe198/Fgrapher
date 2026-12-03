@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -77,10 +78,15 @@ export function CheckoutContent() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-xl px-6 py-24 text-center">
-        <p className="text-body-lg font-semibold! text-text-primary">
-          {t("emptyCart")}
-        </p>
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-6 py-24 text-center">
+        <h1 className="text-heading-xl text-text-primary">{t("emptyCart")}</h1>
+        <Button
+          variant="accent"
+          nativeButton={false}
+          render={<Link href="/shop" />}
+        >
+          {t("emptyCartCta")}
+        </Button>
       </div>
     );
   }
