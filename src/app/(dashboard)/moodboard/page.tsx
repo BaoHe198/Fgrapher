@@ -9,12 +9,13 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHead } from "@/components/ui/section-head";
 import { auth } from "@/lib/auth";
 import { getMoodboard, type MoodboardPhoto } from "@/services/moodboard";
+import { tabTitle } from "@/lib/page-title";
 
 import { MoodboardGroup } from "./moodboard-group";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboardCore.moodboard");
-  return { title: t("title") };
+  return { title: tabTitle(t("title")) };
 }
 
 // "Bảng ý tưởng" (owner, 16/11/2026): the photos a visitor pinned, grouped

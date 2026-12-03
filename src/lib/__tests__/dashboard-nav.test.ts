@@ -220,6 +220,26 @@ describe("which entry is lit", () => {
       assert.ok(isNavItemActive(item("more"), path), path);
     }
   });
+
+  it("a shop's own bookings are in Tiện ích khác; a provider's in Lịch đặt", () => {
+    // A shop reaches the bookings it made from "Tiện ích khác" and has no
+    // "Lịch đặt" entry, so nothing was lit there (sweep of 03/12/2026).
+    for (const roles of [
+      ["CUSTOMER", "COSTUME_SHOP"],
+      ["CUSTOMER", "CAMERA_SHOP"],
+    ] as Role[][]) {
+      const n = nav(roles);
+      const lit = [...n.primary, ...n.secondary].filter((i) =>
+        isNavItemActive(i, "/dashboard/bookings"),
+      );
+      assert.deepEqual(keys(lit), ["more"], roles.join());
+    }
+    const n = nav(["CUSTOMER", "PHOTOGRAPHER"]);
+    const lit = [...n.primary, ...n.secondary].filter((i) =>
+      isNavItemActive(i, "/dashboard/bookings/b1"),
+    );
+    assert.deepEqual(keys(lit), ["bookings"]);
+  });
 });
 
 describe("tabs above a section's pages", () => {

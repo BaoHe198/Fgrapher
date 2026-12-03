@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
@@ -8,6 +9,7 @@ import {
   getOfferProviderExtras,
   getServiceRequestForCustomer,
 } from "@/services/service-requests";
+import { tabTitle } from "@/lib/page-title";
 
 import { RequestDetail } from "./request-detail";
 
@@ -18,6 +20,11 @@ function daysUntil(expiresAt: Date) {
     0,
     Math.ceil((expiresAt.getTime() - Date.now()) / 86_400_000),
   );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.serviceRequests");
+  return { title: tabTitle(t("title")) };
 }
 
 export default async function ServiceRequestDetailPage({

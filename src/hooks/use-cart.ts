@@ -47,15 +47,33 @@ export function notifyCartChanged() {
 export function useCart({ enabled = true }: { enabled?: boolean } = {}) {
   const [items, setItems] = useState<CartItemWithProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // The last load did not come back with a cart. A dropped connection used
+  // to leave isLoading true, so /cart and /checkout showed their grey
+  // placeholder for good; a server error was shown as an empty cart.
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/cart");
-    const body = await res.json();
+    let rows: CartItemWithProduct[] | null = null;
+    try {
+      const res = await fetch("/api/cart");
+      const body = await res.json();
+      if (res.ok) rows = body.data ?? [];
+    } catch {
+      // No answer, or one that is not ours: rows stays null.
+    }
     startTransition(() => {
-      setItems(body.data ?? []);
+      // A failed reload keeps the rows already on screen.
+      if (rows) setItems(rows);
+      setLoadFailed(rows === null);
       setIsLoading(false);
     });
   }, []);
+
+  /** The "Thử lại" button: back to the placeholder, then load again. */
+  const retry = useCallback(() => {
+    setIsLoading(true);
+    void load();
+  }, [load]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -88,8 +106,10 @@ export function useCart({ enabled = true }: { enabled?: boolean } = {}) {
   return {
     items,
     isLoading,
+    loadFailed,
     itemCount,
     reload: load,
+    retry,
     updateQuantity,
     removeItem,
   };

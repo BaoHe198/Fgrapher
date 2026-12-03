@@ -50,6 +50,13 @@ const MARKETPLACE_DASHBOARD_PREFIXES = [
   "/dashboard/shop-orders",
 ];
 
+// The basket belongs to an account (/api/cart answers 401 without one), so
+// its pages are for a signed-in visitor. Left open, a guest who followed a
+// link to them was told "Giỏ hàng đang trống" — untrue, they simply were not
+// signed in — over a failed request, with no way forward (02/12/2026). Only
+// while Chợ F is on: with it off these addresses are a 404 for everyone.
+const MARKETPLACE_ACCOUNT_PREFIXES = ["/cart", "/checkout"];
+
 // Blanket floor for every /api/* route that doesn't already define its
 // own tighter limit (register, login, forgot-password, search, phone,
 // payment creation — see their own route files/auth.ts). Those keep
@@ -170,10 +177,14 @@ export default async function proxy(request: NextRequest) {
     secureCookie: request.nextUrl.protocol === "https:",
   });
 
-  if (
-    PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix)) &&
-    !token
-  ) {
+  const needsAccount =
+    PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+    (MARKETPLACE_ENABLED &&
+      MARKETPLACE_ACCOUNT_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+      ));
+
+  if (needsAccount && !token) {
     const loginUrl = new URL("/login", request.url);
     // The whole address, not just the path. A link into the dashboard
     // usually says *what* to open: "Nhắn tin để thuê" carries the shop and

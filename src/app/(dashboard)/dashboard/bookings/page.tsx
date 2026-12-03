@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { listBookings } from "@/services/bookings";
 import { isProviderRoleSet } from "@/services/dashboard";
+import { tabTitle } from "@/lib/page-title";
 
 import { BookingsClient } from "./bookings-client";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("sharedComponents.dashboardNav.items");
+  return { title: tabTitle(t("bookings")) };
+}
 
 export default async function BookingsPage({
   searchParams,
@@ -31,11 +39,17 @@ export default async function BookingsPage({
   });
 
   return (
+    // Keyed by the side asked for, like the calendar by its day: the address
+    // is where the choice lives, so "Lịch đặt" in the menu (no ?side) pressed
+    // while the sent side is open must start the list again, not leave it
+    // showing the other side under an address that says otherwise.
     <BookingsClient
+      key={initialSide}
       initialBookings={bookings}
       initialTotalPages={totalPages}
       initialCounts={counts}
-      initialSide={initialSide}
+      side={initialSide}
+      canReceive={isProvider}
     />
   );
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -8,8 +9,16 @@ import { requireAdmin } from "@/lib/admin";
 import { auth } from "@/lib/auth";
 import { AuthError, loadAccountStatus } from "@/lib/auth-helpers";
 import { getAdminQueueCounts } from "@/services/admin";
+import { tabTitle } from "@/lib/page-title";
 
 import { AdminSidebar, MobileAdminSidebar } from "./admin-sidebar";
+
+// The area's own fallback title. Without it a page here that names no title
+// took the home page's ("Fgrapher — Tìm nghệ sĩ nhiếp ảnh của bạn").
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("sharedComponents.dashboardNav.items");
+  return { title: tabTitle(t("admin")) };
+}
 
 export default async function AdminLayout({
   children,

@@ -79,6 +79,8 @@ interface ChatPartner {
   firstName: string | null;
   avatar: string | null;
   username: string | null;
+  /** False for a customer: a username, but no public page behind it. */
+  hasPublicPage?: boolean;
   profiles?: { displayName: string | null }[] | null;
 }
 
@@ -482,7 +484,7 @@ export function ChatPanel({
             }
           />
           <DropdownMenuContent align="end">
-            {otherUser.username ? (
+            {otherUser.username && otherUser.hasPublicPage ? (
               <DropdownMenuItem
                 render={<Link href={`/profile/${otherUser.username}`} />}
               >

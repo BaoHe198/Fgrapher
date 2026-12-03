@@ -48,6 +48,7 @@ import { useMounted } from "@/hooks/use-mounted";
 import { useUserRoles } from "@/hooks/use-user-roles";
 import { setLocale } from "@/i18n/actions";
 import { routing } from "@/i18n/routing";
+import { isSiteLinkActive } from "@/lib/site-nav";
 import { cn } from "@/lib/utils";
 
 const WIDE_BREAKPOINT = 1180;
@@ -111,6 +112,11 @@ const NAV_LINKS = [
   },
 ];
 
+// One look for every text link in the desktop row, tabs and side calls
+// alike: the page you are on is dark and heavier, the rest are quiet.
+const ROW_LINK_ACTIVE = "font-semibold! text-text-primary";
+const ROW_LINK_IDLE = "text-text-secondary hover:text-text-primary";
+
 function subscribeResize(callback: () => void) {
   window.addEventListener("resize", callback);
   return () => window.removeEventListener("resize", callback);
@@ -152,6 +158,8 @@ export function WebNav({
   const links = isWide
     ? navLinks
     : navLinks.filter((link) => link.alwaysVisible);
+  const dashboardActive = isSiteLinkActive("/dashboard", pathname);
+  const pricingActive = isSiteLinkActive("/pricing", pathname);
 
   return (
     <CommandPalette
@@ -181,7 +189,7 @@ export function WebNav({
             className="flex items-center gap-1"
           >
             {links.map((link) => {
-              const isActive = pathname === link.href.split("?")[0];
+              const isActive = isSiteLinkActive(link.href, pathname);
               return (
                 <Link
                   key={link.href}
@@ -192,9 +200,7 @@ export function WebNav({
                     // the row was wider than a 1180-1280px window and the
                     // page scrolled sideways (measured 19/11/2026).
                     "focus-ring rounded-full px-3 py-2.5 text-body-md whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken min-[1366px]:px-4",
-                    isActive
-                      ? "font-semibold! text-text-primary"
-                      : "text-text-secondary hover:text-text-primary",
+                    isActive ? ROW_LINK_ACTIVE : ROW_LINK_IDLE,
                   )}
                 >
                   {t(link.labelKey)}
@@ -204,23 +210,32 @@ export function WebNav({
           </nav>
 
           <div className="flex flex-1 items-center justify-end gap-1">
+            {/* Drawn like the tabs: dark only on its own pages. Always dark,
+                it was the one dark word in the row wherever no tab was
+                marked, and read as the selected one (owner, 02/12/2026). */}
             {isPaid ? (
               <Link
                 href="/dashboard"
+                aria-current={dashboardActive ? "page" : undefined}
                 // From 1440px, like "become a provider" for a signed-in
                 // visitor: once the Địa điểm chụp tab joined the row, a
                 // provider at 1366px had the search and account buttons
                 // pushed 126px off the screen (23/11/2026). The account menu
                 // carries the same link.
-                className="focus-ring hidden rounded-full px-4 py-2.5 text-body-md whitespace-nowrap text-text-primary transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken min-[1440px]:inline-flex"
+                className={cn(
+                  "focus-ring hidden rounded-full px-4 py-2.5 text-body-md whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken min-[1440px]:inline-flex",
+                  dashboardActive ? ROW_LINK_ACTIVE : ROW_LINK_IDLE,
+                )}
               >
                 {t("dashboard")}
               </Link>
             ) : (
               <Link
                 href="/pricing"
+                aria-current={pricingActive ? "page" : undefined}
                 className={cn(
-                  "focus-ring hidden rounded-full px-4 py-2.5 text-body-md whitespace-nowrap text-text-primary transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken",
+                  "focus-ring hidden rounded-full px-4 py-2.5 text-body-md whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken",
+                  pricingActive ? ROW_LINK_ACTIVE : ROW_LINK_IDLE,
                   // This side also holds the icons and the account pill.
                   // Shown from "lg" the row overflowed: by 36px at 1366px
                   // for a signed-in customer (who has the messages, cart
@@ -373,11 +388,16 @@ function AccountMenu({
             <DropdownMenuItem render={<Link href="/dashboard/settings" />}>
               {t("settings")}
             </DropdownMenuItem>
-            <DropdownMenuItem
-              render={<Link href="/dashboard/settings/billing" />}
-            >
-              {t("billing")}
-            </DropdownMenuItem>
+            {/* Same rule as the settings tabs and the menu's plan card: a
+                customer has no plan (CUSTOMER is free), so "Thanh toán" led
+                them to a page about provider plans with no tab marked. */}
+            {isPaid ? (
+              <DropdownMenuItem
+                render={<Link href="/dashboard/settings/billing" />}
+              >
+                {t("billing")}
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem render={<Link href="/help" />}>
               {t("help")}
@@ -491,6 +511,7 @@ function MobileNavSheet({
   const palette = useCommandPalette();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { isPaid } = useUserRoles();
+  const pricingActive = isSiteLinkActive("/pricing", pathname);
   const navLinks = NAV_LINKS.filter(
     (link) =>
       (marketplaceEnabled || link.href !== "/shop") &&
@@ -560,7 +581,7 @@ function MobileNavSheet({
 
         <nav className="flex flex-col gap-1 p-4">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href.split("?")[0];
+            const isActive = isSiteLinkActive(link.href, pathname);
             return (
               <Link
                 key={link.href}
@@ -579,7 +600,11 @@ function MobileNavSheet({
           <Link
             href="/pricing"
             onClick={() => setOpen(false)}
-            className="focus-ring flex min-h-11 items-center rounded-[var(--fg-radius-sm)] px-3 text-body-md font-semibold! text-text-secondary"
+            aria-current={pricingActive ? "page" : undefined}
+            className={cn(
+              "focus-ring flex min-h-11 items-center rounded-[var(--fg-radius-sm)] px-3 text-body-md font-semibold!",
+              pricingActive ? "text-text-primary" : "text-text-secondary",
+            )}
           >
             {t("providers")}
           </Link>
@@ -646,13 +671,15 @@ function MobileNavSheet({
             >
               {t("settings")}
             </Link>
-            <Link
-              href="/dashboard/settings/billing"
-              onClick={() => setOpen(false)}
-              className="focus-ring flex min-h-11 items-center rounded-[var(--fg-radius-sm)] px-3 text-body-md font-semibold! text-text-secondary"
-            >
-              {t("billing")}
-            </Link>
+            {isPaid ? (
+              <Link
+                href="/dashboard/settings/billing"
+                onClick={() => setOpen(false)}
+                className="focus-ring flex min-h-11 items-center rounded-[var(--fg-radius-sm)] px-3 text-body-md font-semibold! text-text-secondary"
+              >
+                {t("billing")}
+              </Link>
+            ) : null}
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/" })}

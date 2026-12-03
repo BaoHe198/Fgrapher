@@ -2,10 +2,12 @@
 
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CartItemRow } from "@/components/cart/cart-item-row";
+import { CartLoadFailed } from "@/components/cart/cart-load-failed";
 import {
   cartTotals,
   deliveryTotals,
@@ -23,7 +25,8 @@ import { formatCurrency } from "@/lib/utils";
 
 export function CheckoutContent() {
   const t = useTranslations("publicPages.checkout");
-  const { items, isLoading, updateQuantity, removeItem } = useCart();
+  const { items, isLoading, loadFailed, retry, updateQuantity, removeItem } =
+    useCart();
   const groups = groupByShop(items);
   const totals = cartTotals(items);
 
@@ -75,12 +78,28 @@ export function CheckoutContent() {
     return <DetailSkeleton />;
   }
 
+  if (loadFailed && items.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl px-6 py-16">
+        <h1 className="mb-6 text-display-md text-text-primary">
+          {t("heading")}
+        </h1>
+        <CartLoadFailed onRetry={retry} />
+      </div>
+    );
+  }
+
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-xl px-6 py-24 text-center">
-        <p className="text-body-lg font-semibold! text-text-primary">
-          {t("emptyCart")}
-        </p>
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-6 py-24 text-center">
+        <h1 className="text-heading-xl text-text-primary">{t("emptyCart")}</h1>
+        <Button
+          variant="accent"
+          nativeButton={false}
+          render={<Link href="/shop" />}
+        >
+          {t("emptyCartCta")}
+        </Button>
       </div>
     );
   }

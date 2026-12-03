@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
@@ -7,6 +8,12 @@ import { SELLER_ROLES } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { features } from "@/lib/features";
 import type { PRODUCT_CATEGORIES } from "@/lib/validations/product";
+import { tabTitle } from "@/lib/page-title";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.listings");
+  return { title: tabTitle(t("editProductTitle")) };
+}
 
 export default async function EditProductPage({
   params,

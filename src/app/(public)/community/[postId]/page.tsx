@@ -57,7 +57,7 @@ export default async function PostPage({ params }: PostPageProps) {
             <AvatarFallback>{author[0]?.toUpperCase() ?? "?"}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
-            {post.user.username ? (
+            {post.user.hasPublicPage ? (
               <Link
                 href={`/profile/${post.user.username}`}
                 className="text-body-md font-semibold! text-text-primary hover:underline"

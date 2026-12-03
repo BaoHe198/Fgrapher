@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Shirt, ShoppingBag } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
@@ -10,8 +11,14 @@ import { Button } from "@/components/ui/button";
 import { SectionHead } from "@/components/ui/section-head";
 import { auth } from "@/lib/auth";
 import { features } from "@/lib/features";
+import { tabTitle } from "@/lib/page-title";
 
 import { ListingsList } from "./listings-list";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.listings");
+  return { title: tabTitle(t("pageTitle")) };
+}
 
 export default async function ListingsPage() {
   if (!features.marketplaceEnabled) {
@@ -35,6 +42,7 @@ export default async function ListingsPage() {
     return (
       <EmptyState
         icon={isCostumeShop ? <Shirt /> : <ShoppingBag />}
+        titleAs="h1"
         title={t(
           isCostumeShop
             ? "roleRequired.costumeShopTitle"
@@ -74,6 +82,7 @@ export default async function ListingsPage() {
   return (
     <div className="flex flex-col gap-5">
       <SectionHead
+        as="h1"
         title={t("pageTitle")}
         actionLabel={t("addProduct")}
         actionHref="/dashboard/listings/new"

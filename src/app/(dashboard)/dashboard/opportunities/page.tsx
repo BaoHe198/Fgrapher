@@ -22,10 +22,11 @@ import { PROVIDER_ROLES } from "@/lib/constants";
 import { formatBudgetRange } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { listOpportunitiesForProvider } from "@/services/request-offers";
+import { tabTitle } from "@/lib/page-title";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboardCore.opportunities");
-  return { title: t("title") };
+  return { title: tabTitle(t("title")) };
 }
 
 export default async function OpportunitiesPage({
@@ -55,6 +56,7 @@ export default async function OpportunitiesPage({
     return (
       <EmptyState
         icon={<Handshake />}
+        titleAs="h1"
         title={t("proOnly.title")}
         description={t("proOnly.body")}
       />

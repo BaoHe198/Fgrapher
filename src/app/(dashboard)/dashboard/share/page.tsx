@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
@@ -8,6 +9,7 @@ import { db } from "@/lib/db";
 import { formatCurrency } from "@/lib/utils";
 import { getProfileReviewStats } from "@/services/public-profile";
 import { listWeeklyRules } from "@/services/resource-calendar";
+import { tabTitle } from "@/lib/page-title";
 
 import { ShareClient, type ReadinessItem } from "./share-client";
 
@@ -16,6 +18,11 @@ import { ShareClient, type ReadinessItem } from "./share-client";
 // already find there land on a page that can take the booking. The research
 // behind it found customers discover providers on social feeds and close in
 // chat; this page goes where they already are instead of competing with it.
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.share");
+  return { title: tabTitle(t("title")) };
+}
+
 export default async function SharePage() {
   const session = await auth();
   if (!session?.user) redirect("/login");

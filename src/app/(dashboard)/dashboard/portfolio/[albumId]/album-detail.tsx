@@ -288,6 +288,7 @@ export function AlbumDetail({
         <ArrowLeft className="size-4" />
         {backLabel}
       </Link>
+      <h1 className="sr-only">{meta.title || t("titleLabel")}</h1>
 
       <div className="flex flex-col gap-3.5 rounded-[var(--fg-radius-md)] border border-border-subtle p-4">
         <Input

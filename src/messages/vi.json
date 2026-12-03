@@ -900,7 +900,7 @@
       },
       "roles": {
         "title": "Bạn sẽ sử dụng Fgrapher như thế nào?",
-        "subtitle": "Chọn mọi vai trò phù hợp với bạn — bạn luôn có thể thêm sau. Vai trò khách hàng luôn được bao gồm mặc định để bạn có thể đặt lịch và duyệt xem."
+        "subtitle": "Chọn một vai trò phù hợp với bạn, sau này vẫn đổi được trong Cài đặt. Vai trò khách hàng luôn có sẵn để bạn tìm và đặt lịch nghệ sĩ."
       },
       "verification": {
         "picker": {
@@ -2799,6 +2799,7 @@
       "viewDetails": "Xem chi tiết"
     },
     "orderDetail": {
+      "pageTitle": "Chi tiết đơn hàng",
       "status": {
         "PENDING": "Đang xử lý",
         "CONFIRMED": "Đã xác nhận",
@@ -4870,6 +4871,7 @@
     "checkout": {
       "heading": "Thanh toán",
       "emptyCart": "Giỏ hàng đang trống",
+      "emptyCartCta": "Khám phá thiết bị",
       "paymentsNotConfigured": "Chức năng thanh toán chưa được thiết lập trong môi trường này.",
       "genericError": "Đã có lỗi xảy ra. Vui lòng thử lại.",
       "deliveryMethod": {
@@ -4895,12 +4897,16 @@
       "deliveryFee": "Phí giao hàng"
     },
     "checkoutSuccess": {
+      "pageTitle": "Đặt hàng",
       "settingUp": "Đang xử lý đơn hàng của bạn...",
       "momentNote": "Chỉ mất một chút thời gian thôi.",
       "orderConfirmed": "Đặt hàng thành công!",
       "orderLine": "Đơn hàng #{orderId} — {items}",
       "shopWillConfirm": "Cửa hàng sẽ xác nhận đơn hàng của bạn trong thời gian sớm nhất. Bạn sẽ nhận được email cập nhật.",
       "viewOrder": "Xem đơn hàng",
+      "noRecentTitle": "Chưa thấy đơn hàng mới",
+      "noRecentBody": "Nếu bạn vừa đặt hàng, đơn có thể cần thêm vài phút mới hiện. Mọi đơn của bạn đều nằm trong Đơn hàng của tôi.",
+      "viewOrders": "Xem đơn hàng của tôi",
       "continueShopping": "Tiếp tục mua sắm"
     },
     "landing": {
@@ -5823,6 +5829,11 @@
     }
   },
   "sharedComponents": {
+    "loadFailed": {
+      "title": "Chưa tải được dữ liệu",
+      "body": "Kiểm tra kết nối rồi thử lại.",
+      "retry": "Thử lại"
+    },
     "subscriptionGate": {
       "defaultTitle": "Kích hoạt gói {role} của bạn",
       "defaultText": "Cần có gói {role} đang hoạt động để dùng tính năng này.",
@@ -5916,7 +5927,10 @@
       "shippingNote": "Phí vận chuyển sẽ tính khi thanh toán",
       "checkout": "Thanh toán",
       "continueShopping": "Tiếp tục mua sắm",
-      "shopFallback": "Cửa hàng"
+      "shopFallback": "Cửa hàng",
+      "loadFailedTitle": "Chưa tải được giỏ hàng",
+      "loadFailedBody": "Kiểm tra kết nối rồi thử lại. Các món bạn đã thêm vẫn được giữ.",
+      "retry": "Thử lại"
     },
     "cartItemRow": {
       "rentalBadge": "Thuê — {days} ngày",
@@ -6446,6 +6460,7 @@
       "seeMap": "Xem trên Bản đồ F",
       "emptyKind": "Chưa có địa điểm loại này.",
       "breadcrumb": "Địa điểm chụp",
+      "breadcrumbLabel": "Đường dẫn",
       "proposeQuestion": "Bạn biết một địa điểm đẹp?",
       "proposeLink": "Đề xuất địa điểm"
     },
@@ -6679,6 +6694,7 @@
       "approvePhoto": "Duyệt ảnh",
       "rejectPhoto": "Từ chối ảnh",
       "makeCover": "Đặt làm ảnh bìa",
+      "openPhoto": "Mở ảnh gốc trong thẻ mới",
       "isCover": "Ảnh bìa",
       "addPhotos": "Thêm ảnh (duyệt luôn)",
       "photoStatus": {

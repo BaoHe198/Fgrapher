@@ -20,6 +20,7 @@ import { useCart } from "@/hooks/use-cart";
 import { formatCurrency } from "@/lib/utils";
 
 import { CartItemRow } from "./cart-item-row";
+import { CartLoadFailed } from "./cart-load-failed";
 import { cartTotals, groupByShop } from "./cart-utils";
 
 export function CartDrawer() {
@@ -28,10 +29,19 @@ export function CartDrawer() {
   // Closed, the drawer shows one number, and that comes with the header's
   // other badges. The cart itself is fetched when the drawer opens.
   const { cartItems } = useBadges();
-  const { items, itemCount, isLoading, updateQuantity, removeItem } = useCart({
+  const {
+    items,
+    itemCount,
+    isLoading,
+    loadFailed,
+    retry,
+    updateQuantity,
+    removeItem,
+  } = useCart({
     enabled: open,
   });
-  const count = open && !isLoading ? itemCount : cartItems;
+  // A cart that was not fetched has no count of its own: keep the badge's.
+  const count = open && !isLoading && !loadFailed ? itemCount : cartItems;
   const groups = groupByShop(items, t("shopFallback"));
   const totals = cartTotals(items);
 
@@ -72,6 +82,10 @@ export function CartDrawer() {
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-20 w-full" />
             <Skeleton className="h-20 w-full" />
+          </div>
+        ) : loadFailed && items.length === 0 ? (
+          <div className="flex-1 px-4">
+            <CartLoadFailed onRetry={retry} />
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">

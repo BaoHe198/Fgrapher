@@ -1,11 +1,19 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { features } from "@/lib/features";
 import { listProvinces } from "@/services/geography";
+import { tabTitle } from "@/lib/page-title";
 
 import { RequestWizard } from "./request-wizard";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("sharedComponents.dashboardNav.items");
+  return { title: tabTitle(t("newRequest")) };
+}
 
 export default async function NewServiceRequestPage({
   searchParams,

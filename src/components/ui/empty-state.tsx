@@ -19,14 +19,24 @@ interface StateBlockProps {
   className?: string;
 }
 
+interface EmptyStateProps extends StateBlockProps {
+  /**
+   * "h1" when the block is the whole page (an account that cannot use the
+   * page it opened): the page then has a heading. A paragraph otherwise,
+   * since the page around it already has one.
+   */
+  titleAs?: "p" | "h1";
+}
+
 function EmptyState({
   title,
+  titleAs: Title = "p",
   description,
   icon,
   primaryAction,
   secondaryAction,
   className,
-}: StateBlockProps) {
+}: EmptyStateProps) {
   return (
     <div
       data-slot="empty-state"
@@ -44,7 +54,7 @@ function EmptyState({
         </span>
       ) : null}
       <div className="flex max-w-md flex-col gap-1">
-        <p className="text-heading-sm text-text-primary">{title}</p>
+        <Title className="text-heading-sm text-text-primary">{title}</Title>
         {description ? (
           <p className="text-body-sm text-text-secondary">{description}</p>
         ) : null}

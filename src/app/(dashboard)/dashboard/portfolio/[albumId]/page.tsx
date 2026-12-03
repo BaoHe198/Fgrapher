@@ -1,11 +1,18 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { AlbumNotOwnedError, getAlbumWithMedia } from "@/services/albums";
+import { tabTitle } from "@/lib/page-title";
 
 import { AlbumDetail } from "./album-detail";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboardCore.portfolio");
+  return { title: tabTitle(t("sectionTitle")) };
+}
 
 export default async function AlbumDetailPage({
   params,

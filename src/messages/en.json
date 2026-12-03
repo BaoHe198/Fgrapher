@@ -900,7 +900,7 @@
       },
       "roles": {
         "title": "How will you use Fgrapher?",
-        "subtitle": "Pick every role that fits — you can always add more later. Customer is included by default so you can always book and browse."
+        "subtitle": "Pick the one role that fits; you can change it later in Settings. Customer is always included, so you can browse and book."
       },
       "verification": {
         "picker": {
@@ -2799,6 +2799,7 @@
       "viewDetails": "View details"
     },
     "orderDetail": {
+      "pageTitle": "Order details",
       "status": {
         "PENDING": "Processing",
         "CONFIRMED": "Confirmed",
@@ -4870,6 +4871,7 @@
     "checkout": {
       "heading": "Checkout",
       "emptyCart": "Your cart is empty",
+      "emptyCartCta": "Browse gear",
       "paymentsNotConfigured": "Payments aren't set up in this environment yet.",
       "genericError": "Something went wrong. Please try again.",
       "deliveryMethod": {
@@ -4895,12 +4897,16 @@
       "deliveryFee": "Delivery fee"
     },
     "checkoutSuccess": {
+      "pageTitle": "Your order",
       "settingUp": "Setting up your order...",
       "momentNote": "This only takes a moment.",
       "orderConfirmed": "Order confirmed!",
       "orderLine": "Order #{orderId} — {items}",
       "shopWillConfirm": "The shop will confirm your order shortly. You'll get an email with updates.",
       "viewOrder": "View order",
+      "noRecentTitle": "No new order found",
+      "noRecentBody": "If you have just placed an order, it can take a few more minutes to appear. All your orders are in My orders.",
+      "viewOrders": "View my orders",
       "continueShopping": "Continue shopping"
     },
     "landing": {
@@ -5823,6 +5829,11 @@
     }
   },
   "sharedComponents": {
+    "loadFailed": {
+      "title": "This could not be loaded",
+      "body": "Check your connection and try again.",
+      "retry": "Try again"
+    },
     "subscriptionGate": {
       "defaultTitle": "Activate your {role} subscription",
       "defaultText": "An active {role} subscription is required to use this feature.",
@@ -5916,7 +5927,10 @@
       "shippingNote": "Shipping calculated at checkout",
       "checkout": "Checkout",
       "continueShopping": "Continue shopping",
-      "shopFallback": "Shop"
+      "shopFallback": "Shop",
+      "loadFailedTitle": "Your cart could not be loaded",
+      "loadFailedBody": "Check your connection and try again. What you added is still there.",
+      "retry": "Try again"
     },
     "cartItemRow": {
       "rentalBadge": "Rental — {days}d",
@@ -6446,6 +6460,7 @@
       "seeMap": "See them on Fmap",
       "emptyKind": "No spots of this kind yet.",
       "breadcrumb": "Photo spots",
+      "breadcrumbLabel": "Breadcrumb",
       "proposeQuestion": "Know a great spot?",
       "proposeLink": "Propose it"
     },
@@ -6679,6 +6694,7 @@
       "approvePhoto": "Approve photo",
       "rejectPhoto": "Reject photo",
       "makeCover": "Make cover",
+      "openPhoto": "Open the original photo in a new tab",
       "isCover": "Cover",
       "addPhotos": "Add photos (approved at once)",
       "photoStatus": {

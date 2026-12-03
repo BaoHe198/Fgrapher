@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { CartItemRow } from "@/components/cart/cart-item-row";
+import { CartLoadFailed } from "@/components/cart/cart-load-failed";
 import { cartTotals, groupByShop } from "@/components/cart/cart-utils";
 import { DetailSkeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -16,12 +17,25 @@ import { formatCurrency } from "@/lib/utils";
 export function CartContent() {
   const t = useTranslations("publicPages.cart");
   const router = useRouter();
-  const { items, isLoading, updateQuantity, removeItem } = useCart();
+  const { items, isLoading, loadFailed, retry, updateQuantity, removeItem } =
+    useCart();
   const groups = groupByShop(items);
   const totals = cartTotals(items);
 
   if (isLoading) {
     return <DetailSkeleton />;
+  }
+
+  // Not "your cart is empty": it was not fetched, which is another thing.
+  if (loadFailed && items.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl px-6 py-16">
+        <h1 className="mb-6 text-display-md text-text-primary">
+          {t("heading")}
+        </h1>
+        <CartLoadFailed onRetry={retry} />
+      </div>
+    );
   }
 
   if (items.length === 0) {

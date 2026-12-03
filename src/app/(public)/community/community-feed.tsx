@@ -122,6 +122,8 @@ interface FeedPost {
     firstName: string | null;
     username: string | null;
     avatar: string | null;
+    /** False for a customer: a username, but no page behind it. */
+    hasPublicPage: boolean;
   };
   media: {
     id: string;
@@ -592,7 +594,7 @@ function PostCard({
           </AvatarFallback>
         </Avatar>
         <div className="flex min-w-0 flex-1 flex-col">
-          {post.user.username ? (
+          {post.user.hasPublicPage ? (
             <Link
               href={`/profile/${post.user.username}`}
               className="truncate text-body-md font-semibold! text-text-primary hover:underline"
@@ -694,7 +696,7 @@ function AlbumPostMedia({ post }: { post: FeedPost }) {
   const [first, ...rest] = post.media;
   const strip = rest.slice(0, 4);
   const hidden = post.media.length - 1 - strip.length;
-  const profileHref = post.user.username
+  const profileHref = post.user.hasPublicPage
     ? `/profile/${post.user.username}`
     : null;
   const cover = (

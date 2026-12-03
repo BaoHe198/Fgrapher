@@ -154,7 +154,13 @@ export function MessagesClient({
       return;
     }
 
-    if (c) startTransition(() => setSelectedId(c));
+    // The address says which conversation is open, and also that none is:
+    // with only "if (c)" here, pressing "Tin nhắn" in the menu while a chat
+    // was open changed the address to the list and left the chat on screen
+    // (on a phone, where the chat covers the list, the tab did nothing).
+    // While ?to= is being turned into a conversation there is no ?c= yet,
+    // so that case is left alone.
+    if (!to) startTransition(() => setSelectedId(c));
     // Only searchParams is a real trigger here (startedRef guards the `to`
     // branch from firing twice) — router and loadConversations are stable/
     // re-created every render but including them wouldn't change when this

@@ -13,12 +13,13 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PROVIDER_ROLES } from "@/lib/constants";
 import { listAlbums } from "@/services/albums";
+import { tabTitle } from "@/lib/page-title";
 
 import { AlbumGrid } from "./album-grid";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboardCore.portfolio");
-  return { title: t("sectionTitle") };
+  return { title: tabTitle(t("sectionTitle")) };
 }
 
 export default async function PortfolioPage({
@@ -41,6 +42,7 @@ export default async function PortfolioPage({
     return (
       <EmptyState
         icon={<Camera />}
+        titleAs="h1"
         title={t("proOnly.title")}
         description={t("proOnly.body")}
         primaryAction={
@@ -68,6 +70,7 @@ export default async function PortfolioPage({
     return (
       <EmptyState
         icon={<Camera />}
+        titleAs="h1"
         title={t("noProfile.title")}
         description={t("noProfile.body")}
         primaryAction={

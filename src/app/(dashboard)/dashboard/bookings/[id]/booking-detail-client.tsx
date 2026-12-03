@@ -45,7 +45,7 @@ import {
 import { NativeSelect } from "@/components/ui/native-select";
 import { StarInput } from "@/components/ui/star-input";
 import { Textarea } from "@/components/ui/textarea";
-import { MIN_NOTICE_HOURS } from "@/lib/constants";
+import { MIN_NOTICE_HOURS, PROVIDER_ROLES } from "@/lib/constants";
 import { bookingWordingFor } from "@/lib/constants/booking-wording";
 import {
   formatDate,
@@ -104,6 +104,8 @@ export type BookingDetail = Booking & {
   }[];
   // Anti-spam/safety (Prompt B7, VIỆC 4).
   isFirstBookingBetweenParties: boolean;
+  /** False when the other party is a customer: no public page to open. */
+  otherPartyHasPublicPage: boolean;
   providerZaloUrl: string | null;
   /** Crew hire: the provider who hired, and the page they hire under. */
   requester: { role: string; pageName: string | null } | null;
@@ -309,11 +311,19 @@ export function BookingDetailClient({
     ? Math.max(0, Math.ceil((answerBy.getTime() - now) / 3_600_000))
     : null;
   const awaitingMyAnswer = booking.status === "PENDING" && viewerIsProvider;
+  // Back to the list this booking is in. One the viewer made themselves
+  // sits on the "Tôi đặt" side of an account that can also be booked; the
+  // plain address opens "Khách đặt tôi", where it is not.
+  const backHref =
+    !viewerIsProvider &&
+    (session?.user?.roles ?? []).some((role) => PROVIDER_ROLES.includes(role))
+      ? "/dashboard/bookings?side=sent"
+      : "/dashboard/bookings";
 
   return (
     <div className="flex flex-col gap-5">
       <Link
-        href="/dashboard/bookings"
+        href={backHref}
         className="flex w-fit items-center gap-1.5 text-body-sm font-semibold! text-text-secondary"
       >
         <ArrowLeft className="size-4" />
@@ -518,7 +528,7 @@ export function BookingDetailClient({
               </div>
             </div>
             <div className="flex gap-2 max-sm:[&>*]:flex-1">
-              {otherParty.username ? (
+              {otherParty.username && booking.otherPartyHasPublicPage ? (
                 <Button
                   size="sm"
                   variant="secondary"

@@ -19,6 +19,8 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { formatDate } from "@/lib/format";
 import { formatCurrency } from "@/lib/utils";
+import { LoadFailed } from "@/components/ui/load-failed";
+import { apiGet } from "@/lib/api-get";
 
 type OrderRow = Order & {
   items: (OrderItem & {
@@ -56,18 +58,22 @@ export function CustomerOrdersContent() {
   const [tab, setTab] = useState<OrderStatus | "ALL">("ALL");
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Bumped by "Thử lại" to run the load again.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     startTransition(() => setIsLoading(true));
-    fetch(`/api/orders?role=customer${tab !== "ALL" ? `&status=${tab}` : ""}`)
-      .then((res) => res.json())
-      .then((body) => {
-        startTransition(() => {
-          setOrders(body.data ?? []);
-          setIsLoading(false);
-        });
+    apiGet<OrderRow[]>(
+      `/api/orders?role=customer${tab !== "ALL" ? `&status=${tab}` : ""}`,
+    ).then((body) => {
+      startTransition(() => {
+        if (body) setOrders(body.data ?? []);
+        setLoadFailed(body === null);
+        setIsLoading(false);
       });
-  }, [tab]);
+    });
+  }, [tab, attempt]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -89,7 +95,9 @@ export function CustomerOrdersContent() {
         ))}
       </Tabs>
 
-      {isLoading ? null : orders.length === 0 ? (
+      {isLoading ? null : loadFailed ? (
+        <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />
+      ) : orders.length === 0 ? (
         <EmptyState
           icon={<Package />}
           title={t("empty")}

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { isSubscriptionUsable } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { placeHref } from "@/lib/places";
+import { PUBLIC_PAGE_PROFILES } from "@/lib/public-page";
 import {
   PAID_ROLES,
   PROVIDER_ROLES,
@@ -201,7 +202,8 @@ async function getPublicProfileUserUncached(username: string) {
       // getAgeRangeLabel() to compute a bucketed range, MODEL role only.
       dateOfBirth: true,
       profiles: {
-        where: { isPublished: true, role: { in: PAID_ROLES } },
+        // The same test every link to this page asks before it is drawn.
+        where: PUBLIC_PAGE_PROFILES,
         // Role is a Postgres enum, so this sorts by declaration order in
         // the schema (Photographer, Videographer, ...) — deterministic
         // tab/title order regardless of which profile was created first.

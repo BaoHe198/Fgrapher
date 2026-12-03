@@ -14,12 +14,17 @@ import {
   placeAdminCounts,
   placeProvinces,
 } from "@/services/places";
+import { tabTitle } from "@/lib/page-title";
 
 import { NativeSelectField } from "./native-select-field";
 
 export async function generateMetadata() {
-  const t = await getTranslations("places.admin");
-  return { title: t("metaTitle") };
+  // "— Quản trị —": a provider has a page of the same name in the dashboard.
+  const [t, sectionT] = await Promise.all([
+    getTranslations("places.admin"),
+    getTranslations("sharedComponents.dashboardNav.items"),
+  ]);
+  return { title: tabTitle(t("metaTitle"), sectionT("admin")) };
 }
 
 type Tab = Exclude<ModerationStatus, "AUTO_REJECTED"> | "ATTENTION";

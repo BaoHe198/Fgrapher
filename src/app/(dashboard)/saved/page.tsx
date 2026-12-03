@@ -12,12 +12,13 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatRating, formatVND } from "@/lib/format";
 import { formatAdministrativeLocation } from "@/lib/location";
+import { tabTitle } from "@/lib/page-title";
 
 import { UnsaveButton } from "./unsave-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboardCore.saved");
-  return { title: t("title") };
+  return { title: tabTitle(t("title")) };
 }
 
 export default async function SavedProfilesPage() {
