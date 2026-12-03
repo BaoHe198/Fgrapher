@@ -14,6 +14,8 @@ export default function robots(): MetadataRoute.Robots {
         "/checkout",
         "/onboarding",
         "/cart",
+        // A shared saved list: its address is its only key.
+        "/lists",
       ],
     },
     sitemap: `${baseUrl}/sitemap.xml`,

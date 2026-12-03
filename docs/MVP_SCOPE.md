@@ -45,6 +45,20 @@ migration phá huỷ. Server phải chặn tạo mới và bề mặt công khai
 - Hồ sơ công khai, location/vùng phục vụ và publish gate.
 - Album/portfolio, Cloudinary, moderation và thùng rác.
 - Browse/search và saved profile.
+- "Danh sách đã lưu" (thêm 03/12/2026): người đã đăng nhập xếp các nghệ sĩ đã
+  lưu vào danh sách tự đặt tên (`SavedList`, bảng `saved_lists`, tối đa 20
+  danh sách mỗi tài khoản; `saved_profiles.listId`, mỗi nghệ sĩ ở nhiều nhất
+  một danh sách), xem tại `/saved`. Một danh sách có thể chia sẻ bằng đường
+  liên kết `/lists/<token>`: chỉ có khi chủ danh sách bấm tạo, tắt được bất
+  cứ lúc nào, người xem thấy tên danh sách và các nghệ sĩ đang công khai,
+  không thấy ai lập danh sách; trang này không cho công cụ tìm kiếm lập chỉ
+  mục. Tên danh sách là dữ liệu cá nhân: có trong xuất dữ liệu (không kèm mã
+  của đường liên kết) và bị xoá khi xoá tài khoản.
+- "Đã xem gần đây" (thêm 03/12/2026): tối đa 12 hồ sơ vừa mở, chỉ lưu trong
+  trình duyệt của người xem (`localStorage`, khoá `fg-recently-viewed`),
+  không lưu trên máy chủ và không cần tài khoản; người xem tự xoá được. Chưa
+  được nêu trong chính sách quyền riêng tư/cookie: cần chủ dự án hoặc luật sư
+  quyết định có thêm một dòng hay không.
 - "Bảng ý tưởng" (thêm 16/11/2026): khách đã đăng nhập ghim từng tấm ảnh
   portfolio vào bảng riêng (`SavedMedia`, bảng `saved_media`, tối đa 200
   ảnh mỗi tài khoản), xem tại `/moodboard`, rồi gửi cho nghệ sĩ bằng tin

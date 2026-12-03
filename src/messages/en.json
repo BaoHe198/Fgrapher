@@ -1812,6 +1812,19 @@
         "already_reviewed": "This spot was already approved or rejected.",
         "merge_self": "A spot cannot be merged into itself."
       }
+    },
+    "savedLists": {
+      "loadFailed": "Could not load your lists",
+      "invalidName": "A list name needs 1 to 60 characters",
+      "invalidInput": "Invalid input",
+      "notFound": "This list could not be found",
+      "nameTaken": "You already have a list with this name",
+      "limit": "An account can have up to 20 lists. Delete one and try again.",
+      "created": "List created",
+      "saved": "Changes saved",
+      "deleted": "List deleted",
+      "moved": "List updated",
+      "saveFailed": "Could not save. Please try again."
     }
   },
   "dashboardCore": {
@@ -2113,9 +2126,55 @@
       },
       "remove": "Remove",
       "removeFailed": "Couldn't remove it, please try again",
-      "unnamed": "Unnamed",
-      "priceFrom": "From {amount}",
-      "newBadge": "New"
+      "lists": "Your lists",
+      "all": "All",
+      "newList": "New list",
+      "count": "{count, plural, one {# artist} other {# artists}}",
+      "addToList": "Add to a list",
+      "sharedBadge": "Shared",
+      "emptyList": {
+        "title": "Nobody is in this list yet",
+        "body": "Open “All”, then press “Add to a list” under an artist to put them here.",
+        "cta": "See everything saved"
+      },
+      "share": "Share",
+      "rename": "Rename",
+      "delete": "Delete list",
+      "nameDialog": {
+        "createTitle": "New list",
+        "createBody": "Name it after the occasion you are planning, then add saved artists to it.",
+        "renameTitle": "Rename list",
+        "label": "List name",
+        "placeholder": "For example: March wedding",
+        "required": "Enter a name for the list.",
+        "create": "Create list",
+        "save": "Save",
+        "cancel": "Cancel",
+        "failed": "Could not save. Try again later."
+      },
+      "deleteDialog": {
+        "title": "Delete the list “{name}”?",
+        "body": "The artists in it stay saved under “All”. The share link of this list, if it has one, stops working.",
+        "confirm": "Delete list",
+        "cancel": "Cancel",
+        "failed": "Could not delete. Try again later.",
+        "done": "List deleted"
+      },
+      "shareDialog": {
+        "title": "Share “{name}”",
+        "offBody": "Create a link to send to family or your crew. Anyone with the link can see the name of the list and the artists in it, without signing in. They do not see your name or your account.",
+        "onBody": "Anyone with this link can see the name of the list and the artists in it, without signing in. They do not see your name or your account.",
+        "turnOn": "Create the link",
+        "linkLabel": "Link",
+        "copy": "Copy",
+        "copied": "Link copied",
+        "copyFailed": "Could not copy. Select the link and copy it by hand.",
+        "turnOff": "Stop sharing",
+        "turnedOff": "Sharing is off. The old link no longer opens.",
+        "offNote": "Stop sharing and this link stops working at once. Sharing again gives a different link.",
+        "failed": "Could not change it. Try again later.",
+        "done": "Done"
+      }
     },
     "notifications": {
       "title": "Notifications",
@@ -5844,6 +5903,20 @@
       "by": "An album by {name}",
       "viewProfile": "View profile",
       "shotAt": "Shot at {place}"
+    },
+    "sharedList": {
+      "metaTitle": "{name} · A list of artists",
+      "eyebrow": "A shared list",
+      "count": "{count, plural, one {# artist} other {# artists}}",
+      "intro": "A Fgrapher user sent you this list. Open each profile for photos, prices and open dates.",
+      "empty": {
+        "title": "There are no artists in this list yet",
+        "body": "The person who shared it has not added anyone, or the artists in it are no longer public.",
+        "cta": "Find artists"
+      },
+      "ctaTitle": "Make a list of your own",
+      "ctaBody": "Save the artists you like, group them by occasion and send the list to whoever decides with you.",
+      "ctaButton": "Find artists"
     }
   },
   "sharedComponents": {
@@ -5854,9 +5927,9 @@
       "unsaveShort": "Remove from saved",
       "saved": "Saved {name}",
       "removed": "Removed {name} from saved",
-      "viewSaved": "View saved",
       "undo": "Undo",
-      "failed": "Could not save. Try again later."
+      "failed": "Could not save. Try again later.",
+      "chooseList": "Choose a list"
     },
     "loadFailed": {
       "title": "This could not be loaded",
@@ -6306,6 +6379,29 @@
           "shopOrders": "Orders"
         }
       }
+    },
+    "savedLists": {
+      "title": "Save to a list",
+      "description": "Choose a list for {name}.",
+      "none": "Just save, in no list",
+      "sharedHint": "A shared list: anyone with its link will see the artists you add.",
+      "emptyHint": "You have no lists yet. Create one to group artists by occasion.",
+      "nameLabel": "Name of the new list",
+      "namePlaceholder": "For example: March wedding",
+      "create": "Create and save",
+      "movedTo": "{name} is now in “{list}”",
+      "movedOut": "{name} is no longer in any list",
+      "failed": "Could not save. Try again later.",
+      "viewAll": "See everything saved",
+      "loading": "Loading your lists"
+    },
+    "recentlyViewed": {
+      "title": "Recently viewed",
+      "clear": "Clear",
+      "clearAria": "Clear the recently viewed list",
+      "cleared": "Recently viewed list cleared",
+      "unnamed": "Fgrapher artist",
+      "roleIn": "{role} in {place}"
     }
   },
   "serviceKind": {

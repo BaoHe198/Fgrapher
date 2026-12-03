@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui/empty-state";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Link2, ListPlus } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
-import { ArtistCard } from "@/components/cards/artist-card";
+import { artistCardView } from "@/components/browse/artist-card-view";
+import { BrowseArtistCard } from "@/components/browse/browse-artist-card";
+import { RecentlyViewedRow } from "@/components/home/recently-viewed-row";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHead } from "@/components/ui/section-head";
+import { Tag } from "@/components/ui/tag";
+import { toArtistCardData } from "@/lib/artist-card-data";
 import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { formatRating, formatVND } from "@/lib/format";
-import { formatAdministrativeLocation } from "@/lib/location";
 import { tabTitle } from "@/lib/page-title";
+import { getSavedOverview } from "@/services/saved-lists";
 
+import { ListButton } from "./list-button";
+import { ListToolbar } from "./list-toolbar";
+import { NewListButton } from "./new-list-button";
 import { UnsaveButton } from "./unsave-button";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,143 +26,165 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: tabTitle(t("title")) };
 }
 
-export default async function SavedProfilesPage() {
+/**
+ * What this page's grid gives a card: two across on a phone, three from
+ * 640px, four from 1280px, beside the dashboard's 232px menu from 1024px.
+ * The browser picks each photo's width from this.
+ */
+const SAVED_GRID_SIZES =
+  "(min-width: 1280px) 270px, (min-width: 1024px) 24vw, (min-width: 640px) 31vw, 46vw";
+
+// "Đã lưu": every artist the viewer saved, and the same artists under the
+// lists the viewer made for them (owner, 03/12/2026, after Airbnb's
+// wishlists). "Tất cả" is everyone; a list is opened by ?list=<id>, and
+// from there it can be shared by link, renamed or deleted.
+export default async function SavedProfilesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ list?: string }>;
+}) {
   const session = await auth();
   if (!session?.user) {
     redirect("/login");
   }
 
-  const saved = await db.savedProfile.findMany({
-    where: { userId: session.user.id },
-    orderBy: { createdAt: "desc" },
-  });
+  const [{ list: listParam }, overview, t, view] = await Promise.all([
+    searchParams,
+    getSavedOverview(session.user.id),
+    getTranslations("dashboardCore.saved"),
+    artistCardView(),
+  ]);
 
-  const profiles = await db.profile.findMany({
-    where: {
-      id: { in: saved.map((s) => s.profileId) },
-      isPublished: true,
-      user: { deletedAt: null, isSuspended: false },
-    },
-    include: {
-      user: {
-        select: {
-          id: true,
-          username: true,
-          name: true,
-          firstName: true,
-          lastName: true,
-          avatar: true,
-          ward: {
-            select: {
-              name: true,
-              province: { select: { name: true } },
-            },
-          },
-        },
-      },
-      province: { select: { name: true } },
-      ward: {
-        select: {
-          name: true,
-          province: { select: { name: true } },
-        },
-      },
-      // Prompt G5 — the artist card's no-photo/carousel treatment needs
-      // the same approved-media list every other ArtistCard caller
-      // fetches (services/search.ts's PROVIDER_INCLUDE); this page never
-      // went through search.ts, so it never had one.
-      media: {
-        where: { moderationStatus: "APPROVED" },
-        orderBy: { order: "asc" },
-        take: 5,
-      },
-    },
-  });
+  // An id that is not one of the viewer's lists is simply "Tất cả".
+  const open = overview.lists.find((list) => list.id === listParam) ?? null;
+  const items = open
+    ? overview.items.filter((item) => item.listId === open.id)
+    : overview.items;
+  const listName = new Map(overview.lists.map((list) => [list.id, list.name]));
+  const countIn = (listId: string) =>
+    overview.items.filter((item) => item.listId === listId).length;
 
-  // Most recently saved first — the query above returns profiles in no
-  // particular order.
-  const savedOrder = new Map(saved.map((s, i) => [s.profileId, i]));
-  profiles.sort(
-    (a, b) => (savedOrder.get(a.id) ?? 0) - (savedOrder.get(b.id) ?? 0),
-  );
-
-  const t = await getTranslations("dashboardCore.saved");
-  const roleT = await getTranslations("role");
-
-  const userIds = Array.from(new Set(profiles.map((p) => p.user.id)));
-  const reviewStats = userIds.length
-    ? await db.review.groupBy({
-        by: ["reviewedId"],
-        where: { reviewedId: { in: userIds } },
-        _avg: { rating: true },
-        _count: { rating: true },
-      })
-    : [];
-  const statsByUser = new Map(
-    reviewStats.map((s) => [
-      s.reviewedId,
-      { avg: s._avg.rating ?? 0, count: s._count.rating },
-    ]),
-  );
+  const nothingAtAll =
+    overview.items.length === 0 && overview.lists.length === 0;
 
   return (
     <div className="flex flex-col gap-5">
-      <SectionHead title={t("title")} as="h1" />
+      <SectionHead title={t("title")} as="h1" className="mb-0" />
 
-      {profiles.length === 0 ? (
-        <EmptyState
-          icon={<Bookmark />}
-          title={t("empty.title")}
-          description={t("empty.body")}
-          primaryAction={
-            <>
+      {nothingAtAll ? null : (
+        <nav aria-label={t("lists")} className="flex flex-wrap gap-2">
+          <Tag
+            selected={!open}
+            aria-current={!open ? "page" : undefined}
+            render={<Link href="/saved" />}
+            className="inline-flex items-center"
+          >
+            {t("all")}
+            <span className="ml-1.5 font-normal! tabular-nums opacity-80">
+              {overview.items.length}
+            </span>
+          </Tag>
+          {overview.lists.map((list) => (
+            <Tag
+              key={list.id}
+              selected={open?.id === list.id}
+              aria-current={open?.id === list.id ? "page" : undefined}
+              render={<Link href={`/saved?list=${list.id}`} />}
+              className="inline-flex max-w-full items-center"
+            >
+              {list.shareToken ? (
+                <>
+                  <Link2 aria-hidden className="mr-1.5 size-3.5 shrink-0" />
+                  <span className="sr-only">{t("sharedBadge")}: </span>
+                </>
+              ) : null}
+              <span className="truncate">{list.name}</span>
+              <span className="ml-1.5 font-normal! tabular-nums opacity-80">
+                {countIn(list.id)}
+              </span>
+            </Tag>
+          ))}
+          <NewListButton />
+        </nav>
+      )}
+
+      {open ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-body-sm text-text-secondary">
+            {t("count", { count: items.length })}
+            {open.shareToken ? ` · ${t("sharedBadge")}` : ""}
+          </p>
+          {/* Keyed: each list has its own dialogs and its own link. */}
+          <ListToolbar key={open.id} list={open} />
+        </div>
+      ) : null}
+
+      {items.length === 0 ? (
+        open ? (
+          <EmptyState
+            icon={<ListPlus />}
+            title={t("emptyList.title")}
+            description={t("emptyList.body")}
+            primaryAction={
+              <Link
+                href={overview.items.length > 0 ? "/saved" : "/browse"}
+                className={buttonVariants({ variant: "accent" })}
+              >
+                {overview.items.length > 0
+                  ? t("emptyList.cta")
+                  : t("empty.cta")}
+              </Link>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={<Bookmark />}
+            title={t("empty.title")}
+            description={t("empty.body")}
+            primaryAction={
               <Link
                 href="/browse"
                 className={buttonVariants({ variant: "accent" })}
               >
                 {t("empty.cta")}
               </Link>
-            </>
-          }
-        />
+            }
+          />
+        )
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {profiles.map((profile) => {
-            const stats = statsByUser.get(profile.user.id) ?? {
-              avg: 0,
-              count: 0,
-            };
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-4">
+          {items.map((item, index) => {
+            const { artist, labels } = view(toArtistCardData(item.card));
             return (
-              <div key={profile.id} className="flex flex-col gap-1">
-                <ArtistCard
-                  artist={{
-                    id: profile.id,
-                    name:
-                      profile.displayName ?? profile.user.name ?? t("unnamed"),
-                    username: profile.user.username ?? "",
-                    roles: [roleT(profile.role)],
-                    city: formatAdministrativeLocation(
-                      profile,
-                      profile.wardId || profile.provinceId
-                        ? undefined
-                        : { ward: profile.user.ward },
-                    ),
-                    rating:
-                      stats.avg > 0 ? formatRating(stats.avg) : t("newBadge"),
-                    reviews: stats.count,
-                    price: profile.priceMin
-                      ? t("priceFrom", { amount: formatVND(profile.priceMin) })
-                      : "",
-                    avatar: profile.user.avatar ?? undefined,
-                    media: profile.media,
-                  }}
+              <div key={item.profileId} className="flex min-w-0 flex-col gap-1">
+                <BrowseArtistCard
+                  // No bookmark over the photo here: everyone on this page
+                  // is saved, and "Bỏ lưu" under the card says so in words.
+                  artist={{ ...artist, profileId: undefined }}
+                  labels={labels}
+                  sizes={SAVED_GRID_SIZES}
+                  eager={index < 2}
                 />
-                <UnsaveButton profileId={profile.id} />
+                {/* One line where a card is wide enough, the list's name
+                    giving way first; one under the other on a phone, where
+                    two cards share the screen. */}
+                <div className="flex items-center justify-between gap-1 max-sm:flex-col max-sm:items-start max-sm:gap-0">
+                  <ListButton
+                    profileId={item.profileId}
+                    name={artist.name}
+                    listName={
+                      item.listId ? (listName.get(item.listId) ?? null) : null
+                    }
+                  />
+                  <UnsaveButton profileId={item.profileId} />
+                </div>
               </div>
             );
           })}
         </div>
       )}
+
+      <RecentlyViewedRow contained />
     </div>
   );
 }

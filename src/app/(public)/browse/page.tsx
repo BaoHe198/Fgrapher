@@ -347,6 +347,10 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     reviews: profile.reviewCount,
     priceFrom: profile.priceMin ? formatCurrency(profile.priceMin) : null,
     cover: profile.media.find((media) => media.type === "IMAGE")?.url ?? null,
+    // The search only ever returns approved photos (services/search.ts).
+    photos: profile.media
+      .filter((media) => media.type === "IMAGE")
+      .map((media) => media.url),
     availability: shootDateLabel
       ? t("v3.availableOn", { date: shootDateLabel.slice(0, 5) })
       : undefined,

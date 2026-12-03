@@ -408,6 +408,31 @@ async function resolveProviderCards(
 }
 
 /**
+ * Cards for a known set of people: a saved list, a list shared by link,
+ * "recently viewed". They go through the same public rules and the same
+ * card builder as a search, so someone unpublished, suspended or deleted
+ * since they were saved is simply not in what comes back, and a card here
+ * can never show what a search would not. Not cached: the set is one
+ * visitor's own. The order is the search's default; the caller puts them in
+ * the order it knows (when saved, when viewed).
+ */
+export async function getProviderCards(
+  by: { profileIds: string[] } | { usernames: string[] },
+): Promise<ProviderCard[]> {
+  const wanted = "profileIds" in by ? by.profileIds : by.usernames;
+  if (wanted.length === 0) return [];
+  const base = buildBaseWhere({});
+  const where: Prisma.ProfileWhereInput =
+    "profileIds" in by
+      ? { ...base, id: { in: by.profileIds } }
+      : {
+          ...base,
+          user: { ...PUBLIC_USER_FILTER, username: { in: by.usernames } },
+        };
+  return resolveProviderCards(where, undefined, undefined);
+}
+
+/**
  * Which province a provider is in, for the /browse province filter.
  *
  * Resolved the same way services/bookings.ts resolves it when a booking is

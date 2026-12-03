@@ -131,6 +131,7 @@ model User {
   followers                Follow[]                  @relation("following")
   notifications            Notification[]
   savedProfiles            SavedProfile[]
+  savedLists               SavedList[]
   savedMedia               SavedMedia[]
   calendarEntries          CalendarEntry[]
   bookingNotes             BookingNote[]
@@ -2245,12 +2246,49 @@ model SavedProfile {
   id        String   @id @default(cuid())
   userId    String
   profileId String
+  /// The named list this artist was put in, or null for "saved, not in a
+  /// list" - where every save starts. One list per saved artist. Deleting
+  /// the list sets this back to null: the artist stays saved.
+  listId    String?
   createdAt DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  list SavedList? @relation(fields: [listId], references: [id], onDelete: SetNull)
 
   @@unique([userId, profileId])
+  @@index([listId])
   @@map("saved_profiles")
+}
+
+/// "Danh sách đã lưu" (owner, 03/12/2026, after Airbnb's wishlists): a
+/// signed-in visitor groups the artists they saved under a name of their
+/// own ("Cưới 2027"), and can hand one list to someone else by link.
+///
+/// shareToken is set only while the list is shared. Anyone holding
+/// /lists/<token> reads the list's name and the artists in it that are
+/// public at that moment - never who made it. Turning sharing off clears
+/// the token, so an old link stops working; turning it on again makes a new
+/// one. It is kept as written, not hashed: the owner has to be shown their
+/// link again, and what it opens is a list of profiles that are public
+/// anyway.
+///
+/// Personal data (a name the user typed, and what they like): included in
+/// exportUserData() and removed by processDeletion(). Deleted for real when
+/// its owner deletes it, like a saved artist is (services/saved-lists.ts).
+model SavedList {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  shareToken String?   @unique
+  sharedAt   DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items SavedProfile[]
+
+  @@index([userId])
+  @@map("saved_lists")
 }
 
 // ============================================================================
