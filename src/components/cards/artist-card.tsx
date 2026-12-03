@@ -171,7 +171,8 @@ export function ArtistCard({
           profileId={save.profileId}
           ownerId={save.ownerId}
           name={artist.name}
-          className="absolute top-2.5 right-2.5 z-30"
+          variant="photo"
+          className="absolute top-1.5 right-1.5 z-30"
         />
       ) : null}
       <Link

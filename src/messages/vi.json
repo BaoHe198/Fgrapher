@@ -64,7 +64,25 @@
       "en": "English"
     },
     "skipToContent": "Bỏ qua, tới nội dung chính",
-    "places": "Địa điểm chụp"
+    "places": "Địa điểm chụp",
+    "becomeProviderHint": "Tạo hồ sơ và nhận lịch đặt từ khách hàng.",
+    "account": "Tài khoản",
+    "signInOrUp": "Đăng nhập hoặc đăng ký",
+    "compactSearch": {
+      "label": "Mở tìm kiếm",
+      "where": "Mọi tỉnh/thành",
+      "when": "Ngày bất kỳ",
+      "service": "Mọi dịch vụ"
+    },
+    "tabBar": {
+      "label": "Điều hướng nhanh",
+      "explore": "Khám phá",
+      "search": "Tìm kiếm",
+      "saved": "Đã lưu",
+      "messages": "Tin nhắn",
+      "account": "Tài khoản",
+      "signin": "Đăng nhập"
+    }
   },
   "fmap": {
     "title": "Bản đồ F — tìm nghệ sĩ theo khu vực và lịch trống",

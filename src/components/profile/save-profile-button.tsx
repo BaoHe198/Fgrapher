@@ -22,6 +22,13 @@ interface SaveProfileButtonProps {
   ownerId: string;
   /** For the button's name and the toast: "Lưu Nam Đặng Photography". */
   name: string;
+  /**
+   * "photo": the bare icon over a photo's corner, as on Airbnb's cards - a
+   * 24px outline in white with a dark tint inside, so it reads on a bright
+   * photo and a dark one, filled in the accent once saved. "disc": the
+   * icon on a white disc, for where there may be no photo behind it.
+   */
+  variant?: "disc" | "photo";
   className?: string;
 }
 
@@ -38,6 +45,7 @@ export function SaveProfileButton({
   profileId,
   ownerId,
   name,
+  variant = "disc",
   className,
 }: SaveProfileButtonProps) {
   const t = useTranslations("sharedComponents.saveButton");
@@ -107,15 +115,22 @@ export function SaveProfileButton({
       aria-label={t(isSaved ? "unsave" : "save", { name })}
       title={t(isSaved ? "unsaveShort" : "saveShort")}
       className={cn(
-        "focus-ring grid size-10 place-items-center rounded-full bg-bg-surface/95 text-text-primary shadow-[var(--shadow-sm)] transition-transform duration-[var(--fg-dur-150)] ease-fg-out hover:scale-105 motion-reduce:hover:scale-100",
+        // 40px to press either way; only what is drawn differs.
+        "focus-ring grid size-10 place-items-center rounded-full transition-transform duration-[var(--fg-dur-150)] ease-fg-out motion-reduce:hover:scale-100",
+        variant === "photo"
+          ? "text-white hover:scale-110 active:scale-95"
+          : "bg-bg-surface/95 text-text-primary shadow-[var(--shadow-sm)] hover:scale-105",
         className,
       )}
     >
       <Bookmark
         aria-hidden
         className={cn(
-          "size-[18px]",
-          isSaved && "fill-current",
+          variant === "photo"
+            ? "size-6 stroke-[2px] drop-shadow-[0_1px_2px_rgb(0_0_0/0.35)]"
+            : "size-[18px]",
+          variant === "photo" && (isSaved ? "fill-gold-400" : "fill-black/45"),
+          variant === "disc" && isSaved && "fill-current",
           isSaved && popped && "animate-pop",
         )}
       />

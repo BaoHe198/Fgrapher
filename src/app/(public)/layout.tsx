@@ -1,5 +1,6 @@
 import { Footer } from "@/components/layout/footer";
 import { ScopedMessages } from "@/components/providers/scoped-messages";
+import { SiteTabBar } from "@/components/layout/site-tab-bar";
 import { WebNav } from "@/components/layout/web-nav";
 import { ShutterTransition } from "@/components/ui/shutter-transition";
 import { features } from "@/lib/features";
@@ -22,6 +23,7 @@ export default async function PublicLayout({
           {children}
         </main>
         <Footer />
+        <SiteTabBar />
         <ShutterTransition />
       </div>
     </ScopedMessages>

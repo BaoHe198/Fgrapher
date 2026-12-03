@@ -167,6 +167,8 @@ Logo ở trái, link chính ở giữa và nhóm hành động ở phải. Navig
 độ tương phản rõ, focus bằng bàn phím và menu mobile không làm render trùng những
 component có polling.
 
+Kích thước, thứ tự menu và chuyển động của thanh đầu trang theo mục 10.
+
 ### Vùng mở đầu (hero)
 
 Dùng nền `--bg-inverse`, tiêu đề sáng và màu vàng cho điểm nhấn. Search bar cần
@@ -258,3 +260,56 @@ lưu sẵn khi mở trang thì không nảy),
 (trong `progress.tsx`) ở `src/components/ui/`; `AvailabilityCalendar`,
 `TimeSlotGrid`, `BookingSummary`, `BookingStatusBadge` ở
 `src/components/booking/`. Giờ vàng tính từ tọa độ trong `src/lib/sun.ts`.
+
+## 10. Tham chiếu Airbnb (đo 03/12/2026)
+
+Chủ dự án yêu cầu lấy Airbnb làm chuẩn về kích thước component, thanh đầu trang,
+cách xếp menu, nét biểu tượng, điều hướng và chuyển động khi cuộn. Số bên dưới đo
+trực tiếp trên airbnb.com.vn ở 1440×900 và 390×844. Chỉ lấy kích thước, bố cục và
+nhịp chuyển động; không dùng logo, hình minh hoạ hay bộ biểu tượng của họ.
+
+| Thành phần             | Airbnb                                  | Fgrapher áp dụng                                 |
+| ---------------------- | --------------------------------------- | ------------------------------------------------ |
+| Chữ tab trên thanh đầu | 14px, đậm 500, xám; tab đang ở màu đậm  | `text-body-sm font-medium!`, không đổi độ đậm    |
+| Dấu tab đang ở         | gạch 2px trượt sang tab mới, 300ms      | gạch 2px trượt, `--fg-dur-320`, `ease-fg-in-out` |
+| Nút tròn cuối thanh    | 40px, nền xám nhạt, biểu tượng 16–20px  | `size-10 bg-bg-sunken`: tài khoản và menu        |
+| Bảng menu              | rộng 265px, bo 12px, hàng 36px chữ 14px | rộng 272px, `--fg-radius-md`, hàng 40px          |
+| Ô tìm kiếm lớn         | cao 66px                                | cao 68px (trước đây 84px)                        |
+| Ô tìm kiếm thu gọn     | cao 46–48px, hiện khi ô lớn đã cuộn qua | cao 48px, chỉ ở trang chủ                        |
+| Tiêu đề hàng thẻ       | 20px / 18px trên điện thoại             | `text-heading-md` / `text-heading-sm`            |
+| Thẻ trong hàng         | 7 thẻ một hàng, bo 20px, cách nhau 12px | 6 thẻ từ 1280px, bo `--fg-radius-xl`, `gap-3`    |
+| Thẻ trên điện thoại    | khoảng 2,2 thẻ một màn hình             | `w-[44%]`: 2,3 thẻ (trước đây 1,5)               |
+| Chữ trên thẻ           | tên 13px, hai dòng dưới 12px            | tên `text-body-sm`, hai dòng dưới `text-meta`    |
+| Nút lưu trên ảnh       | biểu tượng 24px viền trắng, không nền   | `variant="photo"`, vùng bấm vẫn 40px             |
+| Nét biểu tượng         | 1,5px ở mọi cỡ; tab đang ở 2px          | quy tắc `.lucide` trong `globals.css`            |
+| Thanh điều hướng dưới  | cao 65px, biểu tượng 24px, chữ 10px     | cao 65px, biểu tượng 24px, chữ 11px              |
+
+**Thanh đầu trang (từ 768px).** Logo bên trái, các mục ở giữa, bên phải là lời mời
+làm nhà cung cấp, các biểu tượng tiện ích rồi hai nút tròn: tài khoản (dẫn tới
+bảng điều khiển, hoặc trang đăng nhập với khách) và menu. Ngôn ngữ và giao diện
+sáng/tối nằm trong menu, không còn quả địa cầu riêng.
+
+**Thứ tự menu.** Đã đăng nhập: lịch đặt, tin nhắn, đã lưu, bảng ý tưởng (và hồ sơ
+công khai với nhà cung cấp) · bảng điều khiển, cài đặt, thanh toán, ngôn ngữ và
+giao diện, trợ giúp · lời mời làm nhà cung cấp (chỉ với khách hàng) · đăng xuất
+luôn ở cuối. Khách: ngôn ngữ và giao diện, trợ giúp · lời mời làm nhà cung cấp ·
+giới thiệu · đăng nhập, đăng ký. Hàng chạy sát hai mép bảng, các nhóm cách nhau
+bằng một vạch ngắn.
+
+**Khi cuộn.** Ở trang chủ, khi ô tìm kiếm lớn đã đi khuất dưới thanh đầu trang,
+các tab trượt lên và mờ đi, ô tìm kiếm thu gọn trượt vào thay (`--fg-dur-320`,
+`ease-fg-out`). Bấm vào nó thì trang về đầu và con trỏ nằm trong ô tìm kiếm lớn.
+Phần đang ẩn mang `inert` nên bàn phím không chạm tới.
+
+**Thanh điều hướng dưới (dưới 768px).** Có ở các trang để duyệt: trang chủ, Tìm
+kiếm F, Địa điểm chụp, Chợ F, Cộng đồng F, Đặt lịch F (`src/lib/site-tab-bar.ts`).
+Trượt khỏi màn hình khi đọc xuống, trở lại khi cuộn ngược lên 12px, luôn hiện ở
+đầu trang. Không có ở trang hồ sơ (đã có thanh đặt lịch), bản đồ và các biểu mẫu.
+
+**Nét biểu tượng.** Biểu tượng để nguyên độ dày mặc định của thư viện được vẽ
+1,5px trên màn hình ở mọi cỡ (trước đây 1,3px ở cỡ 16 và 2px ở cỡ 24). Biểu tượng
+tự đặt `strokeWidth` thì giữ nguyên. Tab đang ở dùng lớp `stroke-[2px]`.
+
+**Chưa lấy theo, cần chủ dự án quyết định:** mở thẻ nghệ sĩ ở tab mới trên máy
+tính; biểu tượng minh hoạ có chuyển động cho các tab dịch vụ (cần hoạ sĩ hoặc bộ
+biểu tượng có bản quyền); lề trang 48px thay cho 32px.
