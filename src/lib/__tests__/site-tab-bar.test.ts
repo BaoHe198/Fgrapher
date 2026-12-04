@@ -125,10 +125,29 @@ describe("icons are one weight whatever their size", () => {
     );
   });
 
-  it("the dashboard's phone bar draws the marked tab at 2px and sets no weight of its own", () => {
+  // Owner, 04/12/2026 ("oke approve hết"): the dashboard's bar draws the
+  // motion icons the way the public bar does, at the same size.
+  it("the dashboard's phone bar draws the motion icons, the tab you are on in full colour", () => {
     const source = code("src/components/layout/dashboard-sidebar.tsx");
-    assert.match(source, /cn\("size-6", active && "stroke-\[2px\]"\)/);
-    assert.doesNotMatch(source, /strokeWidth=/);
+    assert.doesNotMatch(source, /lucide-react/);
+    assert.match(
+      source,
+      /const TAB_ICON =\s*"size-\[26px\] \[--fg-icon-bg:var\(--surface-card\)\] \[--fg-icon-stroke:3\]/,
+    );
+    assert.match(
+      source,
+      /<DashboardNavIcon\s+icon=\{item\.icon\}\s+className=\{cn\(TAB_ICON, !active && "opacity-65"\)\}/,
+    );
+    assert.match(
+      source,
+      /active\s*\?\s*"fg-icon-on text-brand-primary"\s*:\s*"text-text-tertiary"/,
+    );
+    // "Thêm" is a tab like the others: the grid, marked while its sheet is
+    // open or the page is one of the sheet's.
+    assert.match(
+      source,
+      /<DashboardNavIcon\s+icon="more"\s+className=\{cn\(TAB_ICON, !moreActive && "opacity-65"\)\}/,
+    );
   });
 
   // Owner, 04/12/2026: the public bar has the motion icons instead. The tab

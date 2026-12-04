@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { NAV_ICON_COMPONENTS } from "@/components/layout/nav-icons";
+import { DashboardNavIcon } from "@/components/layout/nav-icons";
 import { auth } from "@/lib/auth";
 import { moreGroups } from "@/lib/dashboard-nav";
 import { features } from "@/lib/features";
@@ -49,7 +49,6 @@ export default async function MorePage() {
           </h2>
           <ul className="overflow-hidden rounded-[var(--fg-radius-lg)] border border-border-subtle bg-surface-card">
             {group.items.map((item) => {
-              const Icon = NAV_ICON_COMPONENTS[item.icon];
               return (
                 <li
                   key={item.key}
@@ -57,11 +56,11 @@ export default async function MorePage() {
                 >
                   <Link
                     href={item.href}
-                    className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus"
+                    className="fg-icon-hover flex min-h-14 items-center gap-3 px-4 py-3 [--fg-icon-bg:var(--surface-card)] hover:bg-bg-sunken hover:[--fg-icon-bg:var(--bg-sunken)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus"
                   >
-                    <Icon
-                      aria-hidden
-                      className="size-5 shrink-0 text-text-secondary"
+                    <DashboardNavIcon
+                      icon={item.icon}
+                      className="size-6 shrink-0 [--fg-icon-stroke:3]"
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="text-body-md font-semibold! text-text-primary">

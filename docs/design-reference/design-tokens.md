@@ -309,12 +309,30 @@ Trượt khỏi màn hình khi đọc xuống, trở lại khi cuộn ngược l
 
 **Nét biểu tượng.** Biểu tượng để nguyên độ dày mặc định của thư viện được vẽ
 1,5px trên màn hình ở mọi cỡ (trước đây 1,3px ở cỡ 16 và 2px ở cỡ 24). Biểu tượng
-tự đặt `strokeWidth` thì giữ nguyên. Tab đang ở dùng lớp `stroke-[2px]`: nay chỉ
-còn thanh dưới của bảng điều khiển, thanh dưới của các trang công khai đã chuyển
-sang bộ biểu tượng riêng ở mục 11.
+tự đặt `strokeWidth` thì giữ nguyên. Cả hai thanh dưới (trang công khai và bảng
+điều khiển) nay dùng bộ biểu tượng riêng ở mục 11, nên không còn nơi nào dùng lớp
+`stroke-[2px]` cho tab đang ở.
 
-**Chưa lấy theo, cần chủ dự án quyết định:** mở thẻ nghệ sĩ ở tab mới trên máy
-tính; lề trang 48px thay cho 32px.
+**Thẻ nghệ sĩ mở ở tab mới trên máy tính (chủ dự án duyệt 04/12/2026).** Như thẻ
+chỗ ở của Airbnb: danh sách đang so sánh, cùng bộ lọc và vị trí đã cuộn tới, ở
+nguyên chỗ cũ. “Máy tính” là cửa sổ từ 768px và dùng chuột
+(`src/hooks/use-is-computer.ts`); điện thoại và máy tính bảng vẫn mở tại chỗ.
+Một thành phần giữ quy tắc này, `src/components/cards/profile-card-link.tsx`, dùng
+cho thẻ ở Tìm kiếm F, các hàng ở trang chủ, trang Đã lưu, danh sách chia sẻ,
+trang theo tỉnh và nút “Xem hồ sơ” trên Bản đồ F. Trình đọc màn hình được báo
+“(mở trong tab mới)”. Hiệu ứng màn trập không chạy khi trang cũ ở lại.
+
+**Lề trang 48px từ 1280px (chủ dự án duyệt 04/12/2026).** Mọi khung trang trước
+đây có lề 32px (`px-8`) nay thêm `xl:px-12`: thanh đầu trang, chân trang, các
+trang công khai và bảng điều khiển, để mép trái của chúng vẫn thẳng một hàng.
+Dưới 1280px giữ 32px, vì ở 1024px thêm 32px lề là mất đúng một cột thẻ. Hàng
+chạy sát mép màn hình (hàng nghệ sĩ ở trang chủ, thanh nhanh của Chợ F) lùi theo
+đúng 48px. Không đổi: các luồng có thanh riêng (đặt lịch, đăng yêu cầu, viết
+đánh giá), trang quản trị, và các khung hẹp dưới 1280px (bảng giá, giỏ hàng).
+Hàng công cụ của Tìm kiếm F (ba chế độ xem, ô từ khoá, sắp xếp, nút bản đồ)
+ngắn đi 32px ở máy 1280px, nên ô từ khoá nay là phần co lại (256px khi đủ chỗ,
+tới 112px khi thiếu) thay vì để “Album dự án” trượt xuống dưới ô đó như trước.
+`src/lib/__tests__/desktop-habits.test.ts` giữ cả hai quy tắc.
 
 ## 11. Biểu tượng riêng có chuyển động (04/12/2026)
 
@@ -351,6 +369,11 @@ nếu không sẽ thấy một ô vuông lệch màu.
 | Tiêu đề “Bộ lọc” và nút bộ lọc của Bản đồ F  | `FeatureIcon`                                 | 24px, 20px |
 | Các hàng phong cách trong bộ lọc Tìm kiếm F  | `StyleIcon`, không có thì `ServiceIcon`       | 22px       |
 | Nút theo dõi, lưu, chia sẻ ở trang hồ sơ     | `FeatureIcon`, `NavMotionIcon`                | 22px       |
+| Thanh bên của bảng điều khiển, tấm “Thêm”    | `DashboardNavIcon`                            | 22px       |
+| Thanh dưới của bảng điều khiển               | `DashboardNavIcon`                            | 26px       |
+| Các hàng của trang “Tiện ích khác”           | `DashboardNavIcon`                            | 24px       |
+| Nhóm áp dụng ở trang bảng giá                | `ServiceIcon` trong ô 48px                    | 32px       |
+| Các vai trò ở Cài đặt → Vai trò              | `ServiceIcon`, `NavMotionIcon`, `FeatureIcon` | 28px       |
 
 Mục chưa chọn hiện ở 65–70% độ đậm, mục đang chọn ở màu đầy đủ. Dải vai trò có
 biểu tượng thì mỗi mục là biểu tượng trên tên, gạch 2px dưới mục đang chọn; dải
@@ -376,11 +399,30 @@ hướng lên giao diện máy tính, đúng công dụng ghi trên bản vẽ.
 - Nút lưu và theo dõi ở trang hồ sơ: chỉ có viền khi chưa lưu, tô màu nhấn khi
   đã lưu (`[--fg-icon-accent:transparent]` cho trạng thái chưa lưu).
 
-**Còn dùng biểu tượng nét của thư viện:** trang bảng giá, trang cài đặt vai trò,
-toàn bộ bảng điều khiển (thanh bên và thanh dưới), huy hiệu “đã xác minh” nhỏ
-trên thẻ và hồ sơ, nút lưu trên ảnh của thẻ, trình đơn trên điện thoại, và mọi
-biểu tượng tiện ích (tìm, đóng, mũi tên, giỏ hàng).
+**Bảng điều khiển, bảng giá, cài đặt vai trò (chủ dự án duyệt 04/12/2026).**
+
+- Trình đơn của bảng điều khiển lấy hình từ một chỗ,
+  `src/components/layout/nav-icons.tsx`: mỗi mục của `lib/dashboard-nav.ts` một
+  hình, và là cùng hình mà thanh đầu trang và trình đơn tài khoản dùng cho cùng
+  nơi đó (Tin nhắn, Đã lưu, Cài đặt, Bảng ý tưởng, Thông báo, Địa điểm chụp, Chợ
+  F). Thêm mục mới mà chưa có hình thì mã không biên dịch.
+- Sáu mục chưa có hình nên đã vẽ thêm cùng kiểu: `home` (Hôm nay, Tổng quan),
+  `jobs` (Tìm việc), `requests` (Yêu cầu của tôi), `add` (Đăng yêu cầu),
+  `orders` (Đơn hàng), `admin` (Quản trị, và vai trò quản trị ở trang vai trò).
+- Hàng đang ở có nền xanh nhạt, nên mảng nhạt của hình được pha từ chính màu đó
+  (`[--fg-icon-bg:var(--success-bg)]`); hàng khác pha từ nền trang, và từ nền
+  chìm khi chuột đi qua. Tấm “Thêm” trên điện thoại nằm trên thẻ nên pha từ màu
+  thẻ.
+- Nút “Thêm” ở thanh dưới là một tab như các tab khác: hình bốn ô, sáng lên khi
+  tấm đang mở hoặc đang ở một trang trong tấm.
+- Trang bảng giá và trang vai trò hiện mỗi dịch vụ bằng đúng hình mà trang chủ
+  và Tìm kiếm F dùng; Khách hàng dùng hình tài khoản.
+
+**Còn dùng biểu tượng nét của thư viện:** huy hiệu “đã xác minh” nhỏ trên thẻ và
+hồ sơ, nút lưu trên ảnh của thẻ, trình đơn trên điện thoại, các biểu tượng bên
+trong từng trang của bảng điều khiển, và mọi biểu tượng tiện ích (tìm, đóng, mũi
+tên, giỏ hàng).
 Bản vẽ gốc có 40 biểu tượng, tất cả đã ở trong mã và đều đang được dùng; mã có
-thêm 7 cái vẽ sau (5 tính năng, 2 phong cách), tổng 47. Riêng la bàn “Khám phá”
+thêm 13 cái vẽ sau (11 tính năng, 2 phong cách), tổng 53. Riêng la bàn “Khám phá”
 chỉ có ở thanh dưới của điện thoại: trên máy tính logo là đường về trang chủ.
 `src/lib/__tests__/motion-icons.test.ts` giữ các quy tắc trên.

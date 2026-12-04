@@ -10,7 +10,8 @@ import { glint, MotionIcon } from "./motion-icon";
 // The first eleven are the canvas's own. `about`, `help`, `globe`, `card`
 // and `board` were drawn afterwards in the same manner (04/12/2026), because
 // a menu with an icon on some rows and a library's line icon on the others
-// reads as two menus.
+// reads as two menus. The last six (`home` to `orders`) came with the
+// dashboard's menu, the same day and for the same reason.
 
 export type FeatureIconName =
   | "bell"
@@ -28,7 +29,13 @@ export type FeatureIconName =
   | "help"
   | "globe"
   | "card"
-  | "board";
+  | "board"
+  | "home"
+  | "jobs"
+  | "admin"
+  | "requests"
+  | "add"
+  | "orders";
 
 // The sheet both calendar icons start from.
 const CALENDAR = (
@@ -191,6 +198,84 @@ const DRAWINGS: Record<FeatureIconName, ReactNode> = {
       <rect className="i-tint" x="7" y="15" width="28" height="27" rx="4" />
       <path d="M9.5 37.5l7-7.5 5 5 3.5-3.5 7.5 8" />
       <circle className="i-solid i-c i-a i-pop" cx="16" cy="23" r="2.8" />
+    </>
+  ),
+  // A house; its door pops.
+  home: (
+    <>
+      <path
+        className="i-tint"
+        d="M8 22L24 7.5 40 22v16a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"
+      />
+      <path
+        className="i-fill i-bottom i-a i-pop"
+        d="M19.5 41V31a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v10z"
+      />
+    </>
+  ),
+  // A briefcase; its clasp pops.
+  jobs: (
+    <>
+      <path d="M18 14v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3" />
+      <rect className="i-tint" x="6" y="14" width="36" height="26" rx="5" />
+      <path d="M6 25.5h36" />
+      <rect
+        className="i-fill i-c i-a i-pop"
+        x="20"
+        y="21.5"
+        width="8"
+        height="8"
+        rx="2.5"
+      />
+    </>
+  ),
+  // The shield again, with a keyhole in place of the tick; the keyhole pops.
+  admin: (
+    <>
+      <path
+        className="i-tint"
+        d="M24 6l15 5.5v11c0 9-6 15.5-15 19.5-9-4-15-10.5-15-19.5v-11z"
+      />
+      <g className="i-c i-a i-pop">
+        <circle className="i-solid" cx="24" cy="20" r="3.8" />
+        <path className="i-line" d="M24 23v7.5" />
+      </g>
+    </>
+  ),
+  // A clipboard; the first line of the brief slides.
+  requests: (
+    <>
+      <rect className="i-tint" x="9" y="9" width="30" height="33" rx="5" />
+      <rect className="i-paper" x="17" y="5" width="14" height="8" rx="3" />
+      <path className="i-line i-a i-slide" d="M16.5 22h11" />
+      <path d="M16.5 28.5h15M16.5 35h9" />
+    </>
+  ),
+  // A plus in a ring; the plus pops.
+  add: (
+    <>
+      <circle className="i-tint" cx="24" cy="24" r="17" />
+      <path className="i-line i-c i-a i-pop" d="M24 15.5v17M15.5 24h17" />
+    </>
+  ),
+  // A parcel; its lid lifts at one side and shuts.
+  orders: (
+    <>
+      <path
+        className="i-tint"
+        d="M9 19h30v19a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z"
+      />
+      <path d="M19 29.5h10" />
+      <g className="i-bl i-a i-clap">
+        <rect
+          className="i-fill"
+          x="6"
+          y="10.5"
+          width="36"
+          height="8.5"
+          rx="3"
+        />
+      </g>
     </>
   ),
 };
