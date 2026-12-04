@@ -8,6 +8,7 @@ import { ClosingCta } from "@/components/home/closing-cta";
 import { Darkroom } from "@/components/home/darkroom";
 import { HomeFilter, HomeRows } from "@/components/home/home-filter";
 import { HomeSearch } from "@/components/home/home-search";
+import { FeatureIcon } from "@/components/icons/feature-icons";
 import { MapTeaser } from "@/components/home/map-teaser";
 import { MoreFromFgrapher } from "@/components/home/more-from-fgrapher";
 import { PlacesTeaser } from "@/components/home/places-teaser";
@@ -189,13 +190,23 @@ export default async function LandingPage({
                 {t("hero.trustLine")}
               </p>
               <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-body-sm text-text-secondary max-md:hidden">
-                {[
-                  t("hero.pointVerified"),
-                  t("hero.pointReviews"),
-                  t("hero.pointFree"),
-                ].map((point) => (
-                  <li key={point} className="flex items-center gap-1.5">
-                    <Check aria-hidden className="size-4 text-success" />
+                {(
+                  [
+                    ["verified", t("hero.pointVerified")],
+                    ["review", t("hero.pointReviews")],
+                    ["booking", t("hero.pointFree")],
+                  ] as const
+                ).map(([icon, point]) => (
+                  // Each promise under the icon of what it promises (owner,
+                  // 04/12/2026); a mouse over one plays it.
+                  <li
+                    key={icon}
+                    className="fg-icon-hover flex items-center gap-1.5"
+                  >
+                    <FeatureIcon
+                      name={icon}
+                      className="size-5 [--fg-icon-bg:var(--bg-page)] [--fg-icon-stroke:3.4]"
+                    />
                     {point}
                   </li>
                 ))}

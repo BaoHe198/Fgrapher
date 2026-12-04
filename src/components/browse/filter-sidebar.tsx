@@ -29,6 +29,8 @@ import {
 } from "@/lib/search/browse-filters";
 
 import { useSharedFilterParams } from "@/components/filters/filter-params-provider";
+import { ServiceIcon } from "@/components/icons/service-icons";
+import { hasStyleIcon, StyleIcon } from "@/components/icons/style-icons";
 
 // Roles that have a specialty-category list at all (CAMERA_SHOP doesn't).
 const STYLE_ROLES = Object.keys(CATEGORIES_BY_ROLE) as Role[];
@@ -298,6 +300,53 @@ export function FilterSidebar({
   }
   const hasAnyCategory = categoryGroups.some((g) => g.categories.length > 0);
 
+  // A style's row: its motion icon (owner, 04/12/2026), then its name and
+  // how many artists have it. A style with no drawing of its own shows the
+  // icon of the service it belongs to ("Cô dâu" is a make-up style, so the
+  // lipstick), which keeps a mixed list in a line. A list where no style
+  // has its own (make-up, studio, model alone) would be one icon repeated
+  // down the column, so it stays as plain as it was. The icon moves once as
+  // its style is ticked, and under a mouse.
+  const styleRow = (
+    category: ProfileCategory,
+    count: number,
+    list: ProfileCategory[],
+  ) => (
+    <span
+      className={cn(
+        "fg-icon-hover inline-flex items-center gap-2",
+        filters.categories.includes(category) && "fg-icon-on",
+      )}
+    >
+      {list.some(hasStyleIcon) ? (
+        <span
+          aria-hidden
+          className={cn(
+            "grid size-[22px] shrink-0 [--fg-icon-stroke:3]",
+            inSheet
+              ? "[--fg-icon-bg:var(--surface-card)]"
+              : "[--fg-icon-bg:var(--bg-page)]",
+            count === 0 && "opacity-50",
+          )}
+        >
+          {hasStyleIcon(category) ? (
+            <StyleIcon category={category} className="size-[22px]" />
+          ) : (
+            <ServiceIcon
+              role={
+                STYLE_ROLES.find((role) =>
+                  CATEGORIES_BY_ROLE[role]?.includes(category),
+                ) ?? null
+              }
+              className="size-[22px]"
+            />
+          )}
+        </span>
+      ) : null}
+      {`${categoryT(category)} (${count})`}
+    </span>
+  );
+
   // Section label: small caps with the audit's one tracking value (.12em).
   const sectionLabel =
     "text-meta tracking-[0.12em] text-text-tertiary uppercase";
@@ -350,7 +399,7 @@ export function FilterSidebar({
                         checked={filters.categories.includes(category)}
                         onCheckedChange={() => toggleCategory(category)}
                         disabled={count === 0}
-                        label={`${categoryT(category)} (${count})`}
+                        label={styleRow(category, count, group.categories)}
                       />
                     );
                   })}
@@ -671,7 +720,7 @@ export function FilterSidebar({
                       checked={filters.categories.includes(category)}
                       onCheckedChange={() => toggleCategory(category)}
                       disabled={count === 0}
-                      label={`${categoryT(category)} (${count})`}
+                      label={styleRow(category, count, group.categories)}
                     />
                   );
                 })}

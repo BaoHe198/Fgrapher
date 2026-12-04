@@ -209,3 +209,150 @@ describe("where the motion icons are", () => {
     );
   });
 });
+
+// Owner, 04/12/2026, after the phone's bar and the rails: "thêm cho tôi những
+// icon này trên UI của máy tính nữa". The canvas says what each set is for:
+// the navigation, the account menu and the buttons that save and share; the
+// style filter.
+describe("the motion icons on a computer", () => {
+  const nav = code("src/components/layout/web-nav.tsx");
+
+  it("the eleven canvas icons left over are drawn, and the five the menu needed", () => {
+    assert.deepEqual(drawn("feature-icons.tsx"), [
+      "bell",
+      "calendar",
+      "booking",
+      "place",
+      "map",
+      "review",
+      "verified",
+      "share",
+      "heart",
+      "filter",
+      "settings",
+      "about",
+      "help",
+      "globe",
+      "card",
+      "board",
+    ]);
+  });
+
+  it("every tab of the header has an icon, over its name", () => {
+    const links = nav.slice(
+      nav.indexOf("const NAV_LINKS = ["),
+      nav.indexOf("const TAB_ICONS"),
+    );
+    const hrefs = [...links.matchAll(/href: "([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(hrefs.length >= 6, "the header's links were not found");
+    for (const href of hrefs) {
+      assert.ok(
+        nav.includes(`"${href}": (c) => <`),
+        `the ${href} tab has no icon`,
+      );
+    }
+    // Over the name, so the row is no wider than it was: beside the name it
+    // ran off a 1180-1440px screen.
+    assert.match(nav, /fg-icon-hover flex flex-col items-center gap-0\.5/);
+    assert.match(nav, /isActive \? cn\("fg-icon-on", ROW_LINK_ACTIVE\)/);
+    assert.match(nav, /TAB_ICONS\[link\.href\]\?\.\(/);
+  });
+
+  it("a menu row with an icon has a motion icon, none a library's", () => {
+    const menu = nav.slice(
+      nav.indexOf("function AccountMenu"),
+      nav.indexOf("function MobileNavSheet"),
+    );
+    const icons = menu.match(/className=\{MENU_ICON\}/g) ?? [];
+    assert.ok(icons.length >= 10, `only ${icons.length} menu icons`);
+    // What is left from the library there: the hamburger, the camera of the
+    // invitation row, the tick and the sun or moon of the second menu.
+    const library = [...menu.matchAll(/<([A-Z][A-Za-z]+) aria-hidden/g)]
+      .map((m) => m[1])
+      .filter((name) => !["Menu", "Check", "Sun", "Moon"].includes(name));
+    assert.deepEqual(library, []);
+    assert.match(
+      nav,
+      /const MENU_ROW =\s*"fg-icon-hover [^"]*\[--fg-icon-bg:var\(--surface-raised\)\]/,
+      "A row's icon is tinted for the menu's colour and plays under a mouse.",
+    );
+  });
+
+  it("the messages button and the bell", () => {
+    assert.match(nav, /<NavMotionIcon\s+name="messages"\s+className="size-6/);
+    assert.match(
+      code("src/components/layout/notification-bell.tsx"),
+      /<FeatureIcon\s+name="bell"\s+className="size-6/,
+    );
+    // The bell's own dot is left off: the real count sits there.
+    const bell = read(`${ICONS}/feature-icons.tsx`);
+    const drawing = bell.slice(
+      bell.indexOf("  bell: ("),
+      bell.indexOf("  calendar: ("),
+    );
+    assert.doesNotMatch(drawing, /i-blink/);
+  });
+
+  it("the style filter: every row of a list has an icon, or none has", () => {
+    const filter = code("src/components/browse/filter-sidebar.tsx");
+    assert.match(filter, /list\.some\(hasStyleIcon\) \? \(/);
+    // A style not drawn yet shows the icon of the service it belongs to.
+    assert.match(filter, /hasStyleIcon\(category\) \? \(\s*<StyleIcon/);
+    assert.match(
+      filter,
+      /<ServiceIcon\s+role=\{\s*STYLE_ROLES\.find\(\(role\) =>\s*CATEGORIES_BY_ROLE\[role\]\?\.includes\(category\),\s*\) \?\? null\s*\}/,
+    );
+    assert.equal(
+      (
+        filter.match(
+          /label=\{styleRow\(category, count, group\.categories\)\}/g,
+        ) ?? []
+      ).length,
+      2,
+      "the column and the sheet both draw a style's row the same way",
+    );
+  });
+
+  it("a photographer's and a videographer's whole list is drawn", () => {
+    const have = drawn("style-icons.tsx");
+    const constants = read("src/lib/constants/index.ts");
+    for (const role of ["PHOTOGRAPHER", "VIDEOGRAPHER"]) {
+      const from = constants.indexOf(
+        `  ${role}: [`,
+        constants.indexOf("CATEGORIES_BY_ROLE"),
+      );
+      const list = constants.slice(from, constants.indexOf("]", from));
+      const styles = [...list.matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]);
+      assert.ok(styles.length >= 7, `${role}'s styles were not found`);
+      for (const style of styles) {
+        assert.ok(have.includes(style), `no style icon for ${style}`);
+      }
+    }
+  });
+
+  it("the filter's heading, the map's filter button, the home page's three promises", () => {
+    assert.match(
+      code("src/app/(public)/browse/page.tsx"),
+      /<FeatureIcon\s+name="filter"/,
+    );
+    assert.match(
+      code("src/components/fmap/fmap-filter-bar.tsx"),
+      /<FeatureIcon\s+name="filter"/,
+    );
+    const home = code("src/app/(public)/page.tsx");
+    for (const icon of ["verified", "review", "booking"]) {
+      assert.ok(home.includes(`["${icon}", t("hero.point`), icon);
+    }
+  });
+
+  it("a profile's buttons: an outline until followed or saved, then filled", () => {
+    const actions = code("src/components/profile/profile-actions.tsx");
+    assert.match(actions, /<NavMotionIcon\s+name="saved"/);
+    assert.match(actions, /<FeatureIcon\s+name="share"/);
+    assert.match(actions, /<FeatureIcon\s+name="heart"/);
+    assert.match(actions, /!isSaved && "\[--fg-icon-accent:transparent\]"/);
+    assert.match(actions, /!isFollowing && "\[--fg-icon-accent:transparent\]"/);
+    // It pops as the save is made, not each time the page opens.
+    assert.match(actions, /isSaved && savePopped && "fg-icon-on"/);
+  });
+});

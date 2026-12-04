@@ -337,20 +337,50 @@ khi chuột đi qua (lớp `fg-icon-hover`, chỉ trên thiết bị có chuột
 màu thẻ; đặt trên nền khác thì khai báo, ví dụ `[--fg-icon-bg:var(--bg-page)]`,
 nếu không sẽ thấy một ô vuông lệch màu.
 
-| Nơi dùng                                   | Thành phần                 | Cỡ   |
-| ------------------------------------------ | -------------------------- | ---- |
-| Tab dịch vụ ở trang chủ                    | `ServiceIcon`              | 40px |
-| Ô chọn dịch vụ trong thanh tìm ở trang chủ | `ServiceIcon`              | 28px |
-| Dải vai trò của Tìm kiếm F và Bản đồ F     | `ServiceIcon` + `ChipRail` | 32px |
-| Thanh điều hướng dưới (trang công khai)    | `NavMotionIcon`            | 26px |
-| Ô phong cách ở trang chủ                   | `StyleIcon`                | 28px |
+| Nơi dùng                                     | Thành phần                                    | Cỡ         |
+| -------------------------------------------- | --------------------------------------------- | ---------- |
+| Tab dịch vụ ở trang chủ                      | `ServiceIcon`                                 | 40px       |
+| Ô chọn dịch vụ trong thanh tìm ở trang chủ   | `ServiceIcon`                                 | 28px       |
+| Dải vai trò của Tìm kiếm F và Bản đồ F       | `ServiceIcon` + `ChipRail`                    | 32px       |
+| Thanh điều hướng dưới (trang công khai)      | `NavMotionIcon`                               | 26px       |
+| Ô phong cách ở trang chủ                     | `StyleIcon`                                   | 28px       |
+| Tab trên thanh đầu trang (từ 768px)          | `TAB_ICONS` trong `web-nav.tsx`               | 28px       |
+| Nút tin nhắn và chuông trên thanh đầu trang  | `NavMotionIcon`, `FeatureIcon`                | 24px       |
+| Các hàng của trình đơn tài khoản             | `FeatureIcon`, `NavMotionIcon`, `ServiceIcon` | 22px       |
+| Ba cam kết dưới tiêu đề trang chủ (từ 768px) | `FeatureIcon`                                 | 20px       |
+| Tiêu đề “Bộ lọc” và nút bộ lọc của Bản đồ F  | `FeatureIcon`                                 | 24px, 20px |
+| Các hàng phong cách trong bộ lọc Tìm kiếm F  | `StyleIcon`, không có thì `ServiceIcon`       | 22px       |
+| Nút theo dõi, lưu, chia sẻ ở trang hồ sơ     | `FeatureIcon`, `NavMotionIcon`                | 22px       |
 
 Mục chưa chọn hiện ở 65–70% độ đậm, mục đang chọn ở màu đầy đủ. Dải vai trò có
 biểu tượng thì mỗi mục là biểu tượng trên tên, gạch 2px dưới mục đang chọn; dải
 không có biểu tượng (`ChipRail` không truyền `icon`) vẫn là các viên thuốc như cũ.
 
+**Trên máy tính (04/12/2026).** Chủ dự án yêu cầu đưa bộ phong cách và bộ điều
+hướng lên giao diện máy tính, đúng công dụng ghi trên bản vẽ.
+
+- Tab ở thanh đầu trang: biểu tượng nằm **trên** tên, như các dải vai trò. Đặt
+  cạnh tên thì mỗi tab rộng thêm 28px và cả hàng tràn khỏi màn hình 1180–1440px;
+  đặt trên tên thì hàng không rộng hơn trước và thanh vẫn cao 80px.
+- Trình đơn tài khoản: hàng nào trước đây có biểu tượng thì nay là biểu tượng
+  riêng. Bản vẽ gốc thiếu bốn cái cho trình đơn và một cái cho tab Giới thiệu F
+  nên đã vẽ thêm cùng kiểu: `board`, `card`, `globe`, `help`, `about`.
+- Chuông: bỏ chấm báo trên bản vẽ, vì chỗ đó là số thông báo thật.
+- Bộ lọc phong cách: phong cách nào có hình riêng thì dùng hình đó; chưa có thì
+  dùng biểu tượng của dịch vụ nó thuộc về (“Cô dâu” là phong cách trang điểm nên
+  hiện thỏi son), để một danh sách lẫn nhiều loại vẫn thẳng hàng. Danh sách mà
+  không phong cách nào có hình riêng (trang điểm, studio, người mẫu khi chọn
+  riêng) thì để trơn như cũ, tránh một hình lặp suốt cột. Đã vẽ thêm
+  `COMMERCIAL` và `DOCUMENTARY` để danh sách của nhiếp ảnh gia và quay phim đủ
+  hình.
+- Nút lưu và theo dõi ở trang hồ sơ: chỉ có viền khi chưa lưu, tô màu nhấn khi
+  đã lưu (`[--fg-icon-accent:transparent]` cho trạng thái chưa lưu).
+
 **Còn dùng biểu tượng nét của thư viện:** trang bảng giá, trang cài đặt vai trò,
-thanh dưới của bảng điều khiển, và mọi biểu tượng tiện ích (tìm, đóng, mũi tên).
-Bản vẽ gốc có 40 biểu tượng; 29 cái đã đưa vào mã (8 dịch vụ, 5 điều hướng, 16
-phong cách), 11 cái còn lại (thông báo, lịch, bản đồ, đánh giá…) chưa dùng ở đâu.
+toàn bộ bảng điều khiển (thanh bên và thanh dưới), huy hiệu “đã xác minh” nhỏ
+trên thẻ và hồ sơ, nút lưu trên ảnh của thẻ, trình đơn trên điện thoại, và mọi
+biểu tượng tiện ích (tìm, đóng, mũi tên, giỏ hàng).
+Bản vẽ gốc có 40 biểu tượng, tất cả đã ở trong mã và đều đang được dùng; mã có
+thêm 7 cái vẽ sau (5 tính năng, 2 phong cách), tổng 47. Riêng la bàn “Khám phá”
+chỉ có ở thanh dưới của điện thoại: trên máy tính logo là đường về trang chủ.
 `src/lib/__tests__/motion-icons.test.ts` giữ các quy tắc trên.
