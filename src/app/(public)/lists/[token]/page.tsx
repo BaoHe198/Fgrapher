@@ -46,7 +46,7 @@ export default async function SharedListPage({ params }: PageProps) {
   if (!list) notFound();
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-8 py-10 max-md:px-5 max-md:py-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-8 xl:px-12 py-10 max-md:px-5 max-md:py-8">
       <header className="flex flex-col gap-2">
         <p className="text-meta font-semibold! tracking-wide text-text-secondary uppercase">
           {t("eyebrow")}

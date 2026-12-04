@@ -5961,6 +5961,10 @@
       "nextPhoto": "Ảnh sau",
       "viewPhoto": "Xem ảnh {index}"
     },
+    "profileCardLink": {
+      "newTab": "(mở trong tab mới)",
+      "labelNewTab": "{label} (mở trong tab mới)"
+    },
     "modelSafetyNotice": {
       "title": "Trước khi đặt lịch",
       "body": "Hãy gặp mặt ở nơi công cộng hoặc tại một studio đã đăng ký cho buổi chụp đầu tiên, và báo cho ai đó biết bạn sẽ ở đâu. Fgrapher không bao giờ yêu cầu thanh toán ngoài nền tảng — hãy báo cáo nếu có điều gì đó bất thường."

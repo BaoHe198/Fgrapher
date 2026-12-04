@@ -249,7 +249,7 @@ export function WebNav({
             theme included. Which tabs show still collapses at 1180px. On
             the home page the tabs give way to a small search once the big
             one has scrolled away. */}
-        <div className="mx-auto hidden h-[80px] max-w-[1440px] items-center gap-4 px-6 md:flex lg:px-8">
+        <div className="mx-auto hidden h-[80px] max-w-[1440px] items-center gap-4 px-6 md:flex lg:px-8 xl:px-12">
           <div className="flex flex-1 items-center">
             <LogoFull className="shrink-0" />
           </div>

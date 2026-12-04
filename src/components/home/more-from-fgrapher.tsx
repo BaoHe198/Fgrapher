@@ -32,7 +32,7 @@ export async function MoreFromFgrapher({
   return (
     <section
       aria-labelledby="home-more"
-      className="mx-auto max-w-[1440px] px-8 pt-16 max-md:px-5 max-md:pt-10"
+      className="mx-auto max-w-[1440px] px-8 xl:px-12 pt-16 max-md:px-5 max-md:pt-10"
     >
       <h2 id="home-more" className="mb-5 text-display-md text-text-primary">
         {t("title")}

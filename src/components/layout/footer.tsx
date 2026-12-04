@@ -32,7 +32,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-border-subtle bg-bg-surface">
-      <div className="mx-auto max-w-[1440px] px-8 py-14 max-md:px-5">
+      <div className="mx-auto max-w-[1440px] px-8 xl:px-12 py-14 max-md:px-5">
         {/* The "Khám phá" column of role links was removed (project owner,
             28/09/2026): it repeated the search filters and made the footer
             long on phones. Role pages reach search engines via the sitemap.

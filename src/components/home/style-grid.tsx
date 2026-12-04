@@ -22,7 +22,7 @@ export async function StyleGrid({ tiles }: StyleGridProps) {
   const shown = tiles.filter((tile) => tile.photoUrls.length > 0);
   if (shown.length === 0) return null;
   return (
-    <section className="mx-auto max-w-[1440px] px-8 pt-16 max-md:hidden">
+    <section className="mx-auto max-w-[1440px] px-8 xl:px-12 pt-16 max-md:hidden">
       <RiseOnView>
         <h2 className="mb-5 text-display-md text-text-primary">
           {t("home.stylesTitle")}

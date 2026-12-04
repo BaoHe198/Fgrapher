@@ -60,7 +60,7 @@ export default async function PlacesIndexPage({ searchParams }: PageProps) {
   const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-8 sm:px-8 xl:px-12 sm:py-12">
       <script
         {...jsonLdScriptProps({
           "@context": "https://schema.org",

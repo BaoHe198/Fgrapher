@@ -24,7 +24,11 @@ export function ShutterTransition() {
       )
         return;
       const target = event.target as Element | null;
-      if (!target?.closest?.("a[data-shutter]")) return;
+      const link = target?.closest?.<HTMLAnchorElement>("a[data-shutter]");
+      if (!link) return;
+      // A card that opens in a new tab leaves this page as it is: nothing
+      // here is being replaced, so there is no frame to take.
+      if (link.target && link.target !== "_self") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       setShot((count) => count + 1);
     };

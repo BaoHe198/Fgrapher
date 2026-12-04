@@ -452,7 +452,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     <FilterParamsProvider>
       {/* The search block stays in reach while the results scroll. */}
       <div className="sticky top-[72px] z-10 border-b border-border-subtle bg-bg-page">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-8 pt-3 pb-3 max-md:px-4">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-8 xl:px-12 pt-3 pb-3 max-md:px-4">
           <BrowseSearchBar
             provinces={provinceOptions.map((p) => ({
               code: p.code,
@@ -471,7 +471,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
       {/* On a wide screen the filters sit in a column beside the results,
           always open (owner, 09/10/2026: behind the "Bộ lọc" button they
           were too well hidden). Narrower screens keep the sheet. */}
-      <div className="mx-auto max-w-[1440px] px-8 pt-6 pb-[72px] max-md:px-4 max-md:pt-4 lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-10">
+      <div className="mx-auto max-w-[1440px] px-8 xl:px-12 pt-6 pb-[72px] max-md:px-4 max-md:pt-4 lg:grid lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-10">
         <aside
           aria-labelledby="browse-filters-heading"
           className="flex flex-col gap-4 max-lg:hidden"
@@ -557,13 +557,18 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
                 </Link>
               ))}
             </nav>
-            <div className="flex items-center gap-2">
+            {/* The tools take what the views leave, and the keyword box
+                is the part that gives: 256px when there is room, down to
+                112px when there is not. Only below that do the views
+                yield. They used to yield first, and "Album dự án" slid
+                under the box on a 1280px laptop. */}
+            <div className="flex min-w-min flex-1 items-center justify-end gap-2">
               <SearchInput
-                className="w-64 max-lg:hidden"
+                className="max-w-64 min-w-28 flex-1 max-lg:hidden"
                 marketplaceEnabled={features.marketplaceEnabled}
               />
               {tab === "artists" ? (
-                <div className="w-52 max-md:hidden">
+                <div className="w-52 shrink-0 max-md:hidden">
                   <SortSelect />
                 </div>
               ) : null}

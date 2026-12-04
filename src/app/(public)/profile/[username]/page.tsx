@@ -514,7 +514,7 @@ export default async function PublicProfilePage({
       {isOwnProfile ? null : <ProfileViewBeacon profileId={activeProfile.id} />}
       {/* "Đã xem gần đây": noted in this browser only, never on the server. */}
       {isOwnProfile ? null : <RecordProfileView username={username} />}
-      <div className="mx-auto w-full max-w-[1280px] px-5 pt-0 pb-[calc(112px+env(safe-area-inset-bottom))] sm:px-8 lg:pt-8 lg:pb-24">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-0 pb-[calc(112px+env(safe-area-inset-bottom))] sm:px-8 xl:px-12 lg:pt-8 lg:pb-24">
         <ProfileInteractive
           header={header}
           username={username}

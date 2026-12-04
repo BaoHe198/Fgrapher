@@ -50,7 +50,7 @@ export function EditorialHero({
     <section data-slot="editorial-hero" className={cn("bg-bg-page", className)}>
       <div
         className={cn(
-          "mx-auto grid max-w-[1440px] gap-10 px-8 py-14 max-md:gap-8 max-md:px-5 max-md:py-10",
+          "mx-auto grid max-w-[1440px] gap-10 px-8 xl:px-12 py-14 max-md:gap-8 max-md:px-5 max-md:py-10",
           media?.type === "image" && "lg:grid-cols-[1.1fr_1fr] lg:items-end",
         )}
       >

@@ -75,7 +75,7 @@ export function RecentlyViewedRow({
         aria-hidden
         className={cn(
           "flex flex-col gap-3 pt-10 max-md:pt-8",
-          !contained && "mx-auto max-w-[1440px] px-8 max-md:px-5",
+          !contained && "mx-auto max-w-[1440px] px-8 xl:px-12 max-md:px-5",
         )}
       >
         <Skeleton className="h-7 w-44" />

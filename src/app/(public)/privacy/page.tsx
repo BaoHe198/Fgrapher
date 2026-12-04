@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { SimplePage } from "@/components/sections/simple-page";
+import { RECENTLY_VIEWED_MAX } from "@/lib/recently-viewed";
 
 export const metadata: Metadata = { title: "Chính sách bảo mật — Fgrapher" };
 
@@ -127,6 +128,27 @@ export default function PrivacyPage() {
             Cài đặt → Dữ liệu &amp; quyền riêng tư
           </Link>{" "}
           (mục “Phân tích hành vi sử dụng”).
+        </p>
+      </div>
+      {/* Like the cookie section: what the code does today, in a visitor's
+          words (owner, 04/12/2026). Behind it: lib/recently-viewed.ts keeps
+          usernames in this browser's localStorage, and the home page's row
+          sends them to /api/search/cards, which reads no session and writes
+          nothing. Update the copy if either stops being true. */}
+      <div id="da-xem-gan-day" className="flex scroll-mt-20 flex-col gap-2">
+        <h2>12. Danh sách “Đã xem gần đây”</h2>
+        <p>
+          Trang chủ và trang Đã lưu có hàng “Đã xem gần đây”, nhắc lại tối đa{" "}
+          {RECENTLY_VIEWED_MAX} hồ sơ bạn vừa mở. Danh sách này chỉ được ghi
+          trong trình duyệt bạn đang dùng; nó không phải là cookie và không cần
+          tài khoản. Khi hàng này hiện ra, trình duyệt gửi tên các hồ sơ đó lên
+          máy chủ để lấy ảnh và thông tin mới nhất của họ. Fgrapher không lưu
+          danh sách này vào tài khoản của bạn và không dùng nó cho quảng cáo hay
+          cho mục đích nào khác.
+        </p>
+        <p>
+          Bạn có thể xóa danh sách bất cứ lúc nào bằng nút “Xóa” bên cạnh hàng
+          này, hoặc bằng cách xóa dữ liệu trang web trong trình duyệt.
         </p>
       </div>
     </SimplePage>

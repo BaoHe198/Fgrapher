@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { ProfileCardLink } from "@/components/cards/profile-card-link";
 import { SaveProfileButton } from "@/components/profile/save-profile-button";
 import { FgImage } from "@/components/ui/fg-image";
 import { cn } from "@/lib/utils";
@@ -99,7 +100,7 @@ export function ArtistRow({
     <section
       className={cn(
         "pt-10 max-md:pt-8",
-        !contained && "mx-auto max-w-[1440px] px-8 max-md:px-5",
+        !contained && "mx-auto max-w-[1440px] px-8 xl:px-12 max-md:px-5",
       )}
     >
       <div className="mb-3 flex items-center gap-4">
@@ -148,7 +149,7 @@ export function ArtistRow({
           // To the screen's edge and back, so a card slides out from under
           // the edge instead of being cut at the page's margin.
           !contained &&
-            "-mx-8 scroll-px-8 px-8 max-md:-mx-5 max-md:scroll-px-5 max-md:px-5",
+            "-mx-8 scroll-px-8 px-8 max-md:-mx-5 max-md:scroll-px-5 max-md:px-5 xl:-mx-12 xl:scroll-px-12 xl:px-12",
         )}
       >
         {artists.map((artist, index) => (
@@ -166,8 +167,8 @@ export function ArtistRow({
                 className="absolute top-1.5 right-1.5 z-[1]"
               />
             ) : null}
-            <Link
-              href={`/profile/${artist.username}`}
+            <ProfileCardLink
+              username={artist.username}
               data-shutter
               className="group/card focus-ring flex flex-col gap-2 rounded-[var(--fg-radius-xl)]"
             >
@@ -210,7 +211,7 @@ export function ArtistRow({
                   ) : null}
                 </span>
               </div>
-            </Link>
+            </ProfileCardLink>
           </li>
         ))}
       </ul>

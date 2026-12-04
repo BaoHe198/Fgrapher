@@ -97,7 +97,7 @@ export default async function ProductDetailPage({
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 xl:px-12">
       <script {...jsonLdScriptProps(jsonLd)} />
 
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.1fr_400px] lg:gap-12">

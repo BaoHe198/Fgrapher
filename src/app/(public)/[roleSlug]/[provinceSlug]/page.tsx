@@ -122,7 +122,7 @@ export default async function RoleProvinceLandingPage({ params }: PageProps) {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pt-8 pb-[72px] sm:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 pt-8 pb-[72px] sm:px-8 xl:px-12">
       <script {...jsonLdScriptProps(jsonLd)} />
 
       <h1 className="text-display-md text-text-primary">

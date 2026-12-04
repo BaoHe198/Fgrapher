@@ -111,7 +111,7 @@ function DashboardShell({
           page keeps room for it under its last line. */}
       <main
         id="main-content"
-        className="mx-auto w-full max-w-[1440px] px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-8 lg:pb-[72px]"
+        className="mx-auto w-full max-w-[1440px] px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 xl:px-12 sm:pt-8 lg:pb-[72px]"
       >
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[232px_1fr]">
           <aside className="sticky top-[104px] hidden lg:block">

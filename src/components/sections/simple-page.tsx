@@ -11,7 +11,7 @@ export function SimplePage({ title, subtitle, children }: SimplePageProps) {
     // Same 1440px frame as Tìm kiếm F / Chợ F, so the page's left edge does
     // not jump when switching tabs; the text column inside stays a
     // readable width, aligned left rather than centered.
-    <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 xl:px-12">
       <div className="max-w-2xl">
         <h1 className="text-display-md text-text-primary">{title}</h1>
         {subtitle ? (

@@ -65,7 +65,7 @@ export function ShopQuickBar({
     );
 
   return (
-    <div className="sticky top-[72px] z-10 -mx-4 border-y border-border-subtle bg-bg-page/95 px-4 py-3 backdrop-blur-sm sm:-mx-8 sm:px-8">
+    <div className="sticky top-[72px] z-10 -mx-4 border-y border-border-subtle bg-bg-page/95 px-4 py-3 backdrop-blur-sm sm:-mx-8 sm:px-8 xl:-mx-12 xl:px-12">
       {/* Two rows on a phone - the keyword box with "Bộ lọc", then Mua/Thuê
           with the chips - so the chips are never squeezed to one letter
           behind the switch (owner, 16/11/2026). One row from lg up. */}
