@@ -1,20 +1,11 @@
 "use client";
 
 import {
-  Bookmark,
-  CalendarDays,
   Camera,
   Check,
-  CircleHelp,
-  CreditCard,
-  Globe,
-  Images,
-  LayoutDashboard,
   Menu,
-  MessageCircle,
   Moon,
   Search,
-  Settings,
   ShoppingBag,
   Sun,
   UserRound,
@@ -32,10 +23,14 @@ import {
   useSyncExternalStore,
   useTransition,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import { useTheme } from "next-themes";
 
 import { LogoFull } from "@/components/brand/logo-full";
+import { FeatureIcon } from "@/components/icons/feature-icons";
+import { NavMotionIcon } from "@/components/icons/nav-motion-icons";
+import { ServiceIcon } from "@/components/icons/service-icons";
 import {
   CommandPalette,
   CommandPaletteTrigger,
@@ -133,6 +128,19 @@ const NAV_LINKS = [
   },
 ];
 
+// A tab's motion icon, by where the tab leads (owner, 04/12/2026: the icons
+// of the phone's bar and the rails, on a computer too). It sits over the
+// name, as in the rails, so a tab is no wider than its name was.
+const TAB_ICONS: Record<string, (className: string) => ReactNode> = {
+  "/browse": (c) => <NavMotionIcon name="search" className={c} />,
+  "/fmap": (c) => <FeatureIcon name="map" className={c} />,
+  "/dia-diem": (c) => <FeatureIcon name="place" className={c} />,
+  "/requests": (c) => <FeatureIcon name="booking" className={c} />,
+  "/shop": (c) => <ServiceIcon role="CAMERA_SHOP" className={c} />,
+  "/community": (c) => <FeatureIcon name="heart" className={c} />,
+  "/about": (c) => <FeatureIcon name="about" className={c} />,
+};
+
 // One look for every text link in the desktop row, tabs and side calls
 // alike: the page you are on is dark, the rest are quiet. The weight never
 // changes (Airbnb's tabs, measured 03/12/2026: 14px medium, grey or dark),
@@ -143,7 +151,11 @@ const ROW_LINK_IDLE = "text-text-secondary hover:text-text-primary";
 
 // The account menu, as Airbnb lays its own out: rows run edge to edge and
 // groups are parted by a short rule.
-const MENU_ROW = "min-h-10 gap-3 rounded-none px-6 py-2";
+// A row's icon moves once under the mouse; its tint is mixed into the
+// menu's own colour.
+const MENU_ROW =
+  "fg-icon-hover min-h-10 gap-3 rounded-none px-6 py-2 [--fg-icon-bg:var(--surface-raised)] [--fg-icon-stroke:3]";
+const MENU_ICON = "size-[22px]";
 const MENU_RULE = "mx-6 my-2";
 
 function subscribeResize(callback: () => void) {
@@ -292,10 +304,13 @@ export function WebNav({
               <button
                 type="button"
                 onClick={messaging.toggle}
-                className="focus-ring relative grid size-10 place-items-center rounded-full hover:bg-bg-sunken"
+                className="focus-ring fg-icon-hover relative grid size-10 place-items-center rounded-full hover:bg-bg-sunken"
                 aria-label={t("messagesAria")}
               >
-                <MessageCircle className="size-5 text-text-secondary" />
+                <NavMotionIcon
+                  name="messages"
+                  className="size-6 [--fg-icon-stroke:3]"
+                />
                 {messaging.unreadCount > 0 ? (
                   <span className="absolute top-2 right-2 size-2 rounded-full bg-danger" />
                 ) : null}
@@ -426,10 +441,16 @@ function SectionTabs({
               // Tighter below 1366px: with every section switched on
               // the row was wider than a 1180-1280px window and the
               // page scrolled sideways (measured 19/11/2026).
-              "focus-ring rounded-full px-3 py-2.5 text-body-sm font-medium! whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] min-[1366px]:px-4",
-              isActive ? ROW_LINK_ACTIVE : ROW_LINK_IDLE,
+              "group/tab focus-ring fg-icon-hover flex flex-col items-center gap-0.5 rounded-[var(--fg-radius-md)] px-3 pt-1 pb-3 text-body-sm font-medium! whitespace-nowrap transition-colors duration-[var(--fg-dur-150)] min-[1366px]:px-4",
+              isActive ? cn("fg-icon-on", ROW_LINK_ACTIVE) : ROW_LINK_IDLE,
             )}
           >
+            {TAB_ICONS[link.href]?.(
+              cn(
+                "size-7 transition-opacity duration-[var(--fg-dur-150)]",
+                !isActive && "opacity-70 group-hover/tab:opacity-100",
+              ),
+            )}
             <span
               data-tab-label
               className={cn(
@@ -577,28 +598,28 @@ function AccountMenu({ isAuthenticated }: { isAuthenticated: boolean }) {
               className={MENU_ROW}
               render={<Link href="/dashboard/bookings" />}
             >
-              <CalendarDays aria-hidden />
+              <FeatureIcon name="calendar" className={MENU_ICON} />
               {t("myBookings")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={MENU_ROW}
               render={<Link href="/dashboard/messages" />}
             >
-              <MessageCircle aria-hidden />
+              <NavMotionIcon name="messages" className={MENU_ICON} />
               {t("messages")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={MENU_ROW}
               render={<Link href="/saved" />}
             >
-              <Bookmark aria-hidden />
+              <NavMotionIcon name="saved" className={MENU_ICON} />
               {t("saved")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={MENU_ROW}
               render={<Link href="/moodboard" />}
             >
-              <Images aria-hidden />
+              <FeatureIcon name="board" className={MENU_ICON} />
               {t("moodboard")}
             </DropdownMenuItem>
             {/* Providers had no way to see the page customers see. */}
@@ -607,7 +628,7 @@ function AccountMenu({ isAuthenticated }: { isAuthenticated: boolean }) {
                 className={MENU_ROW}
                 render={<Link href="/profile/me" />}
               >
-                <UserRound aria-hidden />
+                <NavMotionIcon name="account" className={MENU_ICON} />
                 {t("viewPublicProfile")}
               </DropdownMenuItem>
             ) : null}
@@ -616,14 +637,14 @@ function AccountMenu({ isAuthenticated }: { isAuthenticated: boolean }) {
               className={MENU_ROW}
               render={<Link href="/dashboard" />}
             >
-              <LayoutDashboard aria-hidden />
+              <ServiceIcon role={null} className={MENU_ICON} />
               {t("dashboard")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={MENU_ROW}
               render={<Link href="/dashboard/settings" />}
             >
-              <Settings aria-hidden />
+              <FeatureIcon name="settings" className={MENU_ICON} />
               {t("settings")}
             </DropdownMenuItem>
             {/* Same rule as the settings tabs and the menu's plan card: a
@@ -634,7 +655,7 @@ function AccountMenu({ isAuthenticated }: { isAuthenticated: boolean }) {
                 className={MENU_ROW}
                 render={<Link href="/dashboard/settings/billing" />}
               >
-                <CreditCard aria-hidden />
+                <FeatureIcon name="card" className={MENU_ICON} />
                 {t("billing")}
               </DropdownMenuItem>
             ) : null}
@@ -643,7 +664,7 @@ function AccountMenu({ isAuthenticated }: { isAuthenticated: boolean }) {
               className={MENU_ROW}
               render={<Link href="/help" />}
             >
-              <CircleHelp aria-hidden />
+              <FeatureIcon name="help" className={MENU_ICON} />
               {t("help")}
             </DropdownMenuItem>
             <DropdownMenuSeparator className={MENU_RULE} />
@@ -668,7 +689,7 @@ function AccountMenu({ isAuthenticated }: { isAuthenticated: boolean }) {
               className={MENU_ROW}
               render={<Link href="/help" />}
             >
-              <CircleHelp aria-hidden />
+              <FeatureIcon name="help" className={MENU_ICON} />
               {t("help")}
             </DropdownMenuItem>
             <DropdownMenuSeparator className={MENU_RULE} />
@@ -752,7 +773,7 @@ function LanguageAndTheme() {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger className={MENU_ROW}>
-        <Globe aria-hidden />
+        <FeatureIcon name="globe" className={MENU_ICON} />
         {t("languageAndTheme")}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="min-w-52">

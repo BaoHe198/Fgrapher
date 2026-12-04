@@ -1,11 +1,12 @@
 "use client";
 
 import type { ProfileCategory } from "@prisma/client";
-import { LocateFixed, Search, SlidersHorizontal } from "lucide-react";
+import { LocateFixed, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { startTransition, useEffect, useState } from "react";
 
 import { ChipRail, RAIL_ICON } from "@/components/browse/chip-rail";
+import { FeatureIcon } from "@/components/icons/feature-icons";
 import { ServiceIcon } from "@/components/icons/service-icons";
 import { Button } from "@/components/ui/button";
 import { MultiDateCalendar } from "@/components/ui/multi-date-calendar";
@@ -219,9 +220,12 @@ export function FmapFilterBar({
                 : t("filters.more")
               : undefined
           }
-          className="relative size-12 shrink-0 rounded-full px-0 md:w-auto md:px-4"
+          className="fg-icon-hover relative size-12 shrink-0 rounded-full px-0 md:w-auto md:px-4"
         >
-          <SlidersHorizontal aria-hidden className="size-4" />
+          <FeatureIcon
+            name="filter"
+            className="size-5 [--fg-icon-stroke:3.4]"
+          />
           <span className="max-md:hidden">{t("filters.more")}</span>
           {advancedCount > 0 ? (
             <span

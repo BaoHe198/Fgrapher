@@ -26,6 +26,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useState } from "react";
 
+import { FeatureIcon } from "@/components/icons/feature-icons";
 import { useBadges } from "@/components/providers/badges-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -165,8 +166,12 @@ export function NotificationBell() {
     <DropdownMenu open={isOpen} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon" className="relative">
-            <Bell className="size-5" />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="fg-icon-hover relative"
+          >
+            <FeatureIcon name="bell" className="size-6 [--fg-icon-stroke:3]" />
             {unreadCount > 0 ? (
               <span className="absolute top-0.5 right-0.5 flex size-5 items-center justify-center rounded-full bg-danger text-sm font-bold text-text-on-brand">
                 {unreadCount > 9 ? "9+" : unreadCount}

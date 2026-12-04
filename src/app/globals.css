@@ -1157,6 +1157,11 @@
     fill: var(--fg-icon-ink, var(--text-primary));
     stroke: none;
   }
+  /* Short square-ended strokes twice the line: a cog's teeth. */
+  .fg-icon .i-thick {
+    stroke-width: calc(var(--fg-icon-stroke, 2.5) * 2);
+    stroke-linecap: butt;
+  }
 
   /* Where a part turns or grows from, within its own box. */
   .fg-icon .i-c {
@@ -1260,6 +1265,12 @@
   .fg-icon-on .i-float {
     animation-name: fg-ico-float;
   }
+  .fg-icon-on .i-beat {
+    animation-name: fg-ico-beat;
+  }
+  .fg-icon-on .i-slideb {
+    animation-name: fg-ico-slideb;
+  }
   @media (hover: hover) {
     .fg-icon-hover:hover .i-pop {
       animation-name: fg-ico-pop;
@@ -1323,6 +1334,12 @@
     }
     .fg-icon-hover:hover .i-float {
       animation-name: fg-ico-float;
+    }
+    .fg-icon-hover:hover .i-beat {
+      animation-name: fg-ico-beat;
+    }
+    .fg-icon-hover:hover .i-slideb {
+      animation-name: fg-ico-slideb;
     }
   }
 }
@@ -1604,5 +1621,34 @@
   }
   22% {
     transform: translateY(-4px);
+  }
+}
+@keyframes fg-ico-beat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.18);
+  }
+  20% {
+    transform: scale(0.94);
+  }
+  30% {
+    transform: scale(1.1);
+  }
+}
+@keyframes fg-ico-slideb {
+  0%,
+  40%,
+  100% {
+    transform: translateX(0);
+  }
+  14% {
+    transform: translateX(-5px);
+  }
+  28% {
+    transform: translateX(2px);
   }
 }

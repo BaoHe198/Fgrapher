@@ -1,20 +1,14 @@
 "use client";
 
-import {
-  Bookmark,
-  Flag,
-  Link2,
-  QrCode,
-  Share2,
-  UserCheck,
-  UserPlus,
-} from "lucide-react";
+import { Flag, Link2, QrCode } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import Script from "next/script";
 import { startTransition, useEffect, useState } from "react";
 
+import { FeatureIcon } from "@/components/icons/feature-icons";
+import { NavMotionIcon } from "@/components/icons/nav-motion-icons";
 import { QrCodeDialog } from "@/components/profile/qr-code-dialog";
 import { ReportModal } from "@/components/modals/report-modal";
 import {
@@ -158,13 +152,17 @@ export function ProfileActions({
           aria-pressed={isFollowing}
           aria-label={isFollowing ? t("following") : t("follow")}
           title={isFollowing ? t("following") : t("follow")}
-          className={action}
+          className={cn(action, "fg-icon-hover", isFollowing && "fg-icon-on")}
         >
-          {isFollowing ? (
-            <UserCheck aria-hidden className="size-[18px]" />
-          ) : (
-            <UserPlus aria-hidden className="size-[18px]" />
-          )}
+          {/* A heart: an outline until followed, then filled, with a beat
+              as it fills. */}
+          <FeatureIcon
+            name="heart"
+            className={cn(
+              "size-[22px] [--fg-icon-stroke:3]",
+              !isFollowing && "[--fg-icon-accent:transparent]",
+            )}
+          />
           <span className="md:hidden">
             {isFollowing ? t("following") : t("follow")}
           </span>
@@ -178,14 +176,19 @@ export function ProfileActions({
           aria-pressed={isSaved}
           aria-label={isSaved ? t("removeFromSaved") : t("saveProfile")}
           title={isSaved ? t("removeFromSaved") : t("saveProfile")}
-          className={action}
+          className={cn(
+            action,
+            "fg-icon-hover",
+            isSaved && savePopped && "fg-icon-on",
+          )}
         >
-          <Bookmark
-            aria-hidden
+          {/* The site's own bookmark: an outline until saved, then filled
+              with the accent, and it pops as the save is made. */}
+          <NavMotionIcon
+            name="saved"
             className={cn(
-              "size-[18px]",
-              isSaved && "fill-current",
-              isSaved && savePopped && "animate-pop",
+              "size-[22px] [--fg-icon-stroke:3]",
+              !isSaved && "[--fg-icon-accent:transparent]",
             )}
           />
           <span className="md:hidden">{t("saveShort")}</span>
@@ -203,9 +206,12 @@ export function ProfileActions({
               type="button"
               aria-label={t("share")}
               title={t("share")}
-              className={action}
+              className={cn(action, "fg-icon-hover")}
             >
-              <Share2 aria-hidden className="size-[18px]" />
+              <FeatureIcon
+                name="share"
+                className="size-[22px] [--fg-icon-stroke:3]"
+              />
               <span className="md:hidden">{t("share")}</span>
             </button>
           }

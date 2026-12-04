@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 
 import { glint, MotionIcon } from "./motion-icon";
 
-// One icon per shooting style that has been drawn so far (sixteen of the
-// categories; the rest have none yet and show nothing). See motion-icon.tsx
-// for how they are drawn and when they move.
+// One icon per shooting style that has been drawn so far (the canvas's
+// sixteen, then COMMERCIAL and DOCUMENTARY so a photographer's and a
+// videographer's whole list has one; the rest have none yet and show
+// nothing). See motion-icon.tsx for how they are drawn and when they move.
 
 const DRAWINGS: Partial<Record<ProfileCategory, ReactNode>> = {
   // Two rings; the stone pops and glints.
@@ -239,7 +240,31 @@ const DRAWINGS: Partial<Record<ProfileCategory, ReactNode>> = {
       <circle className="i-dot" cx="24" cy="40" r="1.8" />
     </g>
   ),
+  // A megaphone; its sound blinks.
+  COMMERCIAL: (
+    <>
+      <path className="i-tint" d="M8 19.5h7.5l16.5-8.5v26l-16.5-8.5H8z" />
+      <path d="M12.5 28.5l2.5 9.5h5l-2.2-8.4" />
+      <path
+        className="i-line i-a i-blink"
+        d="M37 18.5c1.8 1.5 2.7 3.3 2.7 5.5s-.9 4-2.7 5.5"
+      />
+    </>
+  ),
+  // A page of notes; the line being written slides.
+  DOCUMENTARY: (
+    <>
+      <path className="i-tint" d="M11 6h17l9 9v27H11z" />
+      <path d="M28 6v9h9" />
+      <path d="M17 24h14M17 30h14" />
+      <path className="i-line i-a i-slide" d="M17 36h8" />
+    </>
+  ),
 };
+
+/** Whether a style has been drawn: a list reserves the icon's place only
+ *  when at least one of its rows will fill it. */
+export const hasStyleIcon = (category: ProfileCategory) => category in DRAWINGS;
 
 interface StyleIconProps {
   category: ProfileCategory;

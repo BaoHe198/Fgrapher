@@ -16,6 +16,7 @@ import {
 } from "@/components/browse/browse-photo-grid";
 import { BrowseSearchBar } from "@/components/browse/browse-search-bar";
 import { FilterSidebar } from "@/components/browse/filter-sidebar";
+import { FeatureIcon } from "@/components/icons/feature-icons";
 import { RoleRail } from "@/components/browse/role-rail";
 import {
   FilterParamsProvider,
@@ -477,8 +478,12 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
         >
           <h2
             id="browse-filters-heading"
-            className="text-heading-sm text-text-primary"
+            className="fg-icon-hover flex items-center gap-2 text-heading-sm text-text-primary"
           >
+            <FeatureIcon
+              name="filter"
+              className="size-6 [--fg-icon-bg:var(--bg-page)] [--fg-icon-stroke:3]"
+            />
             {t("v3.filters")}
           </h2>
           <FilterSidebar
