@@ -5,7 +5,8 @@ import { LocateFixed, Search, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { startTransition, useEffect, useState } from "react";
 
-import { ChipRail } from "@/components/browse/chip-rail";
+import { ChipRail, RAIL_ICON } from "@/components/browse/chip-rail";
+import { ServiceIcon } from "@/components/icons/service-icons";
 import { Button } from "@/components/ui/button";
 import { MultiDateCalendar } from "@/components/ui/multi-date-calendar";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -245,10 +246,15 @@ export function FmapFilterBar({
           })
         }
         items={[
-          { value: "", label: v2("allRoles") },
+          {
+            value: "",
+            label: v2("allRoles"),
+            icon: <ServiceIcon role={null} className={RAIL_ICON} />,
+          },
           ...FMAP_PROVIDER_ROLES.map((role) => ({
             value: role,
             label: railT(role),
+            icon: <ServiceIcon role={role} className={RAIL_ICON} />,
           })),
         ]}
       />

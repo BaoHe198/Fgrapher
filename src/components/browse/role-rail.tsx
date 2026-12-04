@@ -4,12 +4,17 @@ import type { Role } from "@prisma/client";
 import { useTranslations } from "next-intl";
 
 import { useSharedFilterParams } from "@/components/filters/filter-params-provider";
+import { ServiceIcon } from "@/components/icons/service-icons";
 
-import { ChipRail } from "./chip-rail";
+import { ChipRail, RAIL_ICON } from "./chip-rail";
 
-// Tìm kiếm F's role rail (Core MVP pass, 02/10/2026): "Tất cả" plus the six
-// roles as plain 44px chips - no thumbnails, no frame numbers. Styles live
-// in the filter sheet.
+const icon = (role: Role | null) => (
+  <ServiceIcon role={role} className={RAIL_ICON} />
+);
+
+// Tìm kiếm F's role rail: "Tất cả" plus the roles, each a tab with its
+// motion icon over its name (owner, 04/12/2026; plain chips before that).
+// Styles live in the filter sheet.
 export function RoleRail({ roles }: { roles: Role[] }) {
   const t = useTranslations("publicPages.browse.v3");
   const railT = useTranslations("publicPages.browse.v3.railRoles");
@@ -34,10 +39,11 @@ export function RoleRail({ roles }: { roles: Role[] }) {
       value={current}
       onPick={pick}
       items={[
-        { value: "", label: t("allRoles") },
+        { value: "", label: t("allRoles"), icon: icon(null) },
         ...roles.map((role) => ({
           value: role,
           label: railT(role as "STUDIO"),
+          icon: icon(role),
         })),
       ]}
     />

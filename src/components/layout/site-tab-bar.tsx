@@ -1,18 +1,14 @@
 "use client";
 
-import {
-  Bookmark,
-  Compass,
-  MessageCircle,
-  Search,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import {
+  NavMotionIcon,
+  type NavMotionIconName,
+} from "@/components/icons/nav-motion-icons";
 import { useMessaging } from "@/components/providers/messaging-provider";
 import { useUserRoles } from "@/hooks/use-user-roles";
 import { isSiteLinkActive } from "@/lib/site-nav";
@@ -26,7 +22,7 @@ import { cn } from "@/lib/utils";
 interface Tab {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: NavMotionIconName;
   badge?: number;
 }
 
@@ -65,21 +61,22 @@ function Bar({ pathname }: { pathname: string }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const own: Tab[] = isAuthenticated
+    ? [
+        {
+          href: "/dashboard/messages",
+          label: t("tabBar.messages"),
+          icon: "messages",
+          badge: messaging.unreadCount,
+        },
+        { href: "/dashboard", label: t("tabBar.account"), icon: "account" },
+      ]
+    : [{ href: "/login", label: t("tabBar.signin"), icon: "account" }];
   const tabs: Tab[] = [
-    { href: "/", label: t("tabBar.explore"), icon: Compass },
-    { href: "/browse", label: t("tabBar.search"), icon: Search },
-    { href: "/saved", label: t("tabBar.saved"), icon: Bookmark },
-    ...(isAuthenticated
-      ? [
-          {
-            href: "/dashboard/messages",
-            label: t("tabBar.messages"),
-            icon: MessageCircle,
-            badge: messaging.unreadCount,
-          },
-          { href: "/dashboard", label: t("tabBar.account"), icon: UserRound },
-        ]
-      : [{ href: "/login", label: t("tabBar.signin"), icon: UserRound }]),
+    { href: "/", label: t("tabBar.explore"), icon: "explore" },
+    { href: "/browse", label: t("tabBar.search"), icon: "search" },
+    { href: "/saved", label: t("tabBar.saved"), icon: "saved" },
+    ...own,
   ];
 
   return (
@@ -104,7 +101,6 @@ function Bar({ pathname }: { pathname: string }) {
         >
           {tabs.map((tab) => {
             const active = isSiteLinkActive(tab.href, pathname);
-            const Icon = tab.icon;
             return (
               <li key={tab.href} className="min-w-0">
                 <Link
@@ -112,15 +108,23 @@ function Bar({ pathname }: { pathname: string }) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "relative flex h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] leading-tight font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus",
-                    active ? "text-brand-primary" : "text-text-secondary",
+                    active
+                      ? "fg-icon-on text-brand-primary"
+                      : "text-text-secondary",
                   )}
                 >
                   <span className="relative">
-                    {/* The tab you are on is drawn a little heavier, the
-                        way Airbnb's is (2px against 1.5px). */}
-                    <Icon
-                      aria-hidden
-                      className={cn("size-6", active && "stroke-[2px]")}
+                    {/* The tab you are on is in full colour, and its icon
+                        moves once as the page arrives (the bar is keyed by
+                        page); the others sit back. The line is a little
+                        heavier than the drawing's own: 1.6px on screen at
+                        this size. */}
+                    <NavMotionIcon
+                      name={tab.icon}
+                      className={cn(
+                        "size-[26px] [--fg-icon-bg:var(--surface-card)] [--fg-icon-stroke:3] transition-opacity duration-[var(--fg-dur-150)]",
+                        !active && "opacity-65",
+                      )}
                     />
                     {tab.badge ? (
                       <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">

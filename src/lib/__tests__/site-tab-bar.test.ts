@@ -125,15 +125,26 @@ describe("icons are one weight whatever their size", () => {
     );
   });
 
-  it("both phone bars draw the marked tab at 2px and set no weight of their own", () => {
-    for (const path of [
-      "src/components/layout/site-tab-bar.tsx",
-      "src/components/layout/dashboard-sidebar.tsx",
-    ]) {
-      const source = code(path);
-      assert.match(source, /cn\("size-6", active && "stroke-\[2px\]"\)/, path);
-      assert.doesNotMatch(source, /strokeWidth=/, path);
-    }
+  it("the dashboard's phone bar draws the marked tab at 2px and sets no weight of its own", () => {
+    const source = code("src/components/layout/dashboard-sidebar.tsx");
+    assert.match(source, /cn\("size-6", active && "stroke-\[2px\]"\)/);
+    assert.doesNotMatch(source, /strokeWidth=/);
+  });
+
+  // Owner, 04/12/2026: the public bar has the motion icons instead. The tab
+  // you are on is told apart by colour and by moving once, not by weight.
+  it("the public bar draws the motion icons, the tab you are on in full colour", () => {
+    const source = code("src/components/layout/site-tab-bar.tsx");
+    assert.doesNotMatch(source, /lucide-react/);
+    assert.match(source, /<NavMotionIcon\s+name=\{tab\.icon\}/);
+    assert.match(
+      source,
+      /active\s*\?\s*"fg-icon-on text-brand-primary"\s*:\s*"text-text-secondary"/,
+      "fg-icon-on is what plays the icon's motion as the page arrives.",
+    );
+    assert.match(source, /!active && "opacity-65"/);
+    // The tint is mixed into what the icon sits on: the bar, not the page.
+    assert.match(source, /\[--fg-icon-bg:var\(--surface-card\)\]/);
   });
 });
 
