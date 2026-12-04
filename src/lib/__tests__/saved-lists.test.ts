@@ -231,6 +231,27 @@ describe("recently viewed, kept in the browser", () => {
   it("can be cleared by the visitor", () => {
     assert.match(row, /clearRecentlyViewed\(\);/);
   });
+
+  it("is told to the visitor on the privacy page, under a policy version of its own", () => {
+    const privacy = code("src/app/(public)/privacy/page.tsx");
+    // One line of text, however the source wraps it.
+    const section = privacy
+      .slice(privacy.indexOf('id="da-xem-gan-day"'))
+      .replace(/\s+/g, " ");
+    assert.ok(section.length < privacy.length, "no section for it");
+    // The number in the text is the one the code keeps to.
+    assert.match(section, /\{RECENTLY_VIEWED_MAX\} hồ sơ/);
+    // Where it is kept, what is sent, and how to remove it.
+    assert.match(section, /trong trình duyệt bạn đang dùng/);
+    assert.match(section, /gửi tên các hồ sơ đó lên máy chủ/);
+    assert.match(section, /nút “Xóa”/);
+    // The route it describes reads no account and writes nothing.
+    assert.doesNotMatch(cards, /auth\(|requireAuth|db\./);
+    // New text, new version: an answer given under the old one is asked again.
+    const constants = code("src/lib/constants/index.ts");
+    const version = /CURRENT_POLICY_VERSION = "([^"]+)"/.exec(constants)?.[1];
+    assert.ok(version && version > "2026-12-04", `still ${version}`);
+  });
 });
 
 describe("a list shared by link", () => {
@@ -337,7 +358,7 @@ describe("the photos on an artist card", () => {
 
   it("the arrows sit beside the card's link, never inside it", () => {
     const arrows = card.indexOf("<CardPhotoArrows");
-    const link = card.indexOf("<Link");
+    const link = card.indexOf("<ProfileCardLink");
     assert.ok(arrows > 0 && arrows < link);
     assert.ok(card.indexOf("<CardPhotoStrip") > link);
   });

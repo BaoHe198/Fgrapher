@@ -5961,6 +5961,10 @@
       "nextPhoto": "Next photo",
       "viewPhoto": "View photo {index}"
     },
+    "profileCardLink": {
+      "newTab": "(opens in a new tab)",
+      "labelNewTab": "{label} (opens in a new tab)"
+    },
     "modelSafetyNotice": {
       "title": "Before you book",
       "body": "Meet in public or at a registered studio for a first shoot, and let someone know where you'll be. Fgrapher never asks for payment outside the platform — report anything that feels off."

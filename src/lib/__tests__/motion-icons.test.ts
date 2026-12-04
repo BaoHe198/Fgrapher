@@ -217,7 +217,7 @@ describe("where the motion icons are", () => {
 describe("the motion icons on a computer", () => {
   const nav = code("src/components/layout/web-nav.tsx");
 
-  it("the eleven canvas icons left over are drawn, and the five the menu needed", () => {
+  it("the eleven canvas icons left over are drawn, the five the menu needed, the six the dashboard needed", () => {
     assert.deepEqual(drawn("feature-icons.tsx"), [
       "bell",
       "calendar",
@@ -235,6 +235,12 @@ describe("the motion icons on a computer", () => {
       "globe",
       "card",
       "board",
+      "home",
+      "jobs",
+      "admin",
+      "requests",
+      "add",
+      "orders",
     ]);
   });
 
@@ -354,5 +360,97 @@ describe("the motion icons on a computer", () => {
     assert.match(actions, /!isFollowing && "\[--fg-icon-accent:transparent\]"/);
     // It pops as the save is made, not each time the page opens.
     assert.match(actions, /isSaved && savePopped && "fg-icon-on"/);
+  });
+});
+
+// Owner, 04/12/2026 ("oke approve hết", to "mở rộng sang bảng điều khiển,
+// trang bảng giá và cài đặt vai trò?"): the last three places that still drew
+// a library's icons for the same things the rest of the site draws its own.
+describe("the motion icons in the dashboard, on the pricing page and in role settings", () => {
+  const icons = code("src/components/layout/nav-icons.tsx");
+  const sidebar = code("src/components/layout/dashboard-sidebar.tsx");
+
+  it("every item of the dashboard's menu has a drawing of the site's own", () => {
+    const model = code("src/lib/dashboard-nav.ts");
+    const names = [
+      ...model
+        .slice(model.indexOf("export type NavIcon ="))
+        .split(";")[0]
+        .matchAll(/"([a-zA-Z]+)"/g),
+    ].map((m) => m[1]);
+    assert.ok(names.length >= 17, `only ${names.length} menu icons found`);
+    for (const name of names) {
+      assert.match(
+        icons,
+        new RegExp(
+          `\\b${name}: \\(c\\) => <(FeatureIcon|NavMotionIcon|ServiceIcon) `,
+        ),
+        name,
+      );
+    }
+    assert.doesNotMatch(icons, /lucide-react/);
+    assert.doesNotMatch(icons, /"use client"/);
+  });
+
+  it("a place has one icon wherever it is offered", () => {
+    // The dashboard's rows against the header's menu and the phone's bar.
+    assert.match(icons, /messages: \(c\) => <NavMotionIcon name="messages"/);
+    assert.match(icons, /saved: \(c\) => <NavMotionIcon name="saved"/);
+    assert.match(icons, /settings: \(c\) => <FeatureIcon name="settings"/);
+    assert.match(icons, /moodboard: \(c\) => <FeatureIcon name="board"/);
+    assert.match(icons, /notifications: \(c\) => <FeatureIcon name="bell"/);
+    assert.match(icons, /places: \(c\) => <FeatureIcon name="place"/);
+    assert.match(icons, /shop: \(c\) => <ServiceIcon role="CAMERA_SHOP"/);
+  });
+
+  it("a row's icon moves under the mouse, and once on the page you are on", () => {
+    assert.match(sidebar, /"group\/row fg-icon-hover flex min-h-11/);
+    assert.match(
+      sidebar,
+      /"fg-icon-on bg-success-bg text-brand-primary \[--fg-icon-bg:var\(--success-bg\)\]"/,
+      "The pale parts are mixed from the row's own green, not the page.",
+    );
+    assert.match(sidebar, /hover:\[--fg-icon-bg:var\(--bg-sunken\)\]/);
+    assert.match(
+      sidebar,
+      /!active && "opacity-70 group-hover\/row:opacity-100"/,
+    );
+    // The desktop menu sits on the page, the phone's sheet on a card.
+    assert.equal((sidebar.match(/surface="page"/g) ?? []).length, 2);
+    assert.equal((sidebar.match(/surface="card"/g) ?? []).length, 1);
+  });
+
+  it("'Tiện ích khác' lists the same drawings", () => {
+    const more = code("src/app/(dashboard)/dashboard/more/page.tsx");
+    assert.match(more, /<DashboardNavIcon\s+icon=\{item\.icon\}/);
+    assert.match(more, /fg-icon-hover flex min-h-14/);
+    // ChevronRight, the row's arrow, is a utility and stays a line icon.
+    assert.doesNotMatch(more, /NAV_ICON_COMPONENTS/);
+  });
+
+  it("the pricing page shows each group by its service's icon", () => {
+    const pricing = code("src/app/(public)/pricing/page.tsx");
+    assert.match(pricing, /<ServiceIcon role=\{key\} className="size-8" \/>/);
+    assert.match(pricing, /\[--fg-icon-bg:var\(--bg-sunken\)\]/);
+    assert.match(pricing, /import \{ Plus \} from "lucide-react";/);
+    assert.doesNotMatch(pricing, /ROLE_ICONS/);
+  });
+
+  it("role settings shows each role by the same icon, the customer and the admin by their own", () => {
+    const roles = code(
+      "src/app/(dashboard)/dashboard/settings/roles/roles-settings.tsx",
+    );
+    assert.match(roles, /import \{ Loader2 \} from "lucide-react";/);
+    assert.doesNotMatch(roles, /ROLE_ICONS/);
+    assert.match(
+      roles,
+      /if \(role === "CUSTOMER"\)\s+return <NavMotionIcon name="account"/,
+    );
+    assert.match(
+      roles,
+      /if \(role === "ADMIN"\) return <FeatureIcon name="admin"/,
+    );
+    assert.match(roles, /return <ServiceIcon role=\{role\}/);
+    assert.equal((roles.match(/<RoleIcon role=/g) ?? []).length, 3);
   });
 });

@@ -171,7 +171,7 @@ export default async function LandingPage({
     <>
       <HomeFilter>
         <section className="border-b border-border-subtle bg-bg-page pt-6 pb-8 max-md:pt-4 max-md:pb-6">
-          <div className="mx-auto max-w-[1440px] px-8 max-md:px-5">
+          <div className="mx-auto max-w-[1440px] px-8 xl:px-12 max-md:px-5">
             {/* The page opens on the search, as Airbnb's does, but under a
               headline (01/12/2026): Airbnb can skip one because everyone
               knows what it is. A first-time visitor here saw role icons and

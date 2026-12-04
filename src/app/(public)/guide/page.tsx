@@ -28,7 +28,7 @@ export default async function GuidePage() {
   const t = await getTranslations("publicPages.guide");
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 xl:px-12">
       <div className="max-w-3xl">
         <h1 className="text-display-md text-text-primary">{t("title")}</h1>
         <p className="mt-2 text-body-lg text-text-secondary">{t("subtitle")}</p>

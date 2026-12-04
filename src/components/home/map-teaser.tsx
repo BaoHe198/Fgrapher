@@ -36,7 +36,7 @@ export async function MapTeaser({ artists }: { artists: TeaserArtist[] }) {
   const t = await getTranslations("home.map");
   const [first] = artists;
   return (
-    <section className="mx-auto grid max-w-[1440px] grid-cols-[5fr_7fr] items-center gap-12 px-8 pt-20 max-lg:grid-cols-1 max-lg:gap-8 max-md:hidden">
+    <section className="mx-auto grid max-w-[1440px] grid-cols-[5fr_7fr] items-center gap-12 px-8 xl:px-12 pt-20 max-lg:grid-cols-1 max-lg:gap-8 max-md:hidden">
       <div className="flex flex-col gap-4">
         <span className="font-mono text-meta tracking-[0.14em] text-text-tertiary uppercase">
           {t("eyebrow")}

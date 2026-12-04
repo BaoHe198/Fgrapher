@@ -141,7 +141,7 @@ export function BrowseRequestsClient({
   );
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pt-8 pb-[72px] sm:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 pt-8 pb-[72px] sm:px-8 xl:px-12">
       {/* Heading and the "post" action first: this page had no way to post
           a request at all, and on a phone the filter card sat above the
           heading. */}

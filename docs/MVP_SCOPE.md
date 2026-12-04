@@ -56,9 +56,11 @@ migration phá huỷ. Server phải chặn tạo mới và bề mặt công khai
   của đường liên kết) và bị xoá khi xoá tài khoản.
 - "Đã xem gần đây" (thêm 03/12/2026): tối đa 12 hồ sơ vừa mở, chỉ lưu trong
   trình duyệt của người xem (`localStorage`, khoá `fg-recently-viewed`),
-  không lưu trên máy chủ và không cần tài khoản; người xem tự xoá được. Chưa
-  được nêu trong chính sách quyền riêng tư/cookie: cần chủ dự án hoặc luật sư
-  quyết định có thêm một dòng hay không.
+  không lưu trên máy chủ và không cần tài khoản; người xem tự xoá được. Đã
+  được nêu ở mục 12 của trang Chính sách bảo mật (`/privacy#da-xem-gan-day`,
+  chủ dự án duyệt 04/12/2026); phiên bản chính sách vì thế lên
+  `2026-12-04-v2`, nên thông báo cookie hỏi lại mọi người một lần. Đoạn văn
+  này, như cả trang, vẫn chờ luật sư rà soát.
 - "Bảng ý tưởng" (thêm 16/11/2026): khách đã đăng nhập ghim từng tấm ảnh
   portfolio vào bảng riêng (`SavedMedia`, bảng `saved_media`, tối đa 200
   ảnh mỗi tài khoản), xem tại `/moodboard`, rồi gửi cho nghệ sĩ bằng tin

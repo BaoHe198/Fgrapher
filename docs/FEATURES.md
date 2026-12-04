@@ -256,7 +256,13 @@ Bốn việc làm theo cách của Airbnb, cùng một đợt:
 - **Đã xem gần đây**: hàng cuối cùng ở trang chủ và cuối trang Đã lưu, kèm nút
   "Xóa" (`components/home/recently-viewed-row.tsx`, `lib/recently-viewed.ts`).
   Trình duyệt gửi các tên tài khoản tới `GET /api/search/cards` để lấy thẻ
-  mới nhất; máy chủ không lưu gì.
+  mới nhất; máy chủ không lưu gì. Người xem được báo ở mục 12 của trang Chính
+  sách bảo mật (`/privacy#da-xem-gan-day`).
+
+Thêm ngày 04/12/2026, cũng theo Airbnb: **trên máy tính, thẻ nghệ sĩ mở hồ sơ ở
+tab mới** (`components/cards/profile-card-link.tsx`), để danh sách đang so sánh
+ở nguyên chỗ cũ; trên điện thoại và máy tính bảng vẫn mở tại chỗ. Hồ sơ mở
+theo cách này vẫn vào "Đã xem gần đây", và hàng đó ở tab cũ tự cập nhật.
 
 **Fmap** (`/fmap`) là cách tìm thứ hai, trên bản đồ: khách chọn khu vực (GPS, tỉnh/thành
 hoặc kéo bản đồ), một hoặc nhiều ngày (tối đa 7, lịch tháng `MultiDateCalendar`), giờ,

@@ -85,7 +85,7 @@ export function Darkroom() {
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_72%_40%,rgb(200_32_20_/_0.5),transparent_70%)]"
       />
-      <div className="relative mx-auto grid max-w-[1440px] items-center gap-12 px-8 py-20 max-lg:grid-cols-1 max-md:gap-8 max-md:px-5 max-md:py-12 lg:grid-cols-[5fr_7fr]">
+      <div className="relative mx-auto grid max-w-[1440px] items-center gap-12 px-8 xl:px-12 py-20 max-lg:grid-cols-1 max-md:gap-8 max-md:px-5 max-md:py-12 lg:grid-cols-[5fr_7fr]">
         <div className="flex flex-col gap-4">
           <span className="font-mono text-meta tracking-[0.14em] text-[#ff8a7a] uppercase">
             {t("eyebrow")}

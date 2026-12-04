@@ -17,7 +17,7 @@ export async function PlacesTeaser({ places }: { places: PlaceCardData[] }) {
       aria-labelledby="home-places"
       className="border-b border-border-subtle bg-bg-page py-12 max-md:py-8"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-8 max-md:px-5">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-8 xl:px-12 max-md:px-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex max-w-2xl flex-col gap-1.5">
             <h2 id="home-places" className="text-heading-xl text-text-primary">

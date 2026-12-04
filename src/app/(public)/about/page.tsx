@@ -137,7 +137,7 @@ export default async function AboutPage() {
         <section
           id="hai-loi-di"
           aria-labelledby="about-paths"
-          className="mx-auto flex max-w-7xl scroll-mt-24 flex-col gap-8 px-5 py-[clamp(56px,7vw,96px)] sm:px-8"
+          className="mx-auto flex max-w-7xl scroll-mt-24 flex-col gap-8 px-5 py-[clamp(56px,7vw,96px)] sm:px-8 xl:px-12"
         >
           <SectionTitle id="about-paths" eyebrow={t("paths.eyebrow")}>
             {t("paths.title")}
@@ -200,7 +200,7 @@ export default async function AboutPage() {
 
         <section
           aria-labelledby="about-trust"
-          className="mx-auto flex max-w-7xl flex-col gap-8 px-5 pb-[clamp(56px,7vw,96px)] sm:px-8"
+          className="mx-auto flex max-w-7xl flex-col gap-8 px-5 pb-[clamp(56px,7vw,96px)] sm:px-8 xl:px-12"
         >
           <SectionTitle id="about-trust" eyebrow={t("trust.eyebrow")}>
             {t("trust.title")}
@@ -235,7 +235,7 @@ export default async function AboutPage() {
 
         <section
           aria-labelledby="about-stats"
-          className="mx-auto max-w-7xl px-5 pb-[clamp(56px,7vw,96px)] sm:px-8"
+          className="mx-auto max-w-7xl px-5 pb-[clamp(56px,7vw,96px)] sm:px-8 xl:px-12"
         >
           <div className="flex flex-col gap-5 rounded-[var(--fg-radius-lg)] bg-bg-sunken p-[clamp(24px,4vw,48px)] md:flex-row md:items-end md:justify-between">
             <div className="flex max-w-2xl flex-col gap-3">
@@ -264,7 +264,7 @@ export default async function AboutPage() {
 
         <section
           aria-labelledby="about-faq"
-          className="mx-auto grid max-w-7xl gap-10 px-5 pb-[clamp(56px,7vw,112px)] sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+          className="mx-auto grid max-w-7xl gap-10 px-5 pb-[clamp(56px,7vw,112px)] sm:px-8 xl:px-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
         >
           <div className="flex flex-col gap-6">
             <SectionTitle id="about-faq" eyebrow={t("faq.eyebrow")}>

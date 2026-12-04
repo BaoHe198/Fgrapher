@@ -211,12 +211,12 @@ describe("the bookmark on a card", () => {
     it(`${path} puts it beside the card's link, never inside`, () => {
       const source = code(path);
       const button = source.indexOf("<SaveProfileButton");
-      const link = source.indexOf("<Link", button);
+      const link = source.indexOf("<ProfileCardLink", button);
       assert.ok(button > 0, "no save button");
       // A button in a link is invalid, and a press would open the profile.
       assert.ok(link > button, "the button must come before the link opens");
       assert.equal(
-        source.slice(button, link).includes("</Link>"),
+        /<\/(ProfileCard)?Link>/.test(source.slice(button, link)),
         false,
         "the button sits inside an earlier link",
       );
@@ -287,7 +287,7 @@ describe("the bookmark on the other artist cards", () => {
   it("the landing page's card puts it beside the link and is told which profile", () => {
     const card = code("src/components/cards/artist-card.tsx");
     const button = card.indexOf("<SaveProfileButton");
-    const link = card.indexOf("<Link", button);
+    const link = card.indexOf("<ProfileCardLink", button);
     assert.ok(
       button > 0 && link > button,
       "the button must sit before the link",

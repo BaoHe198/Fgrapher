@@ -1,19 +1,10 @@
 import type { Role } from "@prisma/client";
-import {
-  Building2,
-  Camera,
-  type LucideIcon,
-  Palette,
-  Plus,
-  Shirt,
-  ShoppingBag,
-  Sparkles,
-  Video,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { ServiceIcon } from "@/components/icons/service-icons";
 import { Button } from "@/components/ui/button";
 import { DISCOVERABLE_ROLES } from "@/lib/constants";
 import { features } from "@/lib/features";
@@ -22,15 +13,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("publicPages.pricing");
   return { title: t("pageTitle") };
 }
-
-const ROLE_ICONS: Partial<Record<Role, LucideIcon>> = {
-  PHOTOGRAPHER: Camera,
-  VIDEOGRAPHER: Video,
-  MAKEUP_ARTIST: Palette,
-  STUDIO: Building2,
-  MODEL: Sparkles,
-  COSTUME_SHOP: Shirt,
-};
 
 const BENEFITS = [
   "profile",
@@ -62,17 +44,12 @@ export default async function PricingPage() {
   const faq: string[] = [...FAQ];
   if (features.marketplaceEnabled) faq.push("market");
 
-  const groups = DISCOVERABLE_ROLES.map((role) => ({
-    key: role,
-    label: roleT(role as "STUDIO"),
-    Icon: ROLE_ICONS[role] ?? Camera,
-  }));
+  // Each group under the icon the search and the home page show it by.
+  const groups: { key: Role; label: string }[] = DISCOVERABLE_ROLES.map(
+    (role) => ({ key: role, label: roleT(role as "STUDIO") }),
+  );
   if (features.marketplaceEnabled) {
-    groups.push({
-      key: "CAMERA_SHOP",
-      label: t("sellerGroup"),
-      Icon: ShoppingBag,
-    });
+    groups.push({ key: "CAMERA_SHOP", label: t("sellerGroup") });
   }
 
   return (
@@ -148,16 +125,13 @@ export default async function PricingPage() {
           {t("groupsLead")}
         </p>
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,160px),1fr))] gap-3">
-          {groups.map(({ key, label, Icon }) => (
+          {groups.map(({ key, label }) => (
             <li
               key={key}
-              className="flex items-center gap-3 rounded-[var(--fg-radius-md)] border border-border-subtle bg-bg-surface p-2"
+              className="fg-icon-hover flex items-center gap-3 rounded-[var(--fg-radius-md)] border border-border-subtle bg-bg-surface p-2"
             >
-              <span
-                aria-hidden
-                className="grid size-12 shrink-0 place-items-center rounded-[var(--fg-radius-sm)] bg-bg-sunken text-text-secondary"
-              >
-                <Icon className="size-5" />
+              <span className="grid size-12 shrink-0 place-items-center rounded-[var(--fg-radius-sm)] bg-bg-sunken [--fg-icon-bg:var(--bg-sunken)]">
+                <ServiceIcon role={key} className="size-8" />
               </span>
               <span className="text-body-sm font-semibold text-text-primary">
                 {label}

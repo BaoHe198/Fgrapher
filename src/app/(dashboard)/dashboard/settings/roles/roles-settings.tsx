@@ -1,24 +1,16 @@
 "use client";
 
 import type { Role, VerificationStatus } from "@prisma/client";
-import {
-  Camera,
-  Loader2,
-  Palette,
-  ShoppingBag,
-  Sparkles,
-  User,
-  Video,
-  Building2,
-  Shirt,
-  type LucideIcon,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import { FeatureIcon } from "@/components/icons/feature-icons";
+import { NavMotionIcon } from "@/components/icons/nav-motion-icons";
+import { ServiceIcon } from "@/components/icons/service-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -34,6 +26,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { PAID_ROLES, SELLER_ROLES } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 interface VerificationInfo {
   role: Role;
@@ -70,17 +63,18 @@ const ROLE_DESCRIPTION_KEY: Record<Role, string> = {
   ADMIN: "customer",
 };
 
-const ROLE_ICONS: Record<Role, LucideIcon> = {
-  PHOTOGRAPHER: Camera,
-  VIDEOGRAPHER: Video,
-  MAKEUP_ARTIST: Palette,
-  STUDIO: Building2,
-  CAMERA_SHOP: ShoppingBag,
-  COSTUME_SHOP: Shirt,
-  MODEL: Sparkles,
-  CUSTOMER: User,
-  ADMIN: User,
-};
+// A role under the icon the rest of the site shows it by; the two that
+// are not services get the account's and the admin's own.
+function RoleIcon({ role, className }: { role: Role; className?: string }) {
+  const icon = cn(
+    "size-7 shrink-0 [--fg-icon-bg:var(--surface-card)]",
+    className,
+  );
+  if (role === "CUSTOMER")
+    return <NavMotionIcon name="account" className={icon} />;
+  if (role === "ADMIN") return <FeatureIcon name="admin" className={icon} />;
+  return <ServiceIcon role={role} className={icon} />;
+}
 
 export function RolesSettings({
   currentRoles,
@@ -259,9 +253,9 @@ export function RolesSettings({
           {t("yourRoles")}
         </span>
 
-        <Card className="flex flex-row items-center justify-between">
+        <Card className="fg-icon-hover flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
-            <User className="size-5 text-text-tertiary" />
+            <RoleIcon role="CUSTOMER" />
             <div>
               <p className="text-body-md font-semibold! text-text-primary">
                 {t("customer")}
@@ -275,7 +269,6 @@ export function RolesSettings({
         </Card>
 
         {activeRoles.map((role) => {
-          const Icon = ROLE_ICONS[role];
           const verification = verificationByRole.get(role);
           const verificationBadge = verification
             ? {
@@ -292,10 +285,10 @@ export function RolesSettings({
           const isRemoving = removingRole === role;
 
           return (
-            <Card key={role} className="flex flex-col gap-3">
+            <Card key={role} className="fg-icon-hover flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Icon className="size-5 text-text-tertiary" />
+                  <RoleIcon role={role} />
                   <p className="text-body-md font-semibold! text-text-primary">
                     {roleT(role)}
                   </p>
@@ -390,14 +383,16 @@ export function RolesSettings({
               what any role does. One line each now, with its description, and
               a quieter button. */}
           {availableRoles.map((role) => {
-            const Icon = ROLE_ICONS[role];
             const isActivating = activatingRole === role;
             return (
               // The button sits beside the name, not beside the whole
               // block, so the description gets the full width on phones
               // instead of wrapping into a narrow column next to it.
-              <Card key={role} className="flex-row items-start gap-3">
-                <Icon className="mt-1.5 size-5 shrink-0 text-text-tertiary" />
+              <Card
+                key={role}
+                className="fg-icon-hover flex-row items-start gap-3"
+              >
+                <RoleIcon role={role} className="mt-0.5" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="flex items-center justify-between gap-3">
                     <p className="min-w-0 text-body-md font-semibold! text-text-primary">

@@ -74,7 +74,7 @@ export default async function ProvincePlacesPage({
   const values = { province: province.name, count: province.count };
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-8 xl:px-12 sm:py-12">
       <script
         {...jsonLdScriptProps({
           "@context": "https://schema.org",

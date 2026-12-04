@@ -1,6 +1,6 @@
 import { ImageIcon, Star } from "lucide-react";
-import Link from "next/link";
 
+import { ProfileCardLink } from "@/components/cards/profile-card-link";
 import { SaveProfileButton } from "@/components/profile/save-profile-button";
 
 import { CardPhotoArrows, CardPhotoStrip } from "./card-photos";
@@ -95,8 +95,8 @@ export function BrowseArtistCard({
         />
       ) : null}
       {photos.length > 1 ? <CardPhotoArrows count={photos.length} /> : null}
-      <Link
-        href={`/profile/${artist.username}`}
+      <ProfileCardLink
+        username={artist.username}
         aria-label={labels.aria}
         data-shutter
         className="focus-ring flex min-w-0 flex-col gap-2.5 rounded-[var(--fg-radius-xl)] text-text-primary"
@@ -159,7 +159,7 @@ export function BrowseArtistCard({
             ) : null}
           </span>
         </span>
-      </Link>
+      </ProfileCardLink>
     </div>
   );
 }

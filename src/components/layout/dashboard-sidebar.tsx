@@ -1,12 +1,11 @@
 "use client";
 
-import { MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { NAV_ICON_COMPONENTS } from "@/components/layout/nav-icons";
+import { DashboardNavIcon } from "@/components/layout/nav-icons";
 import { useMessaging } from "@/components/providers/messaging-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,26 +23,32 @@ import {
 } from "@/lib/dashboard-nav";
 import { cn } from "@/lib/utils";
 
-const NAV_ICONS = NAV_ICON_COMPONENTS;
-
 function useNav(marketplaceEnabled: boolean) {
   const { roles } = useUserRoles();
   return dashboardNav({ roles, marketplaceEnabled });
 }
 
+// What a row's icon is drawn on, which its pale parts are mixed from: the
+// page behind the desktop menu, the card of the phone's "Thêm" sheet.
+const ROW_SURFACE = {
+  page: "[--fg-icon-bg:var(--bg-page)]",
+  card: "[--fg-icon-bg:var(--surface-card)]",
+} as const;
+
 function NavLink({
   item,
   pathname,
   unread,
+  surface,
   onNavigate,
 }: {
   item: DashboardNavItem;
   pathname: string;
   unread: number;
+  surface: keyof typeof ROW_SURFACE;
   onNavigate?: () => void;
 }) {
   const t = useTranslations("sharedComponents.dashboardNav.items");
-  const Icon = NAV_ICONS[item.icon];
   const active = isNavItemActive(item, pathname);
   const badge = item.badge === "messages" ? unread : 0;
   return (
@@ -52,13 +57,24 @@ function NavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center gap-2.5 rounded-[var(--fg-radius-sm)] px-3 py-2.5 text-body-md font-semibold! transition-colors duration-150",
+        "group/row fg-icon-hover flex min-h-11 items-center gap-2.5 rounded-[var(--fg-radius-sm)] px-3 py-2.5 text-body-md font-semibold! transition-colors duration-150",
+        // The page you are on: its icon in full colour, moving once as
+        // the page arrives. The others sit back until the mouse is on them.
         active
-          ? "bg-success-bg text-brand-primary"
-          : "text-text-secondary hover:bg-bg-sunken",
+          ? "fg-icon-on bg-success-bg text-brand-primary [--fg-icon-bg:var(--success-bg)]"
+          : cn(
+              "text-text-secondary hover:bg-bg-sunken hover:[--fg-icon-bg:var(--bg-sunken)]",
+              ROW_SURFACE[surface],
+            ),
       )}
     >
-      <Icon aria-hidden className="size-[18px] shrink-0" />
+      <DashboardNavIcon
+        icon={item.icon}
+        className={cn(
+          "size-[22px] shrink-0 transition-opacity duration-[var(--fg-dur-150)] [--fg-icon-stroke:3]",
+          !active && "opacity-70 group-hover/row:opacity-100",
+        )}
+      />
       <span className="min-w-0 flex-1">{t(item.label)}</span>
       {badge ? (
         <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 text-sm font-bold text-text-on-brand">
@@ -104,6 +120,7 @@ export function DashboardSidebar({
           item={item}
           pathname={pathname}
           unread={unread}
+          surface="page"
         />
       ))}
       <div aria-hidden className="my-2 h-px bg-border-subtle" />
@@ -113,6 +130,7 @@ export function DashboardSidebar({
           item={item}
           pathname={pathname}
           unread={unread}
+          surface="page"
         />
       ))}
 
@@ -140,6 +158,10 @@ export function DashboardSidebar({
     </nav>
   );
 }
+
+// The size and line of the public pages' bar: 1.6px on screen at 26px.
+const TAB_ICON =
+  "size-[26px] [--fg-icon-bg:var(--surface-card)] [--fg-icon-stroke:3] transition-opacity duration-[var(--fg-dur-150)]";
 
 /**
  * The phone menu: a bar along the bottom edge, where the thumb is, with the
@@ -179,7 +201,6 @@ export function DashboardTabBar({
       >
         <ul className="mx-auto grid max-w-xl grid-cols-5">
           {tabs.map((item) => {
-            const Icon = NAV_ICONS[item.icon];
             const active = isNavItemActive(item, pathname);
             const badge = item.badge === "messages" ? unread : 0;
             return (
@@ -189,16 +210,18 @@ export function DashboardTabBar({
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus relative flex h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] leading-tight font-semibold",
-                    active ? "text-brand-primary" : "text-text-tertiary",
+                    active
+                      ? "fg-icon-on text-brand-primary"
+                      : "text-text-tertiary",
                   )}
                 >
                   <span className="relative">
-                    {/* One weight for every icon on the site, and the tab
-                        you are on a little heavier (globals.css; the public
-                        pages' bar, site-tab-bar.tsx, draws the same). */}
-                    <Icon
-                      aria-hidden
-                      className={cn("size-6", active && "stroke-[2px]")}
+                    {/* As on the public pages' bar (site-tab-bar.tsx): the
+                        tab you are on in full colour, moving once as the
+                        page arrives; the others sit back. */}
+                    <DashboardNavIcon
+                      icon={item.icon}
+                      className={cn(TAB_ICON, !active && "opacity-65")}
                     />
                     {badge ? (
                       <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
@@ -222,10 +245,15 @@ export function DashboardTabBar({
               onClick={() => setOpen(true)}
               className={cn(
                 "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus flex h-16 w-full flex-col items-center justify-center gap-1 px-1 text-[11px] leading-tight font-semibold",
-                moreActive ? "text-brand-primary" : "text-text-tertiary",
+                moreActive
+                  ? "fg-icon-on text-brand-primary"
+                  : "text-text-tertiary",
               )}
             >
-              <MoreHorizontal aria-hidden className="size-6" />
+              <DashboardNavIcon
+                icon="more"
+                className={cn(TAB_ICON, !moreActive && "opacity-65")}
+              />
               <span>{t("moreTab")}</span>
             </button>
           </li>
@@ -248,6 +276,7 @@ export function DashboardTabBar({
                   item={item}
                   pathname={pathname}
                   unread={unread}
+                  surface="card"
                   onNavigate={() => setOpen(false)}
                 />
               ))}

@@ -81,7 +81,7 @@ export async function TrustSection({
   // the page's second-loudest block instead of three grey slots.
   return (
     <section className="mt-20 bg-green-900 text-gold-50 max-md:mt-12">
-      <div className="mx-auto max-w-[1440px] px-8 py-16 max-md:px-5 max-md:py-10">
+      <div className="mx-auto max-w-[1440px] px-8 xl:px-12 py-16 max-md:px-5 max-md:py-10">
         <RiseOnView>
           <h2 className="mb-8 max-w-[18ch] text-display-lg text-gold-50 max-md:mb-6 max-md:text-display-md">
             {t("title")}

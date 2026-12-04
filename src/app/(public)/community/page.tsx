@@ -125,7 +125,7 @@ export default async function CommunityPage() {
 
   return (
     <div className="min-h-screen bg-bg-page text-text-primary">
-      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-8 xl:px-12 sm:py-10">
         {/* No intro block (owner, 10/10/2026): the feed explains itself. */}
         <h1 className="sr-only">{t("heading")}</h1>
         <CommunityFeed viewerId={session?.user?.id ?? null} rail={rail} />

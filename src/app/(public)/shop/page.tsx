@@ -104,7 +104,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   ].filter(Boolean).length;
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pt-[clamp(28px,4vw,56px)] pb-[72px] sm:px-8">
+    <div className="mx-auto max-w-[1440px] px-4 pt-[clamp(28px,4vw,56px)] pb-[72px] sm:px-8 xl:px-12">
       <FilterParamsProvider>
         {/* No intro block (owner, 10/10/2026): the categories and listings
             explain themselves. */}

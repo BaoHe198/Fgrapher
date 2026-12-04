@@ -3,6 +3,7 @@
 import { BadgeCheck, CalendarCheck, MapPin, Star, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { ProfileCardLink } from "@/components/cards/profile-card-link";
 import { SaveProfileButton } from "@/components/profile/save-profile-button";
 import { serviceKindsForRole } from "@/lib/constants/service-matrix";
 import Link from "next/link";
@@ -210,15 +211,15 @@ export function FmapProviderPreviewCard({
 
             <div className="mt-4 grid grid-cols-2 gap-2">
               {preview.username ? (
-                <Link
-                  href={`/profile/${preview.username}`}
+                <ProfileCardLink
+                  username={preview.username}
                   className={cn(
                     buttonVariants({ variant: "secondary", size: "md" }),
                     "w-full",
                   )}
                 >
                   {t("preview.viewProfile")}
-                </Link>
+                </ProfileCardLink>
               ) : (
                 <span />
               )}

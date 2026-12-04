@@ -127,7 +127,7 @@ export default async function RequestsPage() {
         aria-labelledby="rq-steps"
         className="border-b border-border-subtle bg-bg-surface"
       >
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-[clamp(32px,5vw,64px)] sm:px-8">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-[clamp(32px,5vw,64px)] sm:px-8 xl:px-12">
           <h2 id="rq-steps" className="text-heading-lg text-text-primary">
             {t("steps.title")}
           </h2>
@@ -166,7 +166,7 @@ export default async function RequestsPage() {
       ) : teasers.length > 0 ? (
         <section
           aria-labelledby="rq-recent"
-          className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 pt-[clamp(40px,5vw,72px)] sm:px-8"
+          className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 pt-[clamp(40px,5vw,72px)] sm:px-8 xl:px-12"
         >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 id="rq-recent" className="text-heading-lg text-text-primary">
@@ -204,7 +204,7 @@ export default async function RequestsPage() {
       ) : null}
 
       {isAuthenticated ? null : (
-        <section className="mx-auto max-w-[1440px] px-5 py-[clamp(40px,5vw,72px)] sm:px-8">
+        <section className="mx-auto max-w-[1440px] px-5 py-[clamp(40px,5vw,72px)] sm:px-8 xl:px-12">
           <div className="flex flex-col gap-4 rounded-[var(--fg-radius-lg)] bg-bg-sunken p-6 sm:flex-row sm:items-center sm:justify-between">
             <span className="flex flex-col gap-1">
               <strong className="text-body-lg font-semibold! text-text-primary">

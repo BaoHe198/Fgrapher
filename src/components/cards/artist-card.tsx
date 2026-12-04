@@ -3,10 +3,10 @@
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { VideoTile } from "@/components/media/portfolio-video";
+import { ProfileCardLink } from "@/components/cards/profile-card-link";
 import { SaveProfileButton } from "@/components/profile/save-profile-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -175,8 +175,8 @@ export function ArtistCard({
           className="absolute top-1.5 right-1.5 z-30"
         />
       ) : null}
-      <Link
-        href={`/profile/${artist.username}`}
+      <ProfileCardLink
+        username={artist.username}
         onClick={onClick}
         className="block h-full"
       >
@@ -387,7 +387,7 @@ export function ArtistCard({
             </span>
           </div>
         </Card>
-      </Link>
+      </ProfileCardLink>
     </div>
   );
 }

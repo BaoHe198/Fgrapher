@@ -27,7 +27,10 @@ export const Z_INDEX = {
 // every ConsentRecord stores the version that was current when it was
 // created, so consent history stays interpretable ("they agreed to v1,
 // which said X; the policy now says Y"). See services/compliance.ts.
-export const CURRENT_POLICY_VERSION = "2026-08-23-v1";
+//
+// v2 (04/12/2026): the privacy page gained section 12, the "Đã xem gần
+// đây" list kept in the visitor's browser.
+export const CURRENT_POLICY_VERSION = "2026-12-04-v2";
 
 // Deadline shown on /admin/compliance's DataRequest queue — computed as
 // requestedAt + this many days, not stored on the row itself.

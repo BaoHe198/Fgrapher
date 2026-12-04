@@ -70,7 +70,7 @@ export function MyRequests({
   return (
     <section
       aria-labelledby="my-requests"
-      className="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pt-[clamp(28px,4vw,56px)] pb-10 sm:px-8"
+      className="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pt-[clamp(28px,4vw,56px)] pb-10 sm:px-8 xl:px-12"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 id="my-requests" className="text-display-sm text-text-primary">

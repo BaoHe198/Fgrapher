@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 export async function ClosingCta() {
   const t = await getTranslations("home");
   return (
-    <section className="mx-auto max-w-[1440px] px-8 py-20 max-md:px-5 max-md:py-10">
+    <section className="mx-auto max-w-[1440px] px-8 xl:px-12 py-20 max-md:px-5 max-md:py-10">
       <div className="flex items-end justify-between gap-8 rounded-[var(--fg-radius-xl)] bg-green-900 p-10 text-gold-50 max-md:hidden max-lg:flex-col max-lg:items-start">
         <div className="flex max-w-xl flex-col gap-3">
           <span className="font-mono text-meta tracking-[0.12em] text-gold-300 uppercase">
