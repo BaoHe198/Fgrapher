@@ -1,7 +1,7 @@
 "use client";
 
 import type { Role } from "@prisma/client";
-import { Camera, LayoutGrid, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,9 +10,9 @@ import { useState } from "react";
 import { useHomeFilter } from "@/components/home/home-filter";
 import {
   ProvincePicker,
-  ROLE_ICONS,
   ServicePicker,
 } from "@/components/home/search-pickers";
+import { ServiceIcon } from "@/components/icons/service-icons";
 import { DateField } from "@/components/ui/date-field";
 import { cn } from "@/lib/utils";
 import { vietnamDateKey } from "@/lib/vietnam/date";
@@ -75,7 +75,6 @@ export function HomeSearch({
       <nav aria-label={t("tabsLabel")} className="w-full">
         <ul className="mx-auto flex w-fit max-w-full gap-6 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:gap-9 [&::-webkit-scrollbar]:hidden">
           {([null, ...roles] as (Role | null)[]).map((r) => {
-            const Icon = r ? (ROLE_ICONS[r] ?? Camera) : LayoutGrid;
             const active = r === tab;
             return (
               <li key={r ?? "all"} className="shrink-0">
@@ -92,21 +91,26 @@ export function HomeSearch({
                     if (!active) pick(r);
                   }}
                   className={cn(
-                    "group/tab focus-ring flex flex-col items-center gap-1.5 pb-2 transition-colors duration-[var(--fg-dur-150)]",
+                    "group/tab focus-ring fg-icon-hover flex flex-col items-center gap-1.5 pb-2 transition-colors duration-[var(--fg-dur-150)]",
                     active
-                      ? "text-text-primary"
+                      ? "fg-icon-on text-text-primary"
                       : "text-text-secondary hover:text-text-primary",
                   )}
                 >
+                  {/* The service's motion icon (owner, 04/12/2026), in the
+                      48px square the round tile had, so the row keeps its
+                      height. The chosen tab's is in full colour and moves
+                      once; the others sit back until a mouse comes over. */}
                   <span
                     className={cn(
-                      "flex size-12 items-center justify-center rounded-full transition-[transform,background-color,color] duration-[var(--fg-dur-260)] ease-fg-out group-hover/tab:scale-110 motion-reduce:group-hover/tab:scale-100",
-                      active
-                        ? "bg-gold-50 text-gold-600 dark:bg-gold-900/40 dark:text-gold-300"
-                        : "bg-bg-sunken text-text-primary",
+                      "flex size-12 items-center justify-center transition-[transform,opacity] duration-[var(--fg-dur-260)] ease-fg-out group-hover/tab:scale-110 motion-reduce:group-hover/tab:scale-100",
+                      !active && "opacity-70 group-hover/tab:opacity-100",
                     )}
                   >
-                    <Icon aria-hidden className="size-6" />
+                    <ServiceIcon
+                      role={r}
+                      className="size-10 [--fg-icon-bg:var(--bg-page)]"
+                    />
                   </span>
                   <span
                     className={cn(

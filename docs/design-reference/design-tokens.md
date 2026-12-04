@@ -268,21 +268,22 @@ cách xếp menu, nét biểu tượng, điều hướng và chuyển động kh
 trực tiếp trên airbnb.com.vn ở 1440×900 và 390×844. Chỉ lấy kích thước, bố cục và
 nhịp chuyển động; không dùng logo, hình minh hoạ hay bộ biểu tượng của họ.
 
-| Thành phần             | Airbnb                                  | Fgrapher áp dụng                                 |
-| ---------------------- | --------------------------------------- | ------------------------------------------------ |
-| Chữ tab trên thanh đầu | 14px, đậm 500, xám; tab đang ở màu đậm  | `text-body-sm font-medium!`, không đổi độ đậm    |
-| Dấu tab đang ở         | gạch 2px trượt sang tab mới, 300ms      | gạch 2px trượt, `--fg-dur-320`, `ease-fg-in-out` |
-| Nút tròn cuối thanh    | 40px, nền xám nhạt, biểu tượng 16–20px  | `size-10 bg-bg-sunken`: tài khoản và menu        |
-| Bảng menu              | rộng 265px, bo 12px, hàng 36px chữ 14px | rộng 272px, `--fg-radius-md`, hàng 40px          |
-| Ô tìm kiếm lớn         | cao 66px                                | cao 68px (trước đây 84px)                        |
-| Ô tìm kiếm thu gọn     | cao 46–48px, hiện khi ô lớn đã cuộn qua | cao 48px, chỉ ở trang chủ                        |
-| Tiêu đề hàng thẻ       | 20px / 18px trên điện thoại             | `text-heading-md` / `text-heading-sm`            |
-| Thẻ trong hàng         | 7 thẻ một hàng, bo 20px, cách nhau 12px | 6 thẻ từ 1280px, bo `--fg-radius-xl`, `gap-3`    |
-| Thẻ trên điện thoại    | khoảng 2,2 thẻ một màn hình             | `w-[44%]`: 2,3 thẻ (trước đây 1,5)               |
-| Chữ trên thẻ           | tên 13px, hai dòng dưới 12px            | tên `text-body-sm`, hai dòng dưới `text-meta`    |
-| Nút lưu trên ảnh       | biểu tượng 24px viền trắng, không nền   | `variant="photo"`, vùng bấm vẫn 40px             |
-| Nét biểu tượng         | 1,5px ở mọi cỡ; tab đang ở 2px          | quy tắc `.lucide` trong `globals.css`            |
-| Thanh điều hướng dưới  | cao 65px, biểu tượng 24px, chữ 10px     | cao 65px, biểu tượng 24px, chữ 11px              |
+| Thành phần             | Airbnb                                  | Fgrapher áp dụng                                  |
+| ---------------------- | --------------------------------------- | ------------------------------------------------- |
+| Chữ tab trên thanh đầu | 14px, đậm 500, xám; tab đang ở màu đậm  | `text-body-sm font-medium!`, không đổi độ đậm     |
+| Dấu tab đang ở         | gạch 2px trượt sang tab mới, 300ms      | gạch 2px trượt, `--fg-dur-320`, `ease-fg-in-out`  |
+| Nút tròn cuối thanh    | 40px, nền xám nhạt, biểu tượng 16–20px  | `size-10 bg-bg-sunken`: tài khoản và menu         |
+| Bảng menu              | rộng 265px, bo 12px, hàng 36px chữ 14px | rộng 272px, `--fg-radius-md`, hàng 40px           |
+| Ô tìm kiếm lớn         | cao 66px                                | cao 68px (trước đây 84px)                         |
+| Ô tìm kiếm thu gọn     | cao 46–48px, hiện khi ô lớn đã cuộn qua | cao 48px, chỉ ở trang chủ                         |
+| Tiêu đề hàng thẻ       | 20px / 18px trên điện thoại             | `text-heading-md` / `text-heading-sm`             |
+| Thẻ trong hàng         | 7 thẻ một hàng, bo 20px, cách nhau 12px | 6 thẻ từ 1280px, bo `--fg-radius-xl`, `gap-3`     |
+| Thẻ trên điện thoại    | khoảng 2,2 thẻ một màn hình             | `w-[44%]`: 2,3 thẻ (trước đây 1,5)                |
+| Chữ trên thẻ           | tên 13px, hai dòng dưới 12px            | tên `text-body-sm`, hai dòng dưới `text-meta`     |
+| Nút lưu trên ảnh       | biểu tượng 24px viền trắng, không nền   | `variant="photo"`, vùng bấm vẫn 40px              |
+| Nét biểu tượng         | 1,5px ở mọi cỡ; tab đang ở 2px          | quy tắc `.lucide` trong `globals.css`             |
+| Thanh điều hướng dưới  | cao 65px, biểu tượng 24px, chữ 10px     | cao 65px, biểu tượng riêng 26px, chữ 11px         |
+| Tab dịch vụ            | biểu tượng minh hoạ trên tên, gạch dưới | biểu tượng riêng 32px trên tên, gạch 2px (mục 11) |
 
 **Thanh đầu trang (từ 768px).** Logo bên trái, các mục ở giữa, bên phải là lời mời
 làm nhà cung cấp, các biểu tượng tiện ích rồi hai nút tròn: tài khoản (dẫn tới
@@ -308,8 +309,48 @@ Trượt khỏi màn hình khi đọc xuống, trở lại khi cuộn ngược l
 
 **Nét biểu tượng.** Biểu tượng để nguyên độ dày mặc định của thư viện được vẽ
 1,5px trên màn hình ở mọi cỡ (trước đây 1,3px ở cỡ 16 và 2px ở cỡ 24). Biểu tượng
-tự đặt `strokeWidth` thì giữ nguyên. Tab đang ở dùng lớp `stroke-[2px]`.
+tự đặt `strokeWidth` thì giữ nguyên. Tab đang ở dùng lớp `stroke-[2px]`: nay chỉ
+còn thanh dưới của bảng điều khiển, thanh dưới của các trang công khai đã chuyển
+sang bộ biểu tượng riêng ở mục 11.
 
 **Chưa lấy theo, cần chủ dự án quyết định:** mở thẻ nghệ sĩ ở tab mới trên máy
-tính; biểu tượng minh hoạ có chuyển động cho các tab dịch vụ (cần hoạ sĩ hoặc bộ
-biểu tượng có bản quyền); lề trang 48px thay cho 32px.
+tính; lề trang 48px thay cho 32px.
+
+## 11. Biểu tượng riêng có chuyển động (04/12/2026)
+
+Bộ biểu tượng vẽ riêng cho Fgrapher trên Claude Design, chủ dự án duyệt ngày
+04/12/2026. Không lấy từ thư viện nào và không phỏng theo hình của Airbnb. Mã nằm
+ở `src/components/icons/`, kiểu dáng và chuyển động ở cuối `src/app/globals.css`
+(các quy tắc `.fg-icon`, khung hình `fg-ico-*`).
+
+**Cách vẽ.** Mỗi biểu tượng nằm trong ô vuông 48 đơn vị: nét viền màu chữ chính,
+một mảng nền nhạt pha từ màu nhấn, và đúng một chi tiết màu nhấn là thứ chuyển
+động (đèn nháy, màn trập, cây cọ…). Nét dày 2,5 đơn vị và co theo cỡ vẽ; ở cỡ
+nhỏ (thanh dưới) đặt `[--fg-icon-stroke:3]` cho nét đủ đậm.
+
+**Khi nào chuyển động.** Một lần, khoảng một giây, rồi đứng yên: khi tab được
+chọn (lớp `fg-icon-on` trên phần tử cha, nên cũng chạy lúc trang vừa mở) hoặc
+khi chuột đi qua (lớp `fg-icon-hover`, chỉ trên thiết bị có chuột). Người bật
+“giảm chuyển động” thấy hình đứng yên. Không cần JavaScript.
+
+**Màu nền.** Mảng nhạt được pha vào màu của thứ nằm dưới biểu tượng. Mặc định là
+màu thẻ; đặt trên nền khác thì khai báo, ví dụ `[--fg-icon-bg:var(--bg-page)]`,
+nếu không sẽ thấy một ô vuông lệch màu.
+
+| Nơi dùng                                   | Thành phần                 | Cỡ   |
+| ------------------------------------------ | -------------------------- | ---- |
+| Tab dịch vụ ở trang chủ                    | `ServiceIcon`              | 40px |
+| Ô chọn dịch vụ trong thanh tìm ở trang chủ | `ServiceIcon`              | 28px |
+| Dải vai trò của Tìm kiếm F và Bản đồ F     | `ServiceIcon` + `ChipRail` | 32px |
+| Thanh điều hướng dưới (trang công khai)    | `NavMotionIcon`            | 26px |
+| Ô phong cách ở trang chủ                   | `StyleIcon`                | 28px |
+
+Mục chưa chọn hiện ở 65–70% độ đậm, mục đang chọn ở màu đầy đủ. Dải vai trò có
+biểu tượng thì mỗi mục là biểu tượng trên tên, gạch 2px dưới mục đang chọn; dải
+không có biểu tượng (`ChipRail` không truyền `icon`) vẫn là các viên thuốc như cũ.
+
+**Còn dùng biểu tượng nét của thư viện:** trang bảng giá, trang cài đặt vai trò,
+thanh dưới của bảng điều khiển, và mọi biểu tượng tiện ích (tìm, đóng, mũi tên).
+Bản vẽ gốc có 40 biểu tượng; 29 cái đã đưa vào mã (8 dịch vụ, 5 điều hướng, 16
+phong cách), 11 cái còn lại (thông báo, lịch, bản đồ, đánh giá…) chưa dùng ở đâu.
+`src/lib/__tests__/motion-icons.test.ts` giữ các quy tắc trên.

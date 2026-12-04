@@ -3,34 +3,13 @@
 import { Combobox } from "@base-ui/react/combobox";
 import { Select } from "@base-ui/react/select";
 import type { Role } from "@prisma/client";
-import {
-  Building2,
-  Camera,
-  Check,
-  LayoutGrid,
-  MapPin,
-  Navigation,
-  Palette,
-  Shirt,
-  UserRound,
-  Video,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { Check, MapPin, Navigation, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef } from "react";
 
+import { ServiceIcon } from "@/components/icons/service-icons";
 import { cn } from "@/lib/utils";
 import { foldVietnamese } from "@/lib/vietnam/fold";
-
-export const ROLE_ICONS: Partial<Record<Role, LucideIcon>> = {
-  PHOTOGRAPHER: Camera,
-  VIDEOGRAPHER: Video,
-  MAKEUP_ARTIST: Palette,
-  MODEL: UserRound,
-  STUDIO: Building2,
-  COSTUME_SHOP: Shirt,
-};
 
 export interface ProvinceOption {
   code: string;
@@ -220,9 +199,6 @@ export function ServicePicker({
           >
             <Select.List className="max-h-[min(24rem,var(--available-height))] overflow-y-auto overscroll-contain">
               {items.map((item) => {
-                const Icon = item.value
-                  ? (ROLE_ICONS[item.value] ?? Camera)
-                  : LayoutGrid;
                 const active = (item.value ?? "") === value;
                 return (
                   <Select.Item
@@ -231,7 +207,10 @@ export function ServicePicker({
                     className={ROW}
                   >
                     <span className={cn(TILE, active && TILE_ACTIVE)}>
-                      <Icon aria-hidden className="size-5" />
+                      <ServiceIcon
+                        role={item.value}
+                        className="size-7 [--fg-icon-bg:var(--bg-sunken)]"
+                      />
                     </span>
                     <Select.ItemText className="flex-1 truncate text-body-sm font-semibold! text-text-primary">
                       {item.label}

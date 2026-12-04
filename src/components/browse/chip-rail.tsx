@@ -1,19 +1,38 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { cn } from "@/lib/utils";
+
+/** How a rail sizes its items' icons. Both rails sit on the page colour, not
+ *  on a card, and the icon is told so (see .fg-icon in globals.css). */
+export const RAIL_ICON = "size-8 [--fg-icon-bg:var(--bg-page)]";
 
 export interface ChipRailItem {
   value: string;
   label: string;
+  /** A motion icon (components/icons/). When the items carry one, the rail
+   *  is drawn as tabs: the icon over its label. */
+  icon?: ReactNode;
 }
 
 // A row of single-choice 44px chips that scrolls sideways (Core MVP pass,
 // 02/10/2026). When it can scroll, a fade and a 44px arrow on the right say
 // so; once scrolled, a fade appears on the left too; at the end the arrow
 // goes. Shared by Tìm kiếm F's and Bản đồ F's role rails.
+//
+// Both of those now give every item an icon (owner, 04/12/2026), and a rail
+// with icons is a row of tabs instead: the icon over its label, the chosen
+// one marked by a line under it, as on the home page's service tabs. It is
+// about 24px taller than the chips were. The icon of the chosen tab moves
+// once, and so does one a mouse comes over.
 export function ChipRail({
   items,
   value,
@@ -33,6 +52,7 @@ export function ChipRail({
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
+  const tabs = items.some((item) => item.icon);
 
   const measure = useCallback(() => {
     const el = scroller.current;
@@ -73,10 +93,46 @@ export function ChipRail({
         role="group"
         aria-label={label}
         onScroll={measure}
-        className="flex snap-x gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "flex snap-x overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          tabs ? "gap-1" : "gap-2",
+        )}
       >
         {items.map((item) => {
           const on = item.value === value;
+          if (tabs) {
+            return (
+              <button
+                key={item.value || "all"}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onPick(item.value)}
+                className={cn(
+                  "group/tab focus-ring fg-icon-hover flex min-w-[72px] shrink-0 snap-start flex-col items-center gap-1 rounded-[var(--fg-radius-md)] px-2.5 pt-1.5 text-[13px] leading-[18px] font-semibold whitespace-nowrap transition-colors duration-[var(--fg-dur-150)]",
+                  on
+                    ? "fg-icon-on text-text-primary"
+                    : "text-text-secondary hover:text-text-primary",
+                )}
+              >
+                <span
+                  className={cn(
+                    "transition-opacity duration-[var(--fg-dur-150)]",
+                    !on && "opacity-70 group-hover/tab:opacity-100",
+                  )}
+                >
+                  {item.icon}
+                </span>
+                {item.label}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "h-0.5 w-full rounded-full bg-text-primary transition-opacity duration-[var(--fg-dur-150)]",
+                    on ? "opacity-100" : "opacity-0 group-hover/tab:opacity-25",
+                  )}
+                />
+              </button>
+            );
+          }
           return (
             <button
               key={item.value || "all"}

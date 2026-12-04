@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { StyleIcon } from "@/components/icons/style-icons";
 import { FgImage } from "@/components/ui/fg-image";
 import { cn } from "@/lib/utils";
 import { RiseOnView } from "@/components/ui/rise-on-view";
@@ -35,7 +36,7 @@ export async function StyleGrid({ tiles }: StyleGridProps) {
             <li key={tile.category}>
               <Link
                 href={`/browse?categories=${tile.category}`}
-                className="group/style focus-ring flex flex-col gap-2.5 rounded-[var(--fg-radius-sm)]"
+                className="group/style focus-ring fg-icon-hover flex flex-col gap-2.5 rounded-[var(--fg-radius-sm)]"
               >
                 {/* One, two or three frames: the large frame always
                     leads, and fewer photos widen it instead of leaving
@@ -68,7 +69,14 @@ export async function StyleGrid({ tiles }: StyleGridProps) {
                     />
                   ))}
                 </div>
-                <span className="text-heading-sm text-text-primary">
+                {/* The style's motion icon moves when a mouse comes over the
+                    tile (owner, 04/12/2026). The section sits on the page
+                    colour. */}
+                <span className="flex items-center gap-2 text-heading-sm text-text-primary">
+                  <StyleIcon
+                    category={tile.category}
+                    className="size-7 shrink-0 [--fg-icon-bg:var(--bg-page)]"
+                  />
                   {label}
                 </span>
               </Link>
