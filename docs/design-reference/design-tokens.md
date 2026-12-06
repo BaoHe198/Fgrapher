@@ -37,6 +37,26 @@ Muốn xác minh giá trị chính xác, mở
 - Nút/badge bo nhiều; card bo 12–16 px.
 - Shadow nhẹ, có sắc ấm ở light mode.
 
+### Logo (06/12/2026)
+
+Chủ dự án chốt phương án 2D trên bản vẽ Claude Design: một khung ảnh bo góc
+và nút phát video bước ra từ góc dưới bên phải, cả hai đều vẽ bằng nét
+(độ dày 24 trên khung 200). Ý nghĩa: chụp ảnh và quay phim trong một nơi.
+
+- Hình nằm ở `src/components/brand/logo-mark.tsx`. Chỗ nút phát cắt ngang
+  khung được khoét bằng `mask`, không tô màu nền, nên logo đặt trên nền nào
+  cũng đúng.
+- Màu lấy từ hai token `--logo-ink` (khung) và `--logo-accent` (nút phát).
+  Nền sáng: `--brand-primary` và `--brand-accent`. Nền tối: `--text-primary`
+  và tím sáng hơn `hsl(247 72% 74%)`, vì màu nhấn gốc quá tối cho nét 2 px.
+- Chữ "Fgrapher" cạnh logo (`logo-full.tsx`) đặt bằng **Lexend** đậm 600,
+  không dùng Bricolage như tiêu đề: nét tròn, đều của Lexend hợp với logo.
+- `FrameMark` (ô trống chờ ảnh) dùng cùng hình, một màu theo chữ xung quanh.
+- `src/app/icon.svg` là biểu tượng tab, tự đổi màu theo giao diện sáng/tối
+  của trình duyệt. `favicon.ico` (16, 32, 48 px) và `apple-icon.png`
+  (180 px) là ô tím với khung trắng, dùng cho trình duyệt không đọc SVG và
+  màn hình chính iPhone.
+
 ## 2. Thang màu
 
 | Mức | Xanh (`--green-*`) | Vàng (`--gold-*`) |
