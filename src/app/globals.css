@@ -102,6 +102,8 @@
   --color-brand-primary: var(--brand-primary);
   --color-brand-primary-hover: var(--brand-primary-hover);
   --color-brand-accent: var(--brand-accent);
+  --color-logo-ink: var(--logo-ink);
+  --color-logo-accent: var(--logo-accent);
   --color-bg-page: var(--bg-page);
   --color-bg-surface: var(--bg-surface);
   --color-bg-sunken: var(--bg-sunken);
@@ -223,6 +225,10 @@
      colour in dark mode (audit §05). */
   --brand-primary-hover: hsl(257 35% 31%);
   --brand-accent: hsl(247 44% 56%);
+  /* The logo (components/brand/logo-mark.tsx): the photo frame in ink,
+     the play mark in accent. */
+  --logo-ink: var(--brand-primary);
+  --logo-accent: var(--brand-accent);
   --bg-page: hsl(260 33% 98.5%);
   --bg-surface: #ffffff;
   --bg-sunken: hsl(260 25% 95.5%);
@@ -401,6 +407,10 @@
   --brand-primary: hsl(0 0% 100%);
   --brand-primary-hover: hsl(260 35% 90%);
   --brand-accent: hsl(247 44% 56%);
+  /* On the dark page the brand accent is too dim for a 2px line, so the
+     logo's play mark takes a lighter violet. */
+  --logo-ink: var(--text-primary);
+  --logo-accent: hsl(247 72% 74%);
   --bg-page: hsl(264 40% 12%);
   --bg-surface: hsl(264 34% 16%);
   --bg-sunken: hsl(264 40% 10%);
