@@ -1351,6 +1351,80 @@
     .fg-icon-hover:hover .i-slideb {
       animation-name: fg-ico-slideb;
     }
+    /* The chosen tab has already played its motion, and naming the same
+       animation again would not restart it, so a mouse over it did nothing
+       (owner, 07/12/2026). Listing the name twice does: the browser keeps
+       the finished one and starts the extra copy, and drops the copy again
+       when the mouse leaves, so leaving does not replay it. */
+    .fg-icon-on.fg-icon-hover:hover .i-pop {
+      animation-name: fg-ico-pop, fg-ico-pop;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-kick {
+      animation-name: fg-ico-kick, fg-ico-kick;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-iris {
+      animation-name: fg-ico-iris, fg-ico-iris;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-flash {
+      animation-name: fg-ico-flash, fg-ico-flash;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-spin {
+      animation-name: fg-ico-spin, fg-ico-spin;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-blink {
+      animation-name: fg-ico-blink, fg-ico-blink;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-rise {
+      animation-name: fg-ico-rise, fg-ico-rise;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-twinkle {
+      animation-name: fg-ico-twinkle, fg-ico-twinkle;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-focus {
+      animation-name: fg-ico-focus, fg-ico-focus;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-strobe {
+      animation-name: fg-ico-strobe, fg-ico-strobe;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-lit {
+      animation-name: fg-ico-lit, fg-ico-lit;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-swing {
+      animation-name: fg-ico-swing, fg-ico-swing;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-hop {
+      animation-name: fg-ico-hop, fg-ico-hop;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-seek {
+      animation-name: fg-ico-seek, fg-ico-seek;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-slide {
+      animation-name: fg-ico-slide, fg-ico-slide;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-twirl {
+      animation-name: fg-ico-twirl, fg-ico-twirl;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-steam {
+      animation-name: fg-ico-steam, fg-ico-steam;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-dip {
+      animation-name: fg-ico-dip, fg-ico-dip;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-tilt {
+      animation-name: fg-ico-tilt, fg-ico-tilt;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-clap {
+      animation-name: fg-ico-clap, fg-ico-clap;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-float {
+      animation-name: fg-ico-float, fg-ico-float;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-beat {
+      animation-name: fg-ico-beat, fg-ico-beat;
+    }
+    .fg-icon-on.fg-icon-hover:hover .i-slideb {
+      animation-name: fg-ico-slideb, fg-ico-slideb;
+    }
   }
 }
 

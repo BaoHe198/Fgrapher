@@ -1,9 +1,11 @@
 "use client";
 
+import { Popover } from "@base-ui/react/popover";
 import { CalendarDays } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
+import { DateCalendar } from "@/components/ui/date-calendar";
 import { Input } from "@/components/ui/input";
 import {
   commitFromDisplay,
@@ -37,12 +39,10 @@ interface DateFieldProps {
  * Vietnamese Chrome and "09/13/2026" to someone on an English one, with
  * nothing on screen to tell the two apart. `lang="vi"` doesn't change it.
  *
- * What the user sees and types is ours (see lib/date-input.ts). What pops up
- * when they press the calendar button is still the operating system's own
- * picker, driven by a hidden native input: rebuilding that would mean
- * rebuilding a mobile date wheel, and the OS one is better than anything
- * worth writing here. Its *display* format never shows, so its locale
- * doesn't matter — only the yyyy-MM-dd value it hands back does.
+ * What the user sees and types is ours (see lib/date-input.ts). The
+ * calendar button opens our own month calendar (DateCalendar) with a mouse,
+ * and the phone's own date wheel on a touch screen — see the hidden native
+ * input below.
  */
 export function DateField({
   value,
@@ -61,7 +61,6 @@ export function DateField({
   const t = useTranslations("uiKit.dateField");
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
-  const pickerRef = React.useRef<HTMLInputElement>(null);
 
   const [text, setText] = React.useState(() => isoToDisplay(value));
 
@@ -96,16 +95,12 @@ export function DateField({
     }
   };
 
-  const openPicker = () => {
-    const picker = pickerRef.current;
-    if (!picker) return;
-    try {
-      picker.showPicker();
-    } catch {
-      // Older browsers, or a picker the engine refuses to open
-      // programmatically. Focusing at least puts the user in the field.
-      picker.focus();
-    }
+  const [open, setOpen] = React.useState(false);
+  const anchorRef = React.useRef<HTMLDivElement>(null);
+
+  const pick = (next: string) => {
+    onChange(next);
+    setOpen(false);
   };
 
   return (
@@ -119,7 +114,7 @@ export function DateField({
         </label>
       ) : null}
 
-      <div className="relative">
+      <div ref={anchorRef} className="relative">
         <Input
           id={inputId}
           name={name}
@@ -147,28 +142,51 @@ export function DateField({
           onBlur={handleBlur}
         />
 
-        <button
-          type="button"
-          onClick={openPicker}
-          disabled={disabled}
-          // The visible field is the one that carries the label, so this
-          // button needs its own name for screen readers.
-          aria-label={t("openPicker")}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[var(--fg-radius-md)] text-text-tertiary transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <CalendarDays className="size-4" />
-        </button>
+        <Popover.Root open={open} onOpenChange={setOpen}>
+          <Popover.Trigger
+            disabled={disabled}
+            // The visible field is the one that carries the label, so this
+            // button needs its own name for screen readers.
+            aria-label={t("openPicker")}
+            className={cn(
+              "absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[var(--fg-radius-md)] text-text-tertiary transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus disabled:cursor-not-allowed disabled:opacity-50",
+              open && "text-text-primary",
+            )}
+          >
+            <CalendarDays className="size-4" />
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner
+              anchor={anchorRef}
+              side="bottom"
+              align="start"
+              sideOffset={10}
+              collisionPadding={12}
+              className="z-50 outline-none"
+            >
+              <Popover.Popup
+                initialFocus={false}
+                className="origin-[var(--transform-origin)] rounded-[var(--fg-radius-xl)] border border-border-subtle bg-bg-surface p-4 text-text-primary shadow-[0_12px_40px_-12px_hsl(264_40%_14%/0.35)] outline-none transition-[scale,opacity] duration-[var(--fg-dur-150)] ease-fg-out data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0"
+              >
+                <DateCalendar
+                  value={value}
+                  onChange={pick}
+                  min={min}
+                  max={max}
+                />
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
 
-        {/* The OS picker's anchor. Rendered (not display:none — showPicker()
-            needs a laid-out element) but invisible and out of the tab order:
-            the button above opens it, and the text input above is where
-            keyboard users type. On a touch screen it lies over the calendar
-            button and takes the tap itself: iOS Safari ignores showPicker()
-            on a date input without throwing, so the button did nothing there
-            and the date had to be typed (owner, 16/11/2026). A real tap on
-            the native input always opens the OS date wheel. */}
+        {/* The phone's own date wheel. On a touch screen it lies over the
+            calendar button and takes the tap itself: a real tap on a native
+            date input always opens the OS wheel, which on a phone beats any
+            grid drawn here, and iOS Safari ignores showPicker() (owner,
+            16/11/2026). With a mouse it is out of the way and the button
+            opens DateCalendar instead (owner, 07/12/2026). Its display
+            format never shows, so the browser's locale doesn't matter. */}
         <input
-          ref={pickerRef}
           type="date"
           tabIndex={-1}
           aria-hidden="true"

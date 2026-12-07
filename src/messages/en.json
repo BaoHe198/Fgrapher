@@ -728,7 +728,56 @@
     },
     "dateField": {
       "openPicker": "Pick a date from the calendar",
-      "placeholder": "dd/mm/yyyy"
+      "placeholder": "dd/mm/yyyy",
+      "monthTitle": "{month} {year}",
+      "chooseMonth": "Choose month and year",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
+      "previousYears": "Previous 12 years",
+      "nextYears": "Next 12 years",
+      "yearRange": "{from} – {to}",
+      "day": "{date}",
+      "today": "Today",
+      "clear": "Clear date",
+      "weekday": {
+        "mon": "Mo",
+        "tue": "Tu",
+        "wed": "We",
+        "thu": "Th",
+        "fri": "Fr",
+        "sat": "Sa",
+        "sun": "Su"
+      },
+      "monthName": {
+        "m1": "January",
+        "m2": "February",
+        "m3": "March",
+        "m4": "April",
+        "m5": "May",
+        "m6": "June",
+        "m7": "July",
+        "m8": "August",
+        "m9": "September",
+        "m10": "October",
+        "m11": "November",
+        "m12": "December"
+      },
+      "monthShort": {
+        "m1": "Jan",
+        "m2": "Feb",
+        "m3": "Mar",
+        "m4": "Apr",
+        "m5": "May",
+        "m6": "Jun",
+        "m7": "Jul",
+        "m8": "Aug",
+        "m9": "Sep",
+        "m10": "Oct",
+        "m11": "Nov",
+        "m12": "Dec"
+      }
     },
     "availabilityCalendar": {
       "previousMonth": "Previous month",

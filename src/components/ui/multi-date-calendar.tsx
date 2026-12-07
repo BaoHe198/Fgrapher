@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
+import { monthGrid, monthStart, shiftMonth } from "@/lib/calendar-grid";
 import { cn } from "@/lib/utils";
 
 interface MultiDateCalendarProps {
@@ -16,42 +17,6 @@ interface MultiDateCalendarProps {
   maxCount: number;
   label?: string;
   className?: string;
-}
-
-// Day keys are calendar dates, not instants: they are handled as UTC
-// midnights so the grid never shifts a day with the viewer's time zone.
-function keyToUtc(key: string) {
-  return new Date(`${key}T00:00:00.000Z`);
-}
-
-function utcToKey(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function monthStart(key: string) {
-  return `${key.slice(0, 7)}-01`;
-}
-
-function shiftMonth(firstOfMonth: string, months: number) {
-  const date = keyToUtc(firstOfMonth);
-  date.setUTCMonth(date.getUTCMonth() + months);
-  return utcToKey(date);
-}
-
-/** The weeks of a month, starting on Monday (Vietnamese calendars). */
-function monthGrid(firstOfMonth: string) {
-  const first = keyToUtc(firstOfMonth);
-  const offset = (first.getUTCDay() + 6) % 7;
-  const nextMonth = keyToUtc(shiftMonth(firstOfMonth, 1)).getTime();
-  const length =
-    Math.ceil((offset + (nextMonth - first.getTime()) / 86_400_000) / 7) * 7;
-  const start = new Date(first);
-  start.setUTCDate(first.getUTCDate() - offset);
-  return Array.from({ length }, (_, i) => {
-    const day = new Date(start);
-    day.setUTCDate(start.getUTCDate() + i);
-    return utcToKey(day);
-  });
 }
 
 /**
