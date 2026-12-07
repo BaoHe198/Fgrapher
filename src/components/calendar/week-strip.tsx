@@ -98,7 +98,11 @@ export function WeekStrip({
             <span
               className={cn(
                 "text-meta font-semibold! tracking-[0.06em] uppercase",
-                isSelected ? "text-text-on-brand" : "text-text-tertiary",
+                isSelected
+                  ? "text-text-on-brand"
+                  : index === 6
+                    ? "text-gold-600 dark:text-gold-300"
+                    : "text-text-tertiary",
               )}
             >
               {WEEKDAY_SHORT_LABELS_VI[index]}
@@ -106,7 +110,10 @@ export function WeekStrip({
             <span
               className={cn(
                 "flex size-8 items-center justify-center rounded-full text-body-md font-semibold! tabular-nums",
-                isToday && !isSelected && "ring-2 ring-gold-400",
+                // Today in the accent, as in DateCalendar and the month grid.
+                isToday &&
+                  !isSelected &&
+                  "text-brand-accent ring-2 ring-brand-accent/40",
                 isToday && isSelected && "ring-2 ring-text-on-brand",
               )}
             >
