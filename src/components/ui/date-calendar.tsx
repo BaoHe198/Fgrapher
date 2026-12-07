@@ -135,6 +135,7 @@ export function DateCalendar({
       {onTitle ? (
         <button
           type="button"
+          data-interactive="true"
           onClick={onTitle}
           aria-label={t("chooseMonth")}
           className="focus-ring -ml-2 inline-flex items-center gap-1 rounded-full px-2 py-1.5 text-body-md font-semibold! text-text-primary transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken"
@@ -153,6 +154,7 @@ export function DateCalendar({
       <div className="flex items-center gap-1">
         <button
           type="button"
+          data-interactive="true"
           onClick={previous.onClick}
           disabled={previous.disabled}
           aria-label={previous.label}
@@ -162,6 +164,7 @@ export function DateCalendar({
         </button>
         <button
           type="button"
+          data-interactive="true"
           onClick={next.onClick}
           disabled={next.disabled}
           aria-label={next.label}
@@ -228,6 +231,7 @@ export function DateCalendar({
                 <button
                   key={y}
                   type="button"
+                  data-interactive="true"
                   tabIndex={y === year ? 0 : -1}
                   disabled={disabled}
                   aria-pressed={chosen}
@@ -283,6 +287,7 @@ export function DateCalendar({
               <button
                 key={m}
                 type="button"
+                data-interactive="true"
                 tabIndex={m === monthNumber ? 0 : -1}
                 disabled={disabled}
                 aria-pressed={chosen}
@@ -361,6 +366,7 @@ export function DateCalendar({
             <button
               key={key}
               type="button"
+              data-interactive="true"
               tabIndex={key === focused ? 0 : -1}
               disabled={disabled}
               aria-pressed={chosen}

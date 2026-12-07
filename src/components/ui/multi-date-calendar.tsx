@@ -63,6 +63,7 @@ export function MultiDateCalendar({
         <div className="mb-2 flex items-center justify-between">
           <button
             type="button"
+            data-interactive="true"
             onClick={() => setMonth(shiftMonth(month, -1))}
             disabled={!canGoBack}
             aria-label={t("previousMonth")}
@@ -78,6 +79,7 @@ export function MultiDateCalendar({
           </span>
           <button
             type="button"
+            data-interactive="true"
             onClick={() => setMonth(shiftMonth(month, 1))}
             aria-label={t("nextMonth")}
             className="focus-ring grid size-9 place-items-center rounded-full text-text-secondary hover:bg-bg-sunken hover:text-text-primary"
@@ -112,6 +114,7 @@ export function MultiDateCalendar({
               <button
                 key={key}
                 type="button"
+                data-interactive="true"
                 aria-pressed={on}
                 aria-label={t("day", {
                   date: `${key.slice(8, 10)}/${key.slice(5, 7)}/${key.slice(0, 4)}`,

@@ -83,6 +83,7 @@ export function WeekStrip({
           <button
             key={dateKey}
             type="button"
+            data-interactive="true"
             aria-pressed={isSelected}
             aria-current={isToday ? "date" : undefined}
             aria-label={describeDay(dateKey, jobs.length)}

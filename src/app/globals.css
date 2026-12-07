@@ -617,9 +617,15 @@
 
   /* Raw interactive elements still exist in feature-level screens. This
      fallback gives them visible feedback. The independent scale property
-     preserves transforms used to position gallery and carousel controls. */
+     preserves transforms used to position gallery and carousel controls.
+     data-interactive="true" opts a control out: it draws its own hover.
+     Calendar days need that: the brightness filter washed out their grey
+     hover circle, which then showed only as the mouse left (owner,
+     07/12/2026), and the 4% scale nudged a grid of numbers about. */
   @media (hover: hover) {
-    button:not(:disabled):not([data-slot="button"]),
+    button:not(:disabled):not([data-slot="button"]):not(
+        [data-interactive="true"]
+      ),
     summary,
     [role="button"]:not([aria-disabled="true"]):not([data-interactive="true"]) {
       transition-property:
@@ -629,7 +635,9 @@
       transition-timing-function: ease;
     }
 
-    button:not(:disabled):not([data-slot="button"]):hover,
+    button:not(:disabled):not([data-slot="button"]):not(
+        [data-interactive="true"]
+      ):hover,
     summary:hover,
     [role="button"]:not([aria-disabled="true"]):not(
         [data-interactive="true"]
@@ -643,7 +651,9 @@
     }
   }
 
-  button:not(:disabled):not([data-slot="button"]):active,
+  button:not(:disabled):not([data-slot="button"]):not(
+      [data-interactive="true"]
+    ):active,
   summary:active,
   [role="button"]:not([aria-disabled="true"]):not(
       [data-interactive="true"]
