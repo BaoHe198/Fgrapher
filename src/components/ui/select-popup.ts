@@ -10,6 +10,6 @@ export const SELECT_LIST =
   "max-h-[min(22rem,var(--available-height))] scroll-py-1.5 overflow-y-auto overscroll-contain";
 
 export const SELECT_ROW =
-  "flex min-h-10 cursor-pointer items-center gap-2 rounded-[var(--fg-radius-md)] px-3 py-2 text-body-sm text-text-primary outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-40 data-highlighted:bg-bg-sunken data-selected:font-semibold!";
+  "flex min-h-10 cursor-pointer items-center gap-2 rounded-[var(--fg-radius-md)] px-3 py-2 text-body-sm text-text-primary outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-highlighted:bg-bg-sunken data-[selected]:font-semibold!";
 
 export const SELECT_TICK = "ml-auto size-4 shrink-0 text-brand-accent";
