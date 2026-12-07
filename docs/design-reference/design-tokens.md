@@ -52,10 +52,10 @@ và nút phát video bước ra từ góc dưới bên phải, cả hai đều v
 - Chữ "Fgrapher" cạnh logo (`logo-full.tsx`) đặt bằng **Lexend** đậm 600,
   không dùng Bricolage như tiêu đề: nét tròn, đều của Lexend hợp với logo.
 - `FrameMark` (ô trống chờ ảnh) dùng cùng hình, một màu theo chữ xung quanh.
-- `src/app/icon.svg` là biểu tượng tab, tự đổi màu theo giao diện sáng/tối
-  của trình duyệt. `favicon.ico` (16, 32, 48 px) và `apple-icon.png`
-  (180 px) là ô tím với khung trắng, dùng cho trình duyệt không đọc SVG và
-  màn hình chính iPhone.
+- Biểu tượng tab (`src/app/icon.svg` và `favicon.ico` 16, 32, 48 px) là logo
+  sáng trên ô tối `hsl(264 40% 13%)`, giống nhau ở trình duyệt sáng lẫn tối
+  (chủ dự án chọn 07/12/2026). `apple-icon.png` (180 px, màn hình chính
+  iPhone) là ô tím với khung trắng.
 
 ## 2. Thang màu
 
