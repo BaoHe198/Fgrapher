@@ -7,6 +7,8 @@ import { useState } from "react";
 import { useSharedFilterParams } from "@/components/filters/filter-params-provider";
 import { Button } from "@/components/ui/button";
 import { DateField } from "@/components/ui/date-field";
+import { MenuSelect } from "@/components/ui/menu-select";
+import { cn } from "@/lib/utils";
 import { vietnamDateKey } from "@/lib/vietnam/date";
 
 // Hours a shoot can start at in the pill, 06:00-18:00. A start time asks for
@@ -97,21 +99,19 @@ export function BrowseSearchPill({
       onSubmit={submit}
       className="mx-auto flex w-full max-w-3xl items-center gap-1 rounded-full border border-border-default bg-bg-surface p-1.5 shadow-[var(--shadow-sm)] max-md:flex-col max-md:items-stretch max-md:rounded-[var(--fg-radius-lg)]"
     >
-      <label className={field}>
+      <div className={field}>
         <span className={label}>{t("where")}</span>
-        <select
+        <MenuSelect
+          aria-label={t("where")}
           value={city}
-          onChange={(e) => setCity(e.target.value)}
-          className={control}
-        >
-          <option value="">{t("anywhere")}</option>
-          {provinces.map((p) => (
-            <option key={p.code} value={p.code}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={setCity}
+          options={[
+            { value: "", label: t("anywhere") },
+            ...provinces.map((p) => ({ value: p.code, label: p.name })),
+          ]}
+          className={cn(control, "justify-between")}
+        />
+      </div>
       <span aria-hidden className="h-8 w-px bg-border-subtle max-md:hidden" />
       <div className={field}>
         <span className={label}>{t("when")}</span>
@@ -123,20 +123,19 @@ export function BrowseSearchPill({
             onChange={setDate}
             className="min-w-0 flex-1 [&_input]:h-auto [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:shadow-none"
           />
-          <select
+          <MenuSelect
             aria-label={t("time")}
             value={from}
-            onChange={(e) => setFrom(e.target.value)}
+            onChange={setFrom}
             disabled={!date}
-            className="shrink-0 bg-transparent text-body-sm text-text-secondary outline-none disabled:opacity-50"
-          >
-            <option value="">{t("anyTime")}</option>
-            {startHours.map((hour) => (
-              <option key={hour} value={hour}>
-                {hour}
-              </option>
-            ))}
-          </select>
+            columns={3}
+            align="end"
+            options={[
+              { value: "", label: t("anyTime") },
+              ...startHours.map((hour) => ({ value: hour, label: hour })),
+            ]}
+            className="shrink-0 text-body-sm text-text-secondary"
+          />
         </div>
       </div>
       <Button
