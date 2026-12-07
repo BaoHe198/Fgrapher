@@ -106,7 +106,7 @@ export function MenuSelect({
                       cn(
                         // Tiles, like DateCalendar's months: the chosen one
                         // filled, "any" across the row above the hours.
-                        "h-11 justify-center px-2 tabular-nums data-selected:bg-brand-primary data-selected:text-text-on-brand data-selected:data-highlighted:bg-brand-primary",
+                        "h-11 justify-center px-2 tabular-nums data-[selected]:bg-brand-primary data-[selected]:text-text-on-brand data-[selected]:data-highlighted:bg-brand-primary",
                         item.value === null && "col-span-3",
                       ),
                   )}

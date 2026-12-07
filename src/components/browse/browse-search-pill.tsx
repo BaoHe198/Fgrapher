@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useSharedFilterParams } from "@/components/filters/filter-params-provider";
-import { Button } from "@/components/ui/button";
+import { ProvincePicker } from "@/components/home/search-pickers";
 import { DateField } from "@/components/ui/date-field";
 import { MenuSelect } from "@/components/ui/menu-select";
 import { cn } from "@/lib/utils";
@@ -85,68 +85,71 @@ export function BrowseSearchPill({
     });
   };
 
+  // Drawn exactly like the home page's search (owner, 07/12/2026: the
+  // sizes and the order here "chưa hợp lý"): a small dark label over a
+  // softer value in every segment, the same province picker, and the hour
+  // in a segment of its own instead of a second control squeezed
+  // in beside the date.
   const field =
-    "flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-5 py-2.5 focus-within:bg-bg-sunken max-md:rounded-[var(--fg-radius-md)] max-md:px-4";
-  const label =
-    "text-meta font-semibold tracking-[0.12em] text-text-tertiary uppercase";
-  const control =
-    "w-full min-w-0 bg-transparent text-body-md text-text-primary outline-none";
+    "flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-6 py-1.5 text-left transition-colors duration-[var(--fg-dur-150)] hover:bg-bg-sunken focus-within:bg-bg-sunken has-[[data-popup-open]]:bg-bg-sunken max-md:rounded-[var(--fg-radius-lg)] max-md:px-4 max-md:py-2";
+  const label = "text-meta font-semibold! text-text-primary";
+  const divider = (
+    <span aria-hidden className="h-8 w-px bg-border-subtle max-md:hidden" />
+  );
 
   return (
     <form
       role="search"
       aria-label={t("label")}
       onSubmit={submit}
-      className="mx-auto flex w-full max-w-3xl items-center gap-1 rounded-full border border-border-default bg-bg-surface p-1.5 shadow-[var(--shadow-sm)] max-md:flex-col max-md:items-stretch max-md:rounded-[var(--fg-radius-lg)]"
+      className="mx-auto flex w-full max-w-[850px] items-center gap-1 rounded-full border border-border-subtle bg-bg-surface p-1.5 shadow-[0_6px_24px_-8px_hsl(264_40%_14%/0.25)] max-md:flex-col max-md:items-stretch max-md:rounded-[var(--fg-radius-xl)] max-md:p-2"
     >
+      <ProvincePicker provinces={provinces} value={city} onChange={setCity} />
+      {divider}
       <div className={field}>
-        <span className={label}>{t("where")}</span>
-        <MenuSelect
-          aria-label={t("where")}
-          value={city}
-          onChange={setCity}
-          options={[
-            { value: "", label: t("anywhere") },
-            ...provinces.map((p) => ({ value: p.code, label: p.name })),
-          ]}
-          className={cn(control, "justify-between")}
+        <span className={label}>{t("date")}</span>
+        <DateField
+          aria-label={t("date")}
+          value={date}
+          min={vietnamDateKey()}
+          onChange={(next) => {
+            setDate(next);
+            if (!next) setFrom("");
+          }}
+          className="[&_input]:h-auto [&_input]:rounded-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:px-0 [&_input]:py-0 [&_input]:text-body-sm [&_input]:text-text-secondary [&_input]:shadow-none [&_input]:focus-visible:ring-0 [&_input]:focus-visible:outline-none"
         />
       </div>
-      <span aria-hidden className="h-8 w-px bg-border-subtle max-md:hidden" />
-      <div className={field}>
-        <span className={label}>{t("when")}</span>
-        <div className="flex items-center gap-2">
-          <DateField
-            aria-label={t("date")}
-            value={date}
-            min={vietnamDateKey()}
-            onChange={setDate}
-            className="min-w-0 flex-1 [&_input]:h-auto [&_input]:border-0 [&_input]:bg-transparent [&_input]:p-0 [&_input]:shadow-none"
-          />
-          <MenuSelect
-            aria-label={t("time")}
-            value={from}
-            onChange={setFrom}
-            disabled={!date}
-            columns={3}
-            align="end"
-            options={[
-              { value: "", label: t("anyTime") },
-              ...startHours.map((hour) => ({ value: hour, label: hour })),
-            ]}
-            className="shrink-0 text-body-sm text-text-secondary"
-          />
-        </div>
-      </div>
-      <Button
-        type="submit"
-        variant="accent"
-        size="lg"
-        className="shrink-0 rounded-full max-md:rounded-[var(--fg-radius-md)]"
+      {divider}
+      <div
+        className={cn(field, "md:max-w-44", !date && "hover:bg-transparent")}
       >
-        <Search aria-hidden className="size-4" />
-        {t("submit")}
-      </Button>
+        <span className={cn(label, !date && "text-text-tertiary")}>
+          {t("time")}
+        </span>
+        <MenuSelect
+          aria-label={t("time")}
+          value={from}
+          onChange={setFrom}
+          disabled={!date}
+          columns={3}
+          align="end"
+          options={[
+            { value: "", label: t("anyTime") },
+            ...startHours.map((hour) => ({ value: hour, label: hour })),
+          ]}
+          className="w-full justify-between text-body-sm text-text-secondary focus-visible:outline-none"
+        />
+      </div>
+      <button
+        type="submit"
+        aria-label={t("submit")}
+        className="focus-ring flex size-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gold-400 text-white transition-[background-color,transform] duration-[var(--fg-dur-150)] hover:bg-gold-500 active:scale-95 max-md:h-12 max-md:w-full"
+      >
+        <Search aria-hidden className="size-5" />
+        <span className="font-semibold uppercase tracking-[0.04em] md:sr-only">
+          {t("submit")}
+        </span>
+      </button>
     </form>
   );
 }
