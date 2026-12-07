@@ -2,6 +2,7 @@
 
 import {
   type AgendaItem,
+  type AgendaKind,
   addDays,
   agendaKey,
   weekdayOf,
@@ -31,10 +32,22 @@ interface MonthGridProps {
   };
 }
 
+/** A job's label in a day cell: tinted by kind, the same colours as the
+ *  dots on the phone's week strip and in the legend. */
+const KIND_CHIP: Record<Exclude<AgendaKind, "BLOCK">, string> = {
+  BOOKING: "border-success bg-success-bg",
+  ENTRY: "border-gold-400 bg-gold-50 dark:bg-gold-900/40",
+};
+
 /**
  * The wide-screen overview: the whole month, each day a cell with its first
  * few jobs. Choosing a day fills the panel beside it. Not shown on a phone,
  * where the week strip does this job (see week-strip.tsx for why).
+ *
+ * Drawn in the same hand as DateCalendar (owner, 07/12/2026: "đồng bộ"):
+ * Monday-first weekday initials with Sunday in the accent, today's number
+ * in the accent with a dot under it, the chosen day's number filled. Each
+ * day is its own rounded tile rather than a box in a ruled table.
  */
 export function MonthGrid({
   monthOf,
@@ -53,15 +66,21 @@ export function MonthGrid({
   const month = monthOf.slice(0, 7);
 
   return (
-    <div className="overflow-hidden rounded-[var(--fg-radius-lg)] border border-border-subtle bg-surface-card">
-      <div className="grid grid-cols-7 border-b border-border-subtle text-caption-upper tracking-[0.12em] text-text-tertiary">
-        {WEEKDAY_SHORT_LABELS_VI.map((label) => (
-          <div key={label} className="px-2 py-2.5 text-center">
+    <div className="rounded-[var(--fg-radius-xl)] border border-border-subtle bg-surface-card p-2 shadow-[0_6px_24px_-12px_hsl(264_40%_14%/0.18)]">
+      <div className="grid grid-cols-7 pb-1">
+        {WEEKDAY_SHORT_LABELS_VI.map((label, index) => (
+          <div
+            key={label}
+            className={cn(
+              "py-2 text-center text-meta font-semibold text-text-tertiary",
+              index === 6 && "text-gold-600 dark:text-gold-300",
+            )}
+          >
             {label}
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7">
+      <div className="grid grid-cols-7 gap-1">
         {days.map((dateKey) => {
           const items = byDay.get(dateKey) ?? [];
           const jobs = items.filter((item) => item.kind !== "BLOCK");
@@ -71,61 +90,85 @@ export function MonthGrid({
           const outside = dateKey.slice(0, 7) !== month;
           const closed = !workingWeekdays.has(weekdayOf(dateKey));
           const isSelected = dateKey === selected;
+          const isToday = dateKey === todayKey;
+          const isPast = dateKey < todayKey;
           return (
             <button
               key={dateKey}
               type="button"
               aria-pressed={isSelected}
-              aria-current={dateKey === todayKey ? "date" : undefined}
+              aria-current={isToday ? "date" : undefined}
               aria-label={describeDay(dateKey, jobs.length)}
               onClick={() => onSelect(dateKey)}
               className={cn(
-                // Inset focus outline: the grid's rounded frame clips anything
-                // drawn outside the edge cells.
-                "flex min-h-[104px] flex-col gap-1 border-r border-b border-border-subtle p-1.5 text-left hover:bg-bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus",
-                wholeDayBlock && "bg-bg-sunken",
-                !wholeDayBlock && closed && !outside && "bg-warning-bg/30",
-                outside && "opacity-50",
-                isSelected && "ring-2 ring-border-focus ring-inset",
+                "flex min-h-[108px] min-w-0 flex-col gap-1 rounded-[var(--fg-radius-md)] p-1.5 text-left transition-colors duration-[var(--fg-dur-150)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus",
+                isSelected
+                  ? "bg-brand-primary/[0.05] ring-2 ring-brand-primary/40 ring-inset dark:bg-white/[0.06] dark:ring-text-primary/40"
+                  : wholeDayBlock
+                    ? "bg-bg-sunken hover:bg-bg-sunken/70"
+                    : closed && !outside
+                      ? "bg-warning-bg/50 hover:bg-bg-sunken"
+                      : "hover:bg-bg-sunken",
+                outside && "opacity-45",
               )}
             >
-              <span
-                className={cn(
-                  "flex size-6 items-center justify-center rounded-full text-body-sm font-semibold! tabular-nums",
-                  dateKey === todayKey
-                    ? "bg-brand-primary text-text-on-brand"
-                    : dateKey < todayKey
-                      ? "text-text-tertiary"
-                      : "text-text-primary",
-                )}
-              >
-                {Number(dateKey.slice(8, 10))}
+              <span className="flex items-center justify-between">
+                <span
+                  className={cn(
+                    "relative grid size-7 place-items-center rounded-full text-body-sm font-semibold! tabular-nums",
+                    isSelected
+                      ? "bg-brand-primary text-text-on-brand"
+                      : isToday
+                        ? "bg-brand-accent/12 text-brand-accent"
+                        : isPast
+                          ? "text-text-tertiary"
+                          : "text-text-primary",
+                  )}
+                >
+                  {Number(dateKey.slice(8, 10))}
+                  {isToday ? (
+                    <span
+                      aria-hidden
+                      className="absolute -bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-brand-accent"
+                    />
+                  ) : null}
+                </span>
+                {wholeDayBlock ? (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "mr-1 h-1 w-3.5 rounded-full",
+                      KIND_DOT.BLOCK,
+                    )}
+                  />
+                ) : null}
               </span>
               {wholeDayBlock ? (
-                <span className="truncate text-meta text-text-tertiary">
+                <span className="truncate px-1 text-meta text-text-tertiary">
                   {labels.allDayBusy}
                 </span>
               ) : null}
               {jobs.slice(0, 3).map((item) => (
+                // Two lines, time over name: a column is about 95px beside
+                // the day panel, and on one line the name was cut to its
+                // first letter.
                 <span
                   key={agendaKey(item)}
-                  className="flex items-center gap-1 text-meta text-text-secondary"
+                  className={cn(
+                    "flex min-w-0 flex-col rounded-[6px] border-l-[3px] px-1.5 py-1 text-meta leading-tight text-text-primary",
+                    KIND_CHIP[item.kind as Exclude<AgendaKind, "BLOCK">],
+                  )}
                 >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "size-1.5 shrink-0 rounded-full",
-                      KIND_DOT[item.kind],
-                    )}
-                  />
-                  <span className="truncate">
-                    <span className="tabular-nums">{item.startTime}</span>{" "}
+                  <span className="font-semibold! tabular-nums">
+                    {item.startTime}
+                  </span>
+                  <span className="truncate text-text-secondary">
                     {item.customerName ?? (item.title || labels.customJob)}
                   </span>
                 </span>
               ))}
               {jobs.length > 3 ? (
-                <span className="text-meta text-text-tertiary">
+                <span className="px-1 text-meta font-semibold text-text-tertiary">
                   {labels.more(jobs.length - 3)}
                 </span>
               ) : null}

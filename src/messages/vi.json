@@ -729,7 +729,7 @@
     "dateField": {
       "openPicker": "Chọn ngày từ lịch",
       "placeholder": "dd/mm/yyyy",
-      "monthTitle": "{month}, {year}",
+      "monthTitle": "{month} năm {year}",
       "chooseMonth": "Chọn tháng và năm",
       "previousMonth": "Tháng trước",
       "nextMonth": "Tháng sau",
