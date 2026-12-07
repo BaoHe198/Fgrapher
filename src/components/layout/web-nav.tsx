@@ -250,16 +250,21 @@ export function WebNav({
             the home page the tabs give way to a small search once the big
             one has scrolled away. */}
         <div className="mx-auto hidden h-[80px] max-w-[1440px] items-center gap-4 px-6 md:flex lg:px-8 xl:px-12">
-          <div className="flex flex-1 items-center">
+          {/* The tabs sit centred in the room between the logo and the
+              icons, not on the page: the right side is two to three times
+              wider than the logo, so centring on the page left a wide gap
+              after the logo and a narrow one before the icons, which read
+              as lopsided (owner, 07/12/2026). Now both gaps are equal. */}
+          <div className="flex shrink-0 items-center">
             <LogoFull className="shrink-0" />
           </div>
 
-          <div className="grid min-w-0 place-items-center">
+          <div className="grid min-w-0 flex-1 place-items-center">
             <SectionTabs links={links} pathname={pathname} away={compact} />
             {onHome ? <CompactSearch shown={compact} /> : null}
           </div>
 
-          <div className="flex flex-1 items-center justify-end gap-1">
+          <div className="flex shrink-0 items-center justify-end gap-1">
             {/* Drawn like the tabs: dark only on its own pages. Always dark,
                 it was the one dark word in the row wherever no tab was
                 marked, and read as the selected one (owner, 02/12/2026). */}
