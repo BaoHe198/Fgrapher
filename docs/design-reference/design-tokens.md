@@ -28,6 +28,38 @@ Muốn xác minh giá trị chính xác, mở
 > Bảng màu ở mục 2 bên dưới là bản cũ (xanh rừng và vàng), giữ lại để tra
 > lịch sử. Giá trị đang dùng nằm trong `src/app/globals.css`.
 
+> **Chốt 09/12/2026 (quyết định của chủ dự án), CHƯA áp vào code:** bảng
+> màu tiếp theo là **Xanh rêu + kem**, làm theo cách Starbucks dùng màu
+> (theo bản mô tả design system của bên thứ ba, VoltAgent
+> `awesome-design-md/starbucks`), nhưng lệch màu để không giống Starbucks.
+> Bản vẽ tham chiếu (quy tắc, trang chủ, hồ sơ, 4 màn điện thoại sáng/tối)
+> nằm ở trang "Xanh rêu + kem" của canvas
+> https://claude.ai/artifact/29FJTvTrNVdkTUShYm58es#page-xanh-kem.
+> Cho tới khi áp xong, `globals.css` vẫn là tông tím ở trên.
+>
+> | Vai trò        | Sáng      | Tối       | Dùng cho                                   |
+> | -------------- | --------- | --------- | ------------------------------------------ |
+> | Nền trang      | `#F4F1EA` | `#111A17` | Nền kem, không dùng trắng tinh             |
+> | Thẻ, hộp thoại | `#FFFFFF` | `#1A2622` |                                            |
+> | Kem đậm        | `#ECE7DC` | —         | Dải ngăn mục, nhãn thường                  |
+> | Rêu tiêu đề    | `#1E4D3D` | `#A9D3BC` | Tiêu đề, tên mục, giá                      |
+> | Rêu nút        | `#2D6A50` | `#E8DFC9` | Nút chính (chữ trắng; tối: chữ `#1F3D34`)  |
+> | Rêu sẫm        | `#1F3D34` | —         | Dải nền sẫm, chân trang, nút Đăng ký, logo |
+> | Rêu nhạt       | `#DCE8E0` | —         | Nhãn "Đã xác minh", mục đang chọn          |
+> | Hổ phách       | `#B97D33` | `#E0B06C` | CHỈ cho "Nổi bật" và sao đánh giá          |
+> | Chữ hổ phách   | `#8A5A12` | `#E0B06C` | Chữ của nhãn "Nổi bật"                     |
+> | Chữ chính      | `#222220` | `#F3F1EA` | Không dùng đen tuyền                       |
+> | Chữ phụ        | `#5F5C55` | `#BDBFB5` | Ngày, địa điểm, chú thích                  |
+> | Viền ô nhập    | `#8F8B82` | `#6E7F77` | Đủ 3:1 so với nền thẻ                      |
+> | Đường kẻ       | `#D6D3CB` | `#2E3D37` | Chỉ trang trí, không phải viền ô nhập      |
+>
+> Quy tắc: mỗi sắc xanh một vai trò; mọi nút bo tròn hai đầu (50 px), cao
+> tối thiểu 44 px, bấm thì co 95%; bóng thẻ hai lớp nhẹ
+> (`0 0 0.5px rgba(0,0,0,.14), 0 1px 1px rgba(0,0,0,.24)`); phần quan trọng
+> là dải rêu sẫm hết chiều ngang, chữ trắng, chữ phụ trắng 70%; không
+> gradient; thứ bậc chữ bằng độ đậm và màu. Giữ logo khung ảnh và phông
+> Lexend. Mọi cặp chữ/nền trong bảng đã tính đạt 4,5:1 trở lên.
+
 ## 1. Nhận diện thương hiệu
 
 - Xanh rừng đậm làm màu chính.
