@@ -398,56 +398,71 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #a9d3bc;
+  --sidebar: var(--bg-surface);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--brand-accent);
   --sidebar-primary-foreground: #1f3d34;
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-accent: var(--surface-raised);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: var(--border-subtle);
   --sidebar-ring: oklch(0.556 0 0);
 
-  /* Fgrapher brand — dark theme overrides. green/gold scales, typography,
-     and radius are theme-invariant (declared once in :root); neutral scale
-     inverts (50=darkest in light mode, 50=lightest in dark), and every
-     semantic/status/shadow token below has a distinct dark-mode value. */
-  --neutral-50: #0f1714;
-  --neutral-100: #16211d;
-  --neutral-200: #1e2b26;
-  --neutral-300: #2e3d37;
-  --neutral-400: #4a5a53;
-  --neutral-500: #6e7f77;
-  --neutral-600: #9aa69f;
-  --neutral-700: #bdbfb5;
-  --neutral-800: #d9dad2;
-  --neutral-900: #ecebe4;
+  /* Fgrapher brand — dark theme overrides. The page is deep moss, not
+     black (owner, 09/12/2026), and every layer is a step of the same moss:
+     sunken #182f27 < page #1f3d34 < surface #24453a < card #2a4c41 <
+     raised #33594c. Dark bands sit one step *below* the page.
+     Typography and radius are theme-invariant (declared once in :root);
+     neutral scale inverts (50=darkest in light mode, 50=lightest in dark). */
+  --neutral-50: #182f27;
+  --neutral-100: #1f3d34;
+  --neutral-200: #2a4c41;
+  --neutral-300: #3a5d51;
+  --neutral-400: #55776a;
+  --neutral-500: #86a598;
+  --neutral-600: #aebfb5;
+  --neutral-700: #c9d4cd;
+  --neutral-800: #dde4df;
+  --neutral-900: #eef0ea;
   --neutral-950: #f7f6f1;
-  /* Cream button with deep-moss type: on a near-black page a moss fill
-     sinks, the cream one reads as the thing to press. */
+  /* The moss steps that components paint as fills. Left at their light
+     values they would vanish into a moss page: --green-900 bands (home
+     closing call, trust band, pricing hero, sign-in panel) go darker than
+     the page (1.25:1, still moss, not black), --green-800 cards inside those bands match a card,
+     and --gold-400 (search button, pins, map markers, progress) goes one
+     step lighter: 2.5:1 against the page, white type on it 4.75:1. */
+  --green-800: #2a4c41;
+  --green-900: #142d24;
+  --green-950: #0f251d;
+  --gold-400: #378060;
+  --gold-500: #2f6e52;
+  /* Cream button with deep-moss type: a moss fill on a moss page would
+     sink, the cream one reads as the thing to press (8.9:1). */
   --brand-primary: #e8dfc9;
   --brand-primary-hover: #f2ebda;
-  --brand-accent: #a9d3bc;
-  --brand-highlight: #e0b06c;
-  --brand-highlight-text: #e0b06c;
+  --brand-accent: #b8e0ca;
+  --brand-highlight: #e8b977;
+  --brand-highlight-text: #edc58a;
   --logo-ink: var(--text-primary);
   --logo-accent: var(--brand-highlight);
-  --bg-page: #111a17;
-  --bg-surface: #18231f;
-  --bg-sunken: #0d1512;
-  --bg-inverse: #0a110e;
-  --surface-card: #1a2622;
+  --bg-page: #1f3d34;
+  --bg-surface: #24453a;
+  --bg-sunken: #182f27;
+  --bg-inverse: #142d24;
+  --surface-card: #2a4c41;
+  /* Every text colour clears 4.5:1 on the lightest layer (raised). */
   --text-primary: #f3f1ea;
-  --text-secondary: #bdbfb5;
-  --text-tertiary: #9aa69f;
+  --text-secondary: #c9d4cd;
+  --text-tertiary: #bac9c0;
   --text-on-brand: #1f3d34;
-  --text-link: #a9d3bc;
-  --border-subtle: #24312c;
-  --border-default: #2e3d37;
-  /* 3.7:1 on a card: the floor for a field's edge. */
-  --border-strong: #6e7f77;
-  --border-focus: #a9d3bc;
+  --text-link: #b8e0ca;
+  --border-subtle: #37594d;
+  --border-default: #406357;
+  /* 4.3:1 on a card, 3.6:1 on raised: above the 3:1 floor for a field. */
+  --border-strong: #9bb5a8;
+  --border-focus: #b8e0ca;
+  /* Lime, not moss: success must not read as the page colour. */
   --success: hsl(77 83% 62%);
-  --success-bg: hsl(77 40% 13%);
+  --success-bg: #3a5418;
   --warning: hsl(35 85% 62%);
   --warning-bg: hsl(35 60% 14%);
   --danger: hsl(6 75% 64%);
@@ -458,7 +473,7 @@
   --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
   --fg-image-ring: hsl(0 0% 100% / 0.06);
-  --surface-raised: #22312b;
+  --surface-raised: #33594c;
 }
 
 /* Phòng tối (wave 2 kit, docs/design-reference/redesign-2026-10/templates/
