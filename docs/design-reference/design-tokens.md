@@ -48,19 +48,19 @@ Muốn xác minh giá trị chính xác, mở
 >
 > | Vai trò        | Sáng      | Tối       | Dùng cho                                   |
 > | -------------- | --------- | --------- | ------------------------------------------ |
-> | Nền trang      | `#F4F1EA` | `#111A17` | Nền kem, không dùng trắng tinh             |
-> | Thẻ, hộp thoại | `#FFFFFF` | `#1A2622` |                                            |
+> | Nền trang      | `#F4F1EA` | `#1F3D34` | Nền kem, không dùng trắng tinh             |
+> | Thẻ, hộp thoại | `#FFFFFF` | `#2A4C41` |                                            |
 > | Kem đậm        | `#ECE7DC` | —         | Dải ngăn mục, nhãn thường                  |
-> | Rêu tiêu đề    | `#1E4D3D` | `#A9D3BC` | Tiêu đề, tên mục, giá                      |
+> | Rêu tiêu đề    | `#1E4D3D` | `#B8E0CA` | Tiêu đề, tên mục, giá                      |
 > | Rêu nút        | `#2D6A50` | `#E8DFC9` | Nút chính (chữ trắng; tối: chữ `#1F3D34`)  |
-> | Rêu sẫm        | `#1F3D34` | —         | Dải nền sẫm, chân trang, nút Đăng ký, logo |
+> | Rêu sẫm        | `#1F3D34` | `#142D24` | Dải nền sẫm, chân trang, nút Đăng ký, logo |
 > | Rêu nhạt       | `#DCE8E0` | —         | Nhãn "Đã xác minh", mục đang chọn          |
-> | Hổ phách       | `#B97D33` | `#E0B06C` | CHỈ cho "Nổi bật" và sao đánh giá          |
-> | Chữ hổ phách   | `#8A5A12` | `#E0B06C` | Chữ của nhãn "Nổi bật"                     |
+> | Hổ phách       | `#B97D33` | `#E8B977` | CHỈ cho "Nổi bật" và sao đánh giá          |
+> | Chữ hổ phách   | `#8A5A12` | `#EDC58A` | Chữ của nhãn "Nổi bật"                     |
 > | Chữ chính      | `#222220` | `#F3F1EA` | Không dùng đen tuyền                       |
-> | Chữ phụ        | `#5F5C55` | `#BDBFB5` | Ngày, địa điểm, chú thích                  |
-> | Viền ô nhập    | `#8F8B82` | `#6E7F77` | Đủ 3:1 so với nền thẻ                      |
-> | Đường kẻ       | `#D6D3CB` | `#2E3D37` | Chỉ trang trí, không phải viền ô nhập      |
+> | Chữ phụ        | `#5F5C55` | `#C9D4CD` | Ngày, địa điểm, chú thích                  |
+> | Viền ô nhập    | `#8F8B82` | `#9BB5A8` | Đủ 3:1 so với nền thẻ                      |
+> | Đường kẻ       | `#D6D3CB` | `#406357` | Chỉ trang trí, không phải viền ô nhập      |
 >
 > Quy tắc: mỗi sắc xanh một vai trò; mọi nút bo tròn hai đầu (50 px), cao
 > tối thiểu 44 px, bấm thì co 95%; bóng thẻ hai lớp nhẹ
@@ -68,6 +68,18 @@ Muốn xác minh giá trị chính xác, mở
 > là dải rêu sẫm hết chiều ngang, chữ trắng, chữ phụ trắng 70%; không
 > gradient; thứ bậc chữ bằng độ đậm và màu. Giữ logo khung ảnh và phông
 > Lexend. Mọi cặp chữ/nền trong bảng đã tính đạt 4,5:1 trở lên.
+>
+> **Giao diện tối là nền rêu, không phải đen** (chủ dự án, 09/12/2026). Các
+> lớp đều là rêu, sáng dần khi nổi lên: lõm `#182F27` < trang `#1F3D34` <
+> thanh trên cùng, menu `#24453A` < thẻ `#2A4C41` < lớp nổi `#33594C`. Dải
+> sẫm (chân trang kêu gọi, dải "Đặt lịch yên tâm", bảng giá) thấp hơn trang
+> một bậc, `#142D24`. Vì trang đã là rêu, ở giao diện tối các bậc
+> `--green-800/900/950` và `--gold-400/500` được đặt lại trong `.dark`:
+> nút tìm kiếm, ghim, chấm bản đồ dùng rêu sáng hơn `#378060` (chữ trắng
+> 4,75:1, tách khỏi nền 2,5:1). Màu "thành công" giữ xanh chanh, nền hộp
+> `#3A5418`, để không lẫn với nền rêu. Mọi màu chữ đạt 4,5:1 trên lớp sáng
+> nhất (lớp nổi). Riêng khu "Phòng tối" ở trang chủ cố ý giữ đen với ánh đèn
+> đỏ, giống nhau ở cả hai giao diện.
 
 ## 1. Nhận diện thương hiệu
 
