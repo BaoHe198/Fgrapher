@@ -95,7 +95,7 @@ export function BookingSummary({
               <span className="flex items-center gap-1">
                 <Star
                   aria-hidden
-                  className="size-3 fill-brand-highlight text-brand-highlight"
+                  className="size-3 fill-gold-400 text-gold-400"
                 />
                 {provider.rating.toFixed(1).replace(".", ",")}
                 {provider.reviewCount ? ` (${provider.reviewCount})` : null}

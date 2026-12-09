@@ -164,7 +164,7 @@ export function FmapProviderPreviewCard({
 
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-text-secondary">
               <span className="flex items-center gap-1">
-                <Star className="size-4 fill-brand-highlight text-brand-highlight" />
+                <Star className="size-4 fill-gold-400 text-gold-500" />
                 {preview.reviewCount === 0 || preview.rating == null
                   ? t("preview.newProvider")
                   : `${formatRating(preview.rating)} (${preview.reviewCount})`}

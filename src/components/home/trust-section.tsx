@@ -32,7 +32,7 @@ export async function TrustSection({
       art: (
         <span className="flex flex-col gap-1">
           <span className="flex items-center gap-1 text-body-sm font-semibold! text-text-primary">
-            <span className="flex text-brand-highlight" aria-hidden>
+            <span className="flex text-gold-400" aria-hidden>
               {Array.from({ length: 5 }, (_, i) => (
                 <Star
                   key={i}
