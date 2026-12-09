@@ -34,7 +34,7 @@ function StarRating({
     <div
       className={cn("inline-flex items-center gap-1 text-body-sm", className)}
     >
-      <Star size={size} className="fill-brand-highlight text-brand-highlight" />
+      <Star size={size} className="fill-gold-500 text-gold-500" />
       <span className="font-semibold text-text-primary">{rating}</span>
       {reviews !== undefined ? (
         <span className="text-text-secondary">({reviews})</span>

@@ -554,7 +554,7 @@ function ProductReviewForm({
             onClick={() => setRating(value)}
             className={cn(
               "-m-1 cursor-pointer rounded-full p-1.5",
-              value <= rating ? "text-brand-highlight" : "text-text-tertiary",
+              value <= rating ? "text-gold-500" : "text-text-tertiary",
             )}
           >
             <Star className={cn("size-6", value <= rating && "fill-current")} />

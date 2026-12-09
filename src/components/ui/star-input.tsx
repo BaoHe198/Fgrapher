@@ -50,7 +50,7 @@ export function StarInput({
               size={size}
               className={cn(
                 star <= active
-                  ? "fill-brand-highlight text-brand-highlight"
+                  ? "fill-gold-400 text-gold-400"
                   : "fill-none text-neutral-300",
               )}
             />
