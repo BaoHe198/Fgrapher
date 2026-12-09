@@ -28,7 +28,13 @@ Muốn xác minh giá trị chính xác, mở
 > Bảng màu ở mục 2 bên dưới là bản cũ (xanh rừng và vàng), giữ lại để tra
 > lịch sử. Giá trị đang dùng nằm trong `src/app/globals.css`.
 
-> **Chốt 09/12/2026 (quyết định của chủ dự án), CHƯA áp vào code:** bảng
+> **ĐÃ BỎ, 09/12/2026.** Bảng màu Xanh rêu + kem dưới đây đã được áp lên
+> trang thử nghiệm cùng ngày (cả giao diện tối nền rêu), chủ dự án xem và
+> quyết định giữ tông tím ở trên ("xấu quá giữ lại màu tím như cũ"). Code
+> đã trả về tông tím (commit `116076d`). Phần dưới giữ lại để tra lịch sử,
+> không phải việc cần làm.
+>
+> ~~Chốt 09/12/2026 (quyết định của chủ dự án), CHƯA áp vào code:~~ bảng
 > màu tiếp theo là **Xanh rêu + kem**, làm theo cách Starbucks dùng màu
 > (theo bản mô tả design system của bên thứ ba, VoltAgent
 > `awesome-design-md/starbucks`), nhưng lệch màu để không giống Starbucks.

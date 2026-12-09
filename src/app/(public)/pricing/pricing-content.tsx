@@ -134,7 +134,7 @@ export function PricingContent({
   return (
     <div className="flex flex-col">
       {!billingEnabled ? (
-        <div className="bg-gold-500 px-6 py-2.5 text-center text-body-sm font-semibold! text-text-on-brand">
+        <div className="bg-gold-500 px-6 py-2.5 text-center text-body-sm font-semibold! text-white">
           {t("freeDuringLaunch")}
         </div>
       ) : null}
