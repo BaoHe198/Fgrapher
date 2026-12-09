@@ -270,7 +270,10 @@ export function RequestDetail({
   const ratingLine = (offer: OfferView) =>
     offer.provider.reviewCount > 0 && offer.provider.avgRating !== null ? (
       <span className="inline-flex items-center gap-1 text-body-sm text-text-secondary">
-        <Star aria-hidden className="size-3.5 fill-gold-400 text-gold-400" />
+        <Star
+          aria-hidden
+          className="size-3.5 fill-brand-highlight text-brand-highlight"
+        />
         {t("rating", {
           rating: RATING.format(offer.provider.avgRating),
           count: offer.provider.reviewCount,

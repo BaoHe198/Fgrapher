@@ -47,11 +47,12 @@ interface ShareClientProps {
 }
 
 // Brand colours as plain hex for the canvas, which cannot read CSS
-// variables: --green-900, --gold-400 and --gold-50 from globals.css
-// (the Sentry-derived ink, accent purple and near-white since 17/11/2026).
-const INK = "#1f1633";
-const GOLD = "#6a5fc1";
-const CREAM = "#fbf8ff";
+// variables: --green-900 (deep moss), the dark theme's --brand-highlight
+// (amber, 6:1 on the moss) and --bg-page (cream) from globals.css, moss +
+// cream since 09/12/2026.
+const INK = "#1f3d34";
+const GOLD = "#e0b06c";
+const CREAM = "#f4f1ea";
 
 const PLATFORMS = ["tiktok", "facebook", "instagram", "zalo"] as const;
 type Platform = (typeof PLATFORMS)[number];
