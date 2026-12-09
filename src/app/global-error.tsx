@@ -50,8 +50,8 @@ export default function GlobalError({
             padding: "10px 20px",
             borderRadius: "999px",
             border: "none",
-            background: "hsl(326 100% 64%)",
-            color: "hsl(264 40% 13%)",
+            background: "#2d6a50",
+            color: "#ffffff",
             fontWeight: 600,
             cursor: "pointer",
           }}

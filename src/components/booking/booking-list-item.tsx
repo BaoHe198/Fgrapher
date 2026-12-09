@@ -170,7 +170,7 @@ export function BookingListItem({
             <span className="flex items-center gap-2 text-body-sm text-text-primary">
               <Star
                 aria-hidden
-                className="size-4 fill-gold-400 text-gold-400"
+                className="size-4 fill-brand-highlight text-brand-highlight"
               />
               {t("card.reviewPrompt")}
             </span>

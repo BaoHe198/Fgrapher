@@ -94,14 +94,14 @@ export function ServiceAreaMap({
         id: "service-area-fill",
         type: "fill",
         source: "service-area",
-        paint: { "fill-color": "#5548b1", "fill-opacity": 0.14 },
+        paint: { "fill-color": "#2d6a50", "fill-opacity": 0.14 },
       });
       map.addLayer({
         id: "service-area-line",
         type: "line",
         source: "service-area",
         paint: {
-          "line-color": "#5548b1",
+          "line-color": "#2d6a50",
           "line-width": 2,
           "line-dasharray": [2, 2],
         },
@@ -117,7 +117,7 @@ export function ServiceAreaMap({
       );
     });
     if (pin) {
-      new maplibregl.Marker({ color: "#342951" })
+      new maplibregl.Marker({ color: "#1f3d34" })
         .setLngLat([longitude, latitude])
         .addTo(map);
     }
