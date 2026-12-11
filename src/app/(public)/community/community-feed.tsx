@@ -682,11 +682,25 @@ function PostCard({
   );
 }
 
-// An album post (wave 2): the first photo large at its own ratio, then a
-// strip of the next four frames with "+N" for the rest, and a mono line
-// naming who, what and how many frames. Every photo opens the lightbox in
-// place (owner, 16/11/2026 - no jump to the album page), with the way on to
-// the artist's profile.
+// The cover's shape is clamped between 4:5 and 1.91:1 (what Instagram's feed
+// allows) and every frame fills its box edge to edge, cropping a little
+// rather than leaving bands of empty background beside a photo (owner,
+// 11/12/2026). Within the clamp the photo keeps its own ratio.
+function coverShapeClass(ratio: number) {
+  if (ratio < 0.8) return "aspect-[4/5]";
+  if (ratio > 1.91) return "aspect-[1.91/1]";
+  return "";
+}
+
+const SIDE_ROWS = ["grid-rows-1", "grid-rows-2", "grid-rows-3"] as const;
+
+// An album post (wave 2): the first photo large, the next frames beside or
+// under it with "+N" for the rest, and a mono line naming who, what and how
+// many frames. A portrait cover sits on the left with the frames stacked on
+// its right, so a tall photo is not blown up past the height of the screen;
+// a landscape one spans the card with a strip of four below. Every photo
+// opens the lightbox in place (owner, 16/11/2026 - no jump to the album
+// page), with the way on to the artist's profile.
 function AlbumPostMedia({ post }: { post: FeedPost }) {
   const t = useTranslations("publicPages.community");
   const quickT = useTranslations("publicPages.album.quickView");
@@ -694,63 +708,86 @@ function AlbumPostMedia({ post }: { post: FeedPost }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const album = post.album!;
   const [first, ...rest] = post.media;
-  const strip = rest.slice(0, 4);
+  const coverWidth = first.width ?? 1200;
+  const coverHeight = first.height ?? 900;
+  const portrait = coverWidth / coverHeight < 0.95 && rest.length > 0;
+  const strip = rest.slice(0, portrait ? 3 : 4);
   const hidden = post.media.length - 1 - strip.length;
   const profileHref = post.user.hasPublicPage
     ? `/profile/${post.user.username}`
     : null;
-  const cover = (
-    <CloudinaryImage
-      src={first.url}
-      maxWidth={2000}
-      alt={album.title}
-      width={first.width ?? 1200}
-      height={first.height ?? 900}
-      sizes="(min-width: 768px) 680px, 100vw"
-      className="block h-auto max-h-[78vh] w-full object-contain"
-    />
+  const coverButton = (
+    <button
+      type="button"
+      onClick={() => setOpenIndex(0)}
+      aria-label={t("openPhoto", { index: 1, total: post.media.length })}
+      className="focus-ring block w-full cursor-zoom-in overflow-hidden bg-bg-sunken"
+    >
+      <CloudinaryImage
+        src={first.url}
+        maxWidth={2000}
+        alt={album.title}
+        width={coverWidth}
+        height={coverHeight}
+        sizes={
+          portrait
+            ? "(min-width: 768px) 460px, 66vw"
+            : "(min-width: 768px) 680px, 100vw"
+        }
+        className={cn(
+          "block h-auto max-h-[78vh] w-full object-cover",
+          coverShapeClass(coverWidth / coverHeight),
+        )}
+      />
+    </button>
   );
-  return (
-    <div className="flex flex-col gap-2">
+  const frames = strip.map((item, index) => (
+    <li key={item.id} className="min-h-0">
       <button
         type="button"
-        onClick={() => setOpenIndex(0)}
-        aria-label={t("openPhoto", { index: 1, total: post.media.length })}
-        className="focus-ring block w-full cursor-zoom-in bg-bg-sunken"
+        onClick={() => setOpenIndex(index + 1)}
+        aria-label={t("openPhoto", {
+          index: index + 2,
+          total: post.media.length,
+        })}
+        className={cn(
+          "focus-ring relative block w-full cursor-zoom-in overflow-hidden bg-bg-sunken",
+          portrait ? "h-full" : "aspect-square",
+        )}
       >
-        {cover}
+        <Image
+          src={buildMediaVariants(item.url).thumbnail}
+          alt=""
+          fill
+          unoptimized
+          sizes={portrait ? "230px" : "160px"}
+          className="object-cover"
+        />
+        {index === strip.length - 1 && hidden > 0 ? (
+          <span className="absolute inset-0 grid place-items-center bg-[var(--dr-scrim)] font-mono text-heading-sm text-on-photo">
+            +{hidden}
+          </span>
+        ) : null}
       </button>
-      {strip.length > 0 ? (
-        <ol className="grid grid-cols-4 gap-1.5">
-          {strip.map((item, index) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => setOpenIndex(index + 1)}
-                aria-label={t("openPhoto", {
-                  index: index + 2,
-                  total: post.media.length,
-                })}
-                className="focus-ring relative block aspect-square w-full cursor-zoom-in bg-bg-sunken"
-              >
-                <Image
-                  src={buildMediaVariants(item.url).thumbnail}
-                  alt=""
-                  fill
-                  unoptimized
-                  sizes="160px"
-                  className="object-contain p-0.5"
-                />
-                {index === strip.length - 1 && hidden > 0 ? (
-                  <span className="absolute inset-0 grid place-items-center bg-[var(--dr-scrim)] font-mono text-heading-sm text-on-photo">
-                    +{hidden}
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ol>
-      ) : null}
+    </li>
+  ));
+  return (
+    <div className="flex flex-col gap-2">
+      {portrait ? (
+        <div className="grid grid-cols-[2fr_1fr] gap-1.5">
+          {coverButton}
+          <ol className={cn("grid gap-1.5", SIDE_ROWS[strip.length - 1])}>
+            {frames}
+          </ol>
+        </div>
+      ) : (
+        <>
+          {coverButton}
+          {strip.length > 0 ? (
+            <ol className="grid grid-cols-4 gap-1.5">{frames}</ol>
+          ) : null}
+        </>
+      )}
       <p className="font-mono text-meta tracking-[0.12em] text-text-tertiary uppercase">
         {[
           authorName(post.user),
