@@ -50,9 +50,15 @@ jobs:
 
       # LayoutProps/PageProps are global types Next writes under .next/types,
       # which only exists after next dev/build/typegen; without this step tsc
-      # reports "Cannot find name 'LayoutProps'" on a clean checkout.
+      # reports "Cannot find name 'LayoutProps'" on a clean checkout. typegen
+      # loads next.config.ts, which validates the env, hence .env.ci here too.
       - name: Type check
-        run: npx next typegen && npx tsc --noEmit
+        run: |
+          set -a
+          source .env.ci
+          set +a
+          npx next typegen
+          npx tsc --noEmit
 
       - name: Validate Prisma schema
         run: npx prisma validate

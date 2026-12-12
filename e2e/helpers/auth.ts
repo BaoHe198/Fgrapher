@@ -20,5 +20,6 @@ export async function login(page: Page, email: string, password: string) {
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
+  // An admin lands on /admin, everyone else on /dashboard.
+  await expect(page).toHaveURL(/\/(dashboard|admin)/, { timeout: 15_000 });
 }

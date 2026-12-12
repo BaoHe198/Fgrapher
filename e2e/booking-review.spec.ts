@@ -78,7 +78,8 @@ test("customer books the fixture provider, who accepts it", async ({
     .getByRole("dialog")
     .getByRole("button", { name: "Confirm booking" })
     .click();
-  await expect(providerPage.getByText("Confirmed")).toBeVisible({
+  // The status reads twice: the badge and the timeline's current step.
+  await expect(providerPage.getByText("Confirmed").first()).toBeVisible({
     timeout: 10_000,
   });
   await providerContext.close();

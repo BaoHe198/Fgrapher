@@ -73,14 +73,22 @@ test("customer registers, verifies their email, signs in, and views a profile", 
   await page.goto("/browse");
   await expect(page.getByText("Fixture Provider Photography")).toBeVisible();
 
-  await page.getByText("Fixture Provider Photography").click();
-  await expect(page).toHaveURL(/\/profile\/fixtureprovider/);
+  // On a computer an artist card opens the profile in a new tab (owner,
+  // 04/12/2026), so the list stays where it was.
+  const [profile] = await Promise.all([
+    page.context().waitForEvent("page"),
+    page.getByText("Fixture Provider Photography").click(),
+  ]);
+  await expect(profile).toHaveURL(/\/profile\/fixtureprovider/);
   await expect(
-    page.getByRole("heading", { name: "Fixture Provider Photography" }),
+    profile.getByRole("heading", { name: "Fixture Provider Photography" }),
   ).toBeVisible();
   // Since the 09/2026 redesign a single role reads as plain text under
   // the name ("Photographer"), not a badge.
   await expect(
-    page.getByRole("main").getByText("Photographer", { exact: true }).first(),
+    profile
+      .getByRole("main")
+      .getByText("Photographer", { exact: true })
+      .first(),
   ).toBeVisible();
 });
