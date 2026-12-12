@@ -40,7 +40,7 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   await page.goto("/register");
   await page.getByLabel("Full name").fill("Provider Persona");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
-  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   // dd/mm/yyyy — DateField (src/components/ui/date-field.tsx) does not
   // accept the ISO value a native date input would take.
   await page.getByLabel("Date of birth").fill("01/01/1995");

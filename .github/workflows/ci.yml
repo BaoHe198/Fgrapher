@@ -48,8 +48,11 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # LayoutProps/PageProps are global types Next writes under .next/types,
+      # which only exists after next dev/build/typegen; without this step tsc
+      # reports "Cannot find name 'LayoutProps'" on a clean checkout.
       - name: Type check
-        run: npx tsc --noEmit
+        run: npx next typegen && npx tsc --noEmit
 
       - name: Validate Prisma schema
         run: npx prisma validate
