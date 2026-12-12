@@ -105,7 +105,8 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   // the click on the option waits for.
   const area = page.locator("#khu-vuc");
   await chooseOption(area.getByLabel("Main province"), province.name);
-  await chooseOption(area.getByLabel("Ward", { exact: true }), ward.name);
+  // A regex, not exact: the label ends in the required-field asterisk.
+  await chooseOption(area.getByLabel(/^Ward/), ward.name);
   await page.getByLabel("Detailed address").fill("12 Lê Lợi");
 
   const saveProfile = async () => {
