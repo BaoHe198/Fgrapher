@@ -99,14 +99,13 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   });
   const ward = province.wards[0];
   expect(ward).toBeTruthy();
-  await chooseOption(page.getByLabel("Main province"), province.name);
-  // The account's own location fields come first on the page; the role
-  // profile's Ward comes after them. Its list fills once the province's
-  // wards have loaded, which the click on the option waits for.
-  await chooseOption(
-    page.getByLabel("Ward", { exact: true }).last(),
-    ward.name,
-  );
+  // The account's own location fields have a Ward too (left disabled here,
+  // with no province chosen), so look only inside the profile's service
+  // area. Its ward list fills once the province's wards have loaded, which
+  // the click on the option waits for.
+  const area = page.locator("#khu-vuc");
+  await chooseOption(area.getByLabel("Main province"), province.name);
+  await chooseOption(area.getByLabel("Ward", { exact: true }), ward.name);
   await page.getByLabel("Detailed address").fill("12 Lê Lợi");
 
   const saveProfile = async () => {
