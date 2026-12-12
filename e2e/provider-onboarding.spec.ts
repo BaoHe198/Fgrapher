@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { createEmailVerificationToken } from "../src/services/email-verification";
 import { login } from "./helpers/auth";
 import { db, TEST_PASSWORD } from "./helpers/db";
+import { chooseOption } from "./helpers/select";
 
 // Register as provider -> verify email -> role active on a free plan ->
 // build a profile -> try a portfolio upload -> profile goes live on its own
@@ -98,12 +99,14 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   });
   const ward = province.wards[0];
   expect(ward).toBeTruthy();
-  await page.getByLabel("Main province").selectOption({ label: province.name });
+  await chooseOption(page.getByLabel("Main province"), province.name);
   // The account's own location fields come first on the page; the role
-  // profile's Ward comes after them.
-  const wardSelect = page.getByLabel("Ward", { exact: true }).last();
-  await expect(wardSelect.locator("option")).not.toHaveCount(1);
-  await wardSelect.selectOption({ label: ward.name });
+  // profile's Ward comes after them. Its list fills once the province's
+  // wards have loaded, which the click on the option waits for.
+  await chooseOption(
+    page.getByLabel("Ward", { exact: true }).last(),
+    ward.name,
+  );
   await page.getByLabel("Detailed address").fill("12 Lê Lợi");
 
   const saveProfile = async () => {
@@ -165,7 +168,7 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   // With no album yet, the dialog opens straight on the create-album form.
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Album title").fill("Wedding highlights");
-  await dialog.getByLabel("Category").selectOption({ index: 1 });
+  await chooseOption(dialog.getByLabel("Category"), 1);
   await dialog.getByRole("button", { name: "Create album" }).click();
   await page
     .locator('input[type="file"]')

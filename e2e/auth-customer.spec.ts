@@ -81,7 +81,9 @@ test("customer registers, verifies their email, signs in, and views a profile", 
   ]);
   await expect(profile).toHaveURL(/\/profile\/fixtureprovider/);
   await expect(
-    profile.getByRole("heading", { name: "Fixture Provider Photography" }),
+    profile
+      .getByRole("heading", { name: "Fixture Provider Photography" })
+      .first(),
   ).toBeVisible();
   // Since the 09/2026 redesign a single role reads as plain text under
   // the name ("Photographer"), not a badge.
