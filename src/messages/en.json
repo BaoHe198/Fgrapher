@@ -1961,6 +1961,19 @@
       "updateFailed": "Failed to update service",
       "deleted": "Service deleted",
       "deleteFailed": "Failed to delete service"
+    },
+    "savedProfiles": {
+      "invalidInput": "Invalid input",
+      "loadFailed": "Failed to load saved profiles",
+      "saved": "Saved",
+      "saveFailed": "Failed to save profile",
+      "removed": "Removed",
+      "removeFailed": "Failed to remove saved profile"
+    },
+    "consent": {
+      "invalidInput": "Invalid input",
+      "updated": "Preference updated",
+      "updateFailed": "Failed to update preference"
     }
   },
   "dashboardCore": {

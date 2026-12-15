@@ -1961,6 +1961,19 @@
       "updateFailed": "Không thể cập nhật gói dịch vụ, vui lòng thử lại",
       "deleted": "Đã xóa gói dịch vụ",
       "deleteFailed": "Không thể xóa gói dịch vụ, vui lòng thử lại"
+    },
+    "savedProfiles": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "loadFailed": "Không thể tải danh sách hồ sơ đã lưu",
+      "saved": "Đã lưu hồ sơ",
+      "saveFailed": "Không thể lưu hồ sơ, vui lòng thử lại",
+      "removed": "Đã bỏ lưu hồ sơ",
+      "removeFailed": "Không thể bỏ lưu hồ sơ, vui lòng thử lại"
+    },
+    "consent": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "updated": "Đã cập nhật lựa chọn",
+      "updateFailed": "Không thể cập nhật lựa chọn, vui lòng thử lại"
     }
   },
   "dashboardCore": {
