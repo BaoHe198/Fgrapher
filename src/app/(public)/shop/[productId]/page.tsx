@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { StarRating } from "@/components/ui/star-rating";
 import { auth } from "@/lib/auth";
 import { features } from "@/lib/features";
+import { resolveSellerName } from "@/lib/party-name";
 import { jsonLdScriptProps } from "@/lib/utils";
 import { normalizeProductCategory } from "@/lib/validations/product";
 import { getProductDetail } from "@/services/marketplace";
@@ -73,11 +74,7 @@ export default async function ProductDetailPage({
   const { product, related, shopRating, shopReviewCount } = result;
   const session = await auth();
   const isOwner = session?.user?.id === product.user.id;
-  const shopName =
-    product.user.profiles[0]?.shopName ??
-    product.user.firstName ??
-    product.user.name ??
-    "Shop";
+  const shopName = resolveSellerName(product.user, "Shop");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -281,6 +278,7 @@ export default async function ProductDetailPage({
                   user: {
                     name: product.user.name,
                     firstName: product.user.firstName,
+                    profiles: product.user.profiles,
                   },
                 }}
               />

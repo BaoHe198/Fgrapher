@@ -17,6 +17,17 @@ import {
 
 const PAGE_SIZE = 24;
 
+/**
+ * What Chợ F needs to name a seller the way the rest of the site does —
+ * pass the selected `profiles` to resolveSellerName (lib/party-name.ts).
+ */
+export const SELLER_NAME_PROFILE = {
+  where: { role: { in: SELLER_ROLES } },
+  select: { displayName: true, shopName: true },
+  orderBy: { createdAt: "asc" as const },
+  take: 1,
+};
+
 export interface ShopSearchParams {
   sellerId?: string;
   /** Free-text match on the listing's name or description. */
@@ -124,6 +135,8 @@ export async function searchProducts(params: ShopSearchParams) {
             firstName: true,
             avatar: true,
             username: true,
+            // The name the card shows (lib/party-name.ts resolveSellerName).
+            profiles: SELLER_NAME_PROFILE,
           },
         },
       },
@@ -183,6 +196,7 @@ export async function getProductDetail(id: string) {
             // missing here while this filtered on CAMERA_SHOP alone.
             where: { role: { in: SELLER_ROLES } },
             select: {
+              displayName: true,
               shopName: true,
               deliveryFee: true,
               province: { select: { name: true } },
@@ -246,6 +260,7 @@ export async function getCart(userId: string) {
               profiles: {
                 where: { role: { in: SELLER_ROLES } },
                 select: {
+                  displayName: true,
                   shopName: true,
                   deliveryFee: true,
                   province: { select: { name: true } },
