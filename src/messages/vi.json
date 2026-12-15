@@ -1572,7 +1572,8 @@
       "reorderFailed": "Không thể cập nhật thứ tự",
       "videoLinkInvalid": "Liên kết này không phải một video YouTube hoặc Vimeo. Hãy dán liên kết dạng youtube.com/watch?v=…, youtu.be/… hoặc vimeo.com/…",
       "videoLinkDuplicate": "Video này đã có trong portfolio của bạn.",
-      "videoLinkUnavailable": "Không mở được video Vimeo này. Có thể video đã bị xóa, đang để riêng tư, hoặc chủ video tắt quyền nhúng vào trang khác."
+      "videoLinkUnavailable": "Không mở được video Vimeo này. Có thể video đã bị xóa, đang để riêng tư, hoặc chủ video tắt quyền nhúng vào trang khác.",
+      "roleHasNoPortfolio": "Vai trò này dùng danh sách sản phẩm thay cho portfolio"
     },
     "darkroom": {
       "loadFailed": "Không thể tải ảnh",
@@ -3978,6 +3979,12 @@
         "nameRequired": "Vui lòng nhập tên trang phục",
         "priceRequired": "Vui lòng nhập giá thuê mỗi ngày",
         "amountTooHigh": "Số tiền quá lớn — tối đa 10.000.000.000₫"
+      },
+      "album": {
+        "titleRequired": "Tiêu đề album phải có ít nhất 2 ký tự",
+        "titleTooLong": "Tiêu đề album tối đa 120 ký tự",
+        "descriptionTooLong": "Mô tả tối đa 1000 ký tự",
+        "categoryRequired": "Vui lòng chọn thể loại cho album"
       }
     },
     "auth": {

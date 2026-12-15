@@ -8,7 +8,7 @@ import {
 } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { PROVIDER_ROLES } from "@/lib/constants";
-import { createAlbumSchema } from "@/lib/validations/album";
+import { getCreateAlbumSchema } from "@/lib/validations/album";
 import { createAlbum, listAlbums } from "@/services/albums";
 
 export async function GET(request: Request) {
@@ -64,7 +64,9 @@ export async function POST(request: Request) {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = createAlbumSchema.safeParse(body);
+    const parsed = getCreateAlbumSchema(
+      await getTranslations("libServices.validation.album"),
+    ).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {

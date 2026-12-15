@@ -1572,7 +1572,8 @@
       "reorderFailed": "Failed to update order",
       "videoLinkInvalid": "That link is not a YouTube or Vimeo video. Paste one like youtube.com/watch?v=…, youtu.be/… or vimeo.com/…",
       "videoLinkDuplicate": "This video is already in your portfolio.",
-      "videoLinkUnavailable": "This Vimeo video cannot be opened. It may have been removed, be private, or have embedding turned off."
+      "videoLinkUnavailable": "This Vimeo video cannot be opened. It may have been removed, be private, or have embedding turned off.",
+      "roleHasNoPortfolio": "This role uses product listings instead of a portfolio"
     },
     "darkroom": {
       "loadFailed": "Couldn't load a photo",
@@ -3978,6 +3979,12 @@
         "nameRequired": "Enter an outfit name",
         "priceRequired": "Enter a daily rental price",
         "amountTooHigh": "That amount is too large"
+      },
+      "album": {
+        "titleRequired": "Album titles need at least 2 characters",
+        "titleTooLong": "Album titles are at most 120 characters",
+        "descriptionTooLong": "Descriptions are at most 1000 characters",
+        "categoryRequired": "Choose a category for this album"
       }
     },
     "auth": {

@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "forbidden",
-          message: "This role uses product listings instead of a portfolio",
+          message: t("roleHasNoPortfolio"),
         },
         { status: 403 },
       );
