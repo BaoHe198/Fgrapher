@@ -1762,6 +1762,13 @@ model StockAlert {
 
 model Conversation {
   id            String    @id @default(cuid())
+  // The two participants' user ids, sorted and joined with ":" (15/12/2026,
+  // services/messaging.ts conversationPairKey). Unique, so the database
+  // itself refuses a second thread between the same two people; the
+  // find-or-create lock in getOrCreateConversation is no longer the only
+  // guard. Nullable only for rows that predate it and could not be
+  // backfilled (a conversation without exactly two participants).
+  pairKey       String?   @unique
   lastMessageAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt

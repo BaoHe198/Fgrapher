@@ -193,27 +193,47 @@ export async function getOrCreateConversation(
   // each found nothing and each created one, and the two halves of the chat
   // then lived in different threads. The pair's key is the same whichever
   // side asks.
-  const pairKey = [userId, otherUserId].sort().join(":");
-  return db.$transaction(async (tx) => {
-    await lockInTransaction(tx, `conversation:${pairKey}`);
-    const again = await tx.conversationParticipant.findFirst({
-      where: {
-        userId,
-        conversation: { participants: { some: { userId: otherUserId } } },
-      },
-      select: { conversationId: true },
-    });
-    if (again) return again.conversationId;
-
-    const conversation = await tx.conversation.create({
-      data: {
-        participants: {
-          createMany: { data: [{ userId }, { userId: otherUserId }] },
+  //
+  // The lock serialises this path; Conversation.pairKey (unique) makes the
+  // database refuse a second thread for the pair even if something skips
+  // it. Should that ever happen, the loser reads the winner's thread.
+  const pairKey = conversationPairKey(userId, otherUserId);
+  try {
+    return await db.$transaction(async (tx) => {
+      await lockInTransaction(tx, `conversation:${pairKey}`);
+      const again = await tx.conversationParticipant.findFirst({
+        where: {
+          userId,
+          conversation: { participants: { some: { userId: otherUserId } } },
         },
-      },
+        select: { conversationId: true },
+      });
+      if (again) return again.conversationId;
+
+      const conversation = await tx.conversation.create({
+        data: {
+          pairKey,
+          participants: {
+            createMany: { data: [{ userId }, { userId: otherUserId }] },
+          },
+        },
+      });
+      return conversation.id;
+    }, LOCKED_TRANSACTION);
+  } catch (err) {
+    if (!isUniqueViolation(err)) throw err;
+    const winner = await db.conversation.findUnique({
+      where: { pairKey },
+      select: { id: true },
     });
-    return conversation.id;
-  }, LOCKED_TRANSACTION);
+    if (!winner) throw err;
+    return winner.id;
+  }
+}
+
+/** One direct conversation per pair: the same key whichever side asks. */
+export function conversationPairKey(userId: string, otherUserId: string) {
+  return [userId, otherUserId].sort().join(":");
 }
 
 async function requireParticipant(conversationId: string, userId: string) {
