@@ -636,7 +636,7 @@ export function RequestWizard({
         <div className="mx-auto flex max-w-[1280px] items-center gap-4 px-5 py-3 sm:px-8">
           <Link
             href="/requests"
-            className="focus-ring inline-flex items-center gap-1.5 rounded-[var(--fg-radius-sm)] text-body-sm font-semibold! text-text-secondary hover:text-text-primary"
+            className="focus-ring -my-[11px] inline-flex min-h-11 items-center gap-1.5 rounded-[var(--fg-radius-sm)] text-body-sm font-semibold! text-text-secondary hover:text-text-primary"
           >
             <X aria-hidden className="size-4" />
             {t("exit")}

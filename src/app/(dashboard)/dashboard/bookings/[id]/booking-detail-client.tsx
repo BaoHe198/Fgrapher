@@ -325,7 +325,7 @@ export function BookingDetailClient({
     <div className="flex flex-col gap-5">
       <Link
         href={backHref}
-        className="flex w-fit items-center gap-1.5 text-body-sm font-semibold! text-text-secondary"
+        className="-my-[11px] flex min-h-11 w-fit items-center gap-1.5 text-body-sm font-semibold! text-text-secondary"
       >
         <ArrowLeft className="size-4" />
         {t("backToBookings")}
