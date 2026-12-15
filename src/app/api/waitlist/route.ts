@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { db } from "@/lib/db";
 import { LOCKED_TRANSACTION, lockInTransaction } from "@/lib/db-lock";
-import { createWaitlistEntrySchema } from "@/lib/validations/waitlist";
+import { getCreateWaitlistEntrySchema } from "@/lib/validations/waitlist";
 
 // Prompt B4, VIỆC 4 — /browse's empty state for a thin province+role
 // search offers this instead of nothing. No auth required (matching
@@ -12,7 +12,7 @@ import { createWaitlistEntrySchema } from "@/lib/validations/waitlist";
 export async function POST(request: Request) {
   const t = await getTranslations("apiMessages.waitlist");
   const body = await request.json().catch(() => null);
-  const parsed = createWaitlistEntrySchema.safeParse(body);
+  const parsed = getCreateWaitlistEntrySchema(t).safeParse(body);
 
   if (!parsed.success) {
     return NextResponse.json(

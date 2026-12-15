@@ -1700,7 +1700,9 @@
       "listFailed": "Không thể tải danh sách ngày đã chặn",
       "conflict": "Không thể chặn — đã có đơn được xác nhận trong khoảng thời gian này. Hủy đơn trước nếu thực sự cần chặn.",
       "invalidRange": "Ngày kết thúc phải sau ngày bắt đầu",
-      "rangeTooLong": "Khoảng ngày chặn tối đa 90 ngày"
+      "rangeTooLong": "Khoảng ngày chặn tối đa 90 ngày",
+      "timesBothOrNeither": "Hãy chọn cả giờ bắt đầu và giờ kết thúc, hoặc để trống cả hai để chặn cả ngày",
+      "endBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu"
     },
     "blocks": {
       "userIdRequired": "userId là bắt buộc",
@@ -1741,11 +1743,18 @@
       "invalidInput": "Dữ liệu không hợp lệ",
       "messageSent": "Đã gửi tin nhắn",
       "failedToSend": "Không thể gửi tin nhắn",
-      "tooManyRequests": "Bạn đã thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại."
+      "tooManyRequests": "Bạn đã thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.",
+      "nameRequired": "Vui lòng nhập tên của bạn",
+      "nameTooLong": "Tên tối đa 100 ký tự",
+      "emailInvalid": "Vui lòng nhập một địa chỉ email hợp lệ",
+      "messageTooShort": "Nội dung cần ít nhất 10 ký tự",
+      "messageTooLong": "Nội dung tối đa 5000 ký tự"
     },
     "waitlist": {
       "invalidInput": "Dữ liệu không hợp lệ",
-      "added": "Đã ghi nhận — chúng tôi sẽ báo khi có nhà cung cấp phù hợp"
+      "added": "Đã ghi nhận — chúng tôi sẽ báo khi có nhà cung cấp phù hợp",
+      "emailInvalid": "Vui lòng nhập một địa chỉ email hợp lệ",
+      "provinceRequired": "Vui lòng chọn tỉnh/thành"
     },
     "conversations": {
       "messagesLoadFailed": "Không thể tải tin nhắn",
@@ -4041,7 +4050,8 @@
         "passwordNumber": "Mật khẩu phải chứa ít nhất một chữ số",
         "confirmPasswordRequired": "Vui lòng xác nhận mật khẩu mới",
         "passwordsDoNotMatch": "Mật khẩu xác nhận không khớp",
-        "usernameReserved": "Tên người dùng này không dùng được. Hãy chọn tên khác."
+        "usernameReserved": "Tên người dùng này không dùng được. Hãy chọn tên khác.",
+        "onlyOneRole": "Chỉ được chọn 1 vai trò nhà cung cấp"
       },
       "verification": {
         "fullNameRequired": "Vui lòng nhập họ tên đầy đủ theo giấy tờ",

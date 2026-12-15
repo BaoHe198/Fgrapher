@@ -6,14 +6,16 @@ import { getSupportEmail, sendEmail } from "@/lib/email";
 import { escapeHtml } from "@/lib/utils";
 import { checkSharedRateLimit, getClientIp } from "@/lib/rate-limit";
 
-const contactSchema = z.object({
-  name: z.string().min(1, "Enter your name").max(100),
-  email: z.string().email("Enter a valid email address"),
-  message: z
-    .string()
-    .min(10, "Message must be at least 10 characters")
-    .max(5000),
-});
+function getContactSchema(t: (key: string) => string) {
+  return z.object({
+    name: z.string().min(1, t("nameRequired")).max(100, t("nameTooLong")),
+    email: z.string().email(t("emailInvalid")),
+    message: z
+      .string()
+      .min(10, t("messageTooShort"))
+      .max(5000, t("messageTooLong")),
+  });
+}
 
 // Per IP, and Vietnamese mobile carriers put many subscribers behind one
 // shared address (CGNAT), as do venue and office wifi: this is a ceiling
@@ -40,7 +42,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const parsed = contactSchema.safeParse(body);
+  const parsed = getContactSchema(t).safeParse(body);
 
   if (!parsed.success) {
     return NextResponse.json(

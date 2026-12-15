@@ -4,15 +4,23 @@ import { z } from "zod";
 
 import { completePasswordReset } from "@/services/password-reset";
 
-const resetPasswordSchema = z.object({
-  token: z.string().min(1, "Missing reset token"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-});
+function getResetPasswordSchema(
+  t: (key: string) => string,
+  tv: (key: string) => string,
+) {
+  return z.object({
+    token: z.string().min(1, t("resetLinkInvalid")),
+    password: z.string().min(8, tv("passwordMinLength")),
+  });
+}
 
 export async function POST(request: Request) {
   const t = await getTranslations("apiMessages.auth");
   const body = await request.json();
-  const parsed = resetPasswordSchema.safeParse(body);
+  const parsed = getResetPasswordSchema(
+    t,
+    await getTranslations("libServices.validation.auth"),
+  ).safeParse(body);
 
   if (!parsed.success) {
     return NextResponse.json(

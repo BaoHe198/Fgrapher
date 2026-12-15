@@ -1700,7 +1700,9 @@
       "listFailed": "Failed to load blocked dates",
       "conflict": "Can't block — there's a confirmed booking in this window. Cancel it first if you really need to block this time.",
       "invalidRange": "End date must be after start date",
-      "rangeTooLong": "Blocked ranges are limited to 90 days"
+      "rangeTooLong": "Blocked ranges are limited to 90 days",
+      "timesBothOrNeither": "Set both a start and an end time, or neither to block the whole day",
+      "endBeforeStart": "The end time must be after the start time"
     },
     "blocks": {
       "userIdRequired": "userId is required",
@@ -1741,11 +1743,18 @@
       "invalidInput": "Invalid input",
       "messageSent": "Message sent",
       "failedToSend": "Failed to send message",
-      "tooManyRequests": "Too many attempts. Please wait a few minutes and try again."
+      "tooManyRequests": "Too many attempts. Please wait a few minutes and try again.",
+      "nameRequired": "Enter your name",
+      "nameTooLong": "Names are at most 100 characters",
+      "emailInvalid": "Enter a valid email address",
+      "messageTooShort": "Message must be at least 10 characters",
+      "messageTooLong": "Messages are at most 5000 characters"
     },
     "waitlist": {
       "invalidInput": "Invalid input",
-      "added": "Got it — we'll let you know when a provider is available here"
+      "added": "Got it — we'll let you know when a provider is available here",
+      "emailInvalid": "Enter a valid email",
+      "provinceRequired": "Province is required"
     },
     "conversations": {
       "messagesLoadFailed": "Failed to load messages",
@@ -4041,7 +4050,8 @@
         "passwordNumber": "Password must contain at least one number",
         "confirmPasswordRequired": "Please confirm your new password",
         "passwordsDoNotMatch": "Passwords do not match",
-        "usernameReserved": "That username is not available. Please choose another."
+        "usernameReserved": "That username is not available. Please choose another.",
+        "onlyOneRole": "Select only one role"
       },
       "verification": {
         "fullNameRequired": "Enter your full legal name",

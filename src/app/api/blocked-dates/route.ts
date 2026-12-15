@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { upsertBlock } from "@/services/resource-calendar";
-import { createBlockedDateSchema } from "@/lib/validations/availability";
+import { getCreateBlockedDateSchema } from "@/lib/validations/availability";
 import {
   findConfirmedBookingConflicts,
   listBlockedDates,
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = createBlockedDateSchema.safeParse(body);
+    const parsed = getCreateBlockedDateSchema(t).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {

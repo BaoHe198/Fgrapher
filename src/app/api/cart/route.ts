@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { features } from "@/lib/features";
-import { addToCartSchema } from "@/lib/validations/marketplace";
+import { getAddToCartSchema } from "@/lib/validations/marketplace";
 import {
   addToCart,
   CartError,
@@ -56,7 +56,9 @@ export async function POST(request: Request) {
   try {
     const session = await requireAuth();
     const body = await request.json();
-    const parsed = addToCartSchema.safeParse(body);
+    const parsed = getAddToCartSchema(
+      await getTranslations("libServices.validation.marketplace"),
+    ).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
