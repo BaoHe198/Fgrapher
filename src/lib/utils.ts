@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-import { formatDate, formatVND } from "@/lib/format";
+import { type DateLocale, formatDate, formatVND } from "@/lib/format";
 
 const HTML_ESCAPE_MAP: Record<string, string> = {
   "&": "&amp;",
@@ -162,15 +162,31 @@ export function avatarFallbackColor(seed: string) {
   return AVATAR_FALLBACK_COLORS[Math.abs(hash) % AVATAR_FALLBACK_COLORS.length];
 }
 
-export function formatRelativeTime(date: Date) {
+// "5 phút trước" (vi) / "5 minutes ago" (en). Vietnamese keeps its own
+// wording ("vừa xong" has no Intl equivalent); English takes Intl's, so no
+// English sentence lives in code. Past a week both fall back to the date.
+export function formatRelativeTime(
+  value: Date | string,
+  locale: DateLocale = "vi",
+) {
+  const date = value instanceof Date ? value : new Date(value);
   const diffMs = Date.now() - date.getTime();
   const diffMinutes = Math.round(diffMs / 60_000);
+  const diffHours = Math.round(diffMinutes / 60);
+  const diffDays = Math.round(diffHours / 24);
+
+  if (locale.toLowerCase().startsWith("en")) {
+    const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+    if (diffMinutes < 1) return rtf.format(0, "second");
+    if (diffMinutes < 60) return rtf.format(-diffMinutes, "minute");
+    if (diffHours < 24) return rtf.format(-diffHours, "hour");
+    if (diffDays < 7) return rtf.format(-diffDays, "day");
+    return formatDate(date, locale);
+  }
 
   if (diffMinutes < 1) return "vừa xong";
   if (diffMinutes < 60) return `${diffMinutes} phút trước`;
-  const diffHours = Math.round(diffMinutes / 60);
   if (diffHours < 24) return `${diffHours} giờ trước`;
-  const diffDays = Math.round(diffHours / 24);
   if (diffDays < 7) return `${diffDays} ngày trước`;
   return formatDate(date);
 }

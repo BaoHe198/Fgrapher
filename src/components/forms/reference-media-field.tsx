@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareSignedUpload } from "@/lib/media/signed-upload";
+
 import { Loader2, Play, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
@@ -59,16 +61,13 @@ function kindOfFile(file: File): MediaKind | null {
 // video on a phone connection with no progress indicator looks frozen —
 // people cancel, retry, and upload it twice.
 function uploadToCloudinary(
-  cloudName: string,
+  url: string,
   form: FormData,
   onProgress: (percent: number) => void,
 ): Promise<{ secure_url: string; public_id: string }> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open(
-      "POST",
-      `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
-    );
+    xhr.open("POST", url);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
         onProgress(Math.round((event.loaded / event.total) * 100));
@@ -148,31 +147,6 @@ export function ReferenceMediaField({
     setErrors(nextErrors);
     if (accepted.length === 0) return;
 
-    // One signature covers the whole batch — it's scoped to a folder and a
-    // timestamp, not to a single file.
-    let sig: {
-      cloudName: string;
-      apiKey: string;
-      timestamp: number;
-      signature: string;
-      folder: string;
-      transformation: string;
-      allowedFormats: string;
-    };
-    try {
-      const res = await fetch("/api/upload/signature", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ purpose }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.message ?? "signature");
-      sig = body.data;
-    } catch {
-      setErrors((prev) => [...prev, t("errorUnavailable")]);
-      return;
-    }
-
     const results = await Promise.all(
       accepted.map(async ({ file, kind }) => {
         const id = `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`;
@@ -189,22 +163,16 @@ export function ReferenceMediaField({
                 })
               : file; // never through the canvas — that would destroy a video
 
-          const form = new FormData();
-          form.append("file", payload);
-          form.append("api_key", sig.apiKey);
-          form.append("timestamp", String(sig.timestamp));
-          form.append("signature", sig.signature);
-          form.append("folder", sig.folder);
-          form.append("transformation", sig.transformation);
-          form.append("allowed_formats", sig.allowedFormats);
-
-          const uploaded = await uploadToCloudinary(
-            sig.cloudName,
-            form,
-            (percent) =>
-              setUploading((prev) =>
-                prev.map((u) => (u.id === id ? { ...u, percent } : u)),
-              ),
+          const { form, url } = await prepareSignedUpload(
+            payload,
+            purpose,
+            t("errorUnavailable"),
+            kind,
+          );
+          const uploaded = await uploadToCloudinary(url, form, (percent) =>
+            setUploading((prev) =>
+              prev.map((u) => (u.id === id ? { ...u, percent } : u)),
+            ),
           );
           return {
             url: uploaded.secure_url,

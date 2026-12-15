@@ -1,3 +1,4 @@
+import { adminSessionForPage } from "@/lib/admin";
 import {
   AlertTriangle,
   BadgeCheck,
@@ -29,6 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminOverviewPage() {
+  if (!(await adminSessionForPage())) return null;
+
   const [stats, t, activityT, queues] = await Promise.all([
     getAdminStats(),
     getTranslations("accountFlows.admin.overview"),

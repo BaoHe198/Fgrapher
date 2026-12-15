@@ -119,7 +119,9 @@ export async function PATCH(
 
     const body = await request.json();
     const tValidation = await getTranslations("libServices.validation.profile");
-    const parsed = getUpdateProfileSchema(tValidation).safeParse(body);
+    const parsed = getUpdateProfileSchema(tValidation).safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

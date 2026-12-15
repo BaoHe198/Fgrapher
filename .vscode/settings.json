@@ -12,5 +12,6 @@
     ".env.example": ".env, .env.*",
     ".gitignore": ".prettierignore, .vercelignore",
     "README.md": "AGENTS.md, CLAUDE.md"
-  }
+  },
+  "python.terminal.useEnvFile": true
 }

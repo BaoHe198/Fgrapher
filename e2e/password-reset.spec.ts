@@ -53,7 +53,7 @@ test("user resets their password end to end", async ({ page }) => {
   await loginForm
     .getByRole("textbox", { name: "Email", exact: true })
     .fill(email);
-  await loginForm.getByLabel("Password").fill(TEST_PASSWORD);
+  await loginForm.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   await loginForm.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Invalid email or password")).toBeVisible({
     timeout: 10_000,
@@ -65,7 +65,7 @@ test("user resets their password end to end", async ({ page }) => {
   await loginForm
     .getByRole("textbox", { name: "Email", exact: true })
     .fill(email);
-  await loginForm.getByLabel("Password").fill(newPassword);
+  await loginForm.getByLabel("Password", { exact: true }).fill(newPassword);
   await loginForm.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
 });

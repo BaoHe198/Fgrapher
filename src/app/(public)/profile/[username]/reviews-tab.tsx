@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -47,6 +47,7 @@ export function ReviewsTab({
   };
 }) {
   const t = useTranslations("publicPages.profile.reviewsTab");
+  const locale = useLocale();
   const SORT_OPTIONS = [
     { value: "newest", label: t("sortNewest") },
     { value: "highest", label: t("sortHighest") },
@@ -191,7 +192,7 @@ export function ReviewsTab({
                     <span className="truncate font-mono text-meta text-[#756c5b]">
                       {[
                         review.booking?.service?.name,
-                        formatDate(review.createdAt),
+                        formatDate(review.createdAt, locale),
                       ]
                         .filter(Boolean)
                         .join(" · ")}

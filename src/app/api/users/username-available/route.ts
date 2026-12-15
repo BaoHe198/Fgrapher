@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.users");
   try {
     const session = await requireAuth();
     const { searchParams } = new URL(request.url);
@@ -35,7 +37,7 @@ export async function GET(request: Request) {
       {
         data: null,
         error: "server_error",
-        message: "Failed to check username",
+        message: t("usernameCheckFailed"),
       },
       { status: 500 },
     );

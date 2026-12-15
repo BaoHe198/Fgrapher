@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
@@ -10,6 +11,7 @@ const PLACE_RATE_LIMIT = { max: 30, windowMs: 60 * 1000 };
 // Coordinates for one address suggestion. Goong's autocomplete returns
 // place ids only, so the form calls this once the provider picks a line.
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.search");
   let session;
   try {
     session = await requireAuth();
@@ -29,7 +31,7 @@ export async function GET(request: Request) {
   );
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { data: null, error: "too_many_requests", message: "Too many requests" },
+      { data: null, error: "too_many_requests", message: t("tooManyRequests") },
       {
         status: 429,
         headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
@@ -43,7 +45,7 @@ export async function GET(request: Request) {
     .safeParse({ id: searchParams.get("id") ?? "" });
   if (!parsed.success) {
     return NextResponse.json(
-      { data: null, error: "invalid_query", message: "Invalid place" },
+      { data: null, error: "invalid_query", message: t("invalidPlace") },
       { status: 400 },
     );
   }
@@ -55,7 +57,7 @@ export async function GET(request: Request) {
         {
           data: null,
           error: result.reason,
-          message: "Could not locate that address",
+          message: t("addressNotLocated"),
         },
         { status: result.reason === "not_configured" ? 503 : 502 },
       );
@@ -70,7 +72,7 @@ export async function GET(request: Request) {
     );
   } catch {
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Lookup failed" },
+      { data: null, error: "server_error", message: t("lookupFailed") },
       { status: 500 },
     );
   }

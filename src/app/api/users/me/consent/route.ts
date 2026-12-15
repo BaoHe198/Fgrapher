@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { CURRENT_POLICY_VERSION } from "@/lib/constants";
@@ -8,6 +9,7 @@ import { updateConsentSchema } from "@/lib/validations/compliance";
 import { recordConsent } from "@/services/compliance";
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.consent");
   try {
     const session = await requireAuth();
 
@@ -18,7 +20,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: t("invalidInput"),
         },
         { status: 400 },
       );
@@ -42,7 +44,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { data: record, error: null, message: "Preference updated" },
+      { data: record, error: null, message: t("updated") },
       { status: 200 },
     );
   } catch (err) {
@@ -57,7 +59,7 @@ export async function POST(request: Request) {
       {
         data: null,
         error: "server_error",
-        message: "Failed to update preference",
+        message: t("updateFailed"),
       },
       { status: 500 },
     );

@@ -275,34 +275,45 @@ export async function purgeExpiredKycDocuments() {
     },
   });
 
+  let purged = 0;
   for (const row of due) {
-    await Promise.all(
-      [
-        row.verificationIdPublicId,
-        row.verificationIdBackPublicId,
-        row.verificationSelfiePublicId,
-        // A business registration certificate is personal data on the same
-        // 90-day clock as the ID card — it must not outlive it.
-        row.verificationBusinessDocPublicId,
-      ]
-        .filter((publicId): publicId is string => Boolean(publicId))
-        .map((publicId) => deleteKycAsset(publicId)),
-    );
+    // A file Cloudinary would not delete keeps its row as it is, columns
+    // and all, so tomorrow's run tries again; the other rows still go now.
+    try {
+      await Promise.all(
+        [
+          row.verificationIdPublicId,
+          row.verificationIdBackPublicId,
+          row.verificationSelfiePublicId,
+          // A business registration certificate is personal data on the same
+          // 90-day clock as the ID card — it must not outlive it.
+          row.verificationBusinessDocPublicId,
+        ]
+          .filter((publicId): publicId is string => Boolean(publicId))
+          .map((publicId) => deleteKycAsset(publicId)),
+      );
 
-    await db.userRole.update({
-      where: { id: row.id },
-      data: KYC_COLUMNS_CLEARED,
-    });
+      await db.userRole.update({
+        where: { id: row.id },
+        data: KYC_COLUMNS_CLEARED,
+      });
 
-    // No human actor — a system/cron action, matching AuditLog's nullable
-    // actorId design for exactly this case.
-    await logAudit({
-      action: "KYC_DOCUMENTS_PURGED",
-      targetType: "user_role",
-      targetId: row.id,
-      metadata: { userId: row.userId },
-    });
+      // No human actor — a system/cron action, matching AuditLog's nullable
+      // actorId design for exactly this case.
+      await logAudit({
+        action: "KYC_DOCUMENTS_PURGED",
+        targetType: "user_role",
+        targetId: row.id,
+        metadata: { userId: row.userId },
+      });
+      purged += 1;
+    } catch (error) {
+      console.error("[KYC] Expired documents kept for the next run", {
+        userRoleId: row.id,
+        error,
+      });
+    }
   }
 
-  return due.length;
+  return purged;
 }

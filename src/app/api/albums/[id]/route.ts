@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
-import { updateAlbumSchema } from "@/lib/validations/album";
+import { getUpdateAlbumSchema } from "@/lib/validations/album";
 import {
   AlbumNotFoundError,
   AlbumNotOwnedError,
@@ -60,7 +60,9 @@ export async function PATCH(
     const { id } = await params;
 
     const body = await request.json();
-    const parsed = updateAlbumSchema.safeParse(body);
+    const parsed = getUpdateAlbumSchema(
+      await getTranslations("libServices.validation.album"),
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {

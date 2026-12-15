@@ -1,13 +1,16 @@
+import { loadAccountStatus } from "@/lib/account/session-status";
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { Role } from "@prisma/client";
 import type { Session } from "next-auth";
 import { getTranslations } from "next-intl/server";
-import { cache } from "react";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PAID_ROLES } from "@/lib/constants";
 import { features } from "@/lib/features";
 import { renewsAutomatically } from "@/lib/payments/free-plan";
+
+export { loadAccountStatus };
 
 export class AuthError extends Error {
   constructor(
@@ -19,45 +22,6 @@ export class AuthError extends Error {
   }
 }
 
-// These messages ultimately reach the client as the API's `message` field
-// (see e.g. src/app/api/bookings/route.ts's `message: err.message`), so
-// they're translated via getTranslations() — every caller of requireAuth/
-// requireRole/etc. runs inside a Next.js request (Route Handler or Server
-// Component), the same context next-intl's request-scoped locale cookie
-// read (src/i18n/request.ts) has already been confirmed to work in.
-//
-// Live isSuspended/deletedAt check — JWT sessions have no server-side
-// revocation list (docs/DEVELOPMENT.md's technical debt register), so a
-// still-valid cookie issued before a suspension/soft-delete would
-// otherwise keep passing every check that only looks at session?.user.
-// auth.ts's signIn callback already blocks a *new* sign-in once
-// isSuspended is set, but does nothing for a session that was already
-// live at that moment — this is the per-request check that actually
-// closes that gap for every protected API route (every one of them
-// calls requireAuth() first, per this file's own documented convention).
-// (dashboard)/layout.tsx carries the equivalent check for page rendering
-// — pages outside that group that call auth() directly for optional/
-// contextual display (not a protected action) are not covered here, since
-// every actual mutation still routes through an API handler that is.
-//
-// One lookup per page render (27/11/2026). A signed-in page used to ask this
-// same question several times in a row before it could start on its own
-// data: the layout asked, then the page's requireAuth()/requireAdmin() asked
-// again, each a separate trip to the database. React's cache() answers the
-// repeats from the first one — within a single render only. It never carries
-// an answer from one request to the next, and in a Route Handler (no render)
-// it does not memoize at all, so every API call still checks afresh.
-export const loadAccountStatus = cache(async function loadAccountStatus(
-  userId: string,
-) {
-  return db.user.findUnique({
-    where: { id: userId },
-    // dateOfBirth is here for (dashboard)/layout.tsx's "finish your profile"
-    // redirect, so that layout shares this lookup instead of running its own.
-    select: { isSuspended: true, deletedAt: true, dateOfBirth: true },
-  });
-});
-
 export async function requireAuth() {
   const session = await auth();
   if (!session?.user) {
@@ -66,7 +30,12 @@ export async function requireAuth() {
   }
 
   const user = await loadAccountStatus(session.user.id);
-  if (!user || user.isSuspended || user.deletedAt) {
+  if (
+    !user ||
+    user.isSuspended ||
+    user.deletedAt ||
+    user.sessionVersion !== session.user.sessionVersion
+  ) {
     const t = await getTranslations("libServices.auth");
     throw new AuthError(t("unauthorized"), 401);
   }
@@ -120,7 +89,8 @@ export function requireCronSecret(request: Request) {
     throw new AuthError("CRON_SECRET is not configured", 401);
   }
 
-  if (authHeader !== `Bearer ${secret}`) {
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  if (!timingSafeEqual(digest(authHeader ?? ""), digest(`Bearer ${secret}`))) {
     throw new AuthError("Unauthorized", 401);
   }
 }

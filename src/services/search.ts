@@ -249,6 +249,9 @@ async function profileIdsMatchingText(q: string): Promise<string[]> {
       concat_ws(' ', p."displayName", p."shopName", p.description, u.name),
       ${SQL_FOLD_FROM}, ${SQL_FOLD_TO}
     )) LIKE ${pattern}
+      AND p."isPublished" AND u."deletedAt" IS NULL AND NOT u."isSuspended"
+    ORDER BY p.id
+    LIMIT 2500
   `;
   return rows.map((row) => row.id);
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { quickSearch } from "@/services/quick-search";
@@ -8,6 +9,7 @@ import { quickSearch } from "@/services/quick-search";
 const QUICK_SEARCH_RATE_LIMIT = { max: 240, windowMs: 60 * 1000 };
 
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.search");
   const ip = getClientIp(request);
   const rateLimit = checkRateLimit(
     `search-quick:${ip}`,
@@ -15,7 +17,7 @@ export async function GET(request: Request) {
   );
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { data: null, error: "too_many_requests", message: "Too many requests" },
+      { data: null, error: "too_many_requests", message: t("tooManyRequests") },
       {
         status: 429,
         headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
@@ -32,7 +34,7 @@ export async function GET(request: Request) {
     );
   } catch {
     return NextResponse.json(
-      { data: null, error: "search_failed", message: "Search failed" },
+      { data: null, error: "search_failed", message: t("searchFailed") },
       { status: 500 },
     );
   }

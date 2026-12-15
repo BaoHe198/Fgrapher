@@ -11,11 +11,12 @@ import { db } from "@/lib/db";
  * stored in lower case (registration, email change), and every lookup goes
  * through here.
  *
- * Rows stored before that are left as they are, which is why this does not
- * simply lower-case and compare: the exact match is tried first, then any
- * capitalisation, oldest account first — so an existing account keeps
- * working and, should two old rows differ only by case, the answer is at
- * least always the same one.
+ * Rows stored before that were lower-cased by migration
+ * 20261215100000_lowercase_user_emails, which also made the database refuse
+ * the same address in another capitalisation (unique index on lower(email)).
+ * The any-capitalisation fallback below is kept for a database that has not
+ * had that migration yet; oldest account first, so the answer is at least
+ * always the same one.
  */
 export async function findUserIdByEmail(email: string): Promise<string | null> {
   const typed = email.trim();

@@ -16,7 +16,7 @@ test("registration records exactly 3 ConsentRecord rows, one per purpose", async
   await page.goto("/register");
   await page.getByLabel("Full name").fill("Consent Tester");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
-  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   // dd/mm/yyyy — DateField (src/components/ui/date-field.tsx) replaced the
   // native <input type="date">, whose value was ISO. An ISO string here is
   // simply not a parseable date to it, so the form fails validation and

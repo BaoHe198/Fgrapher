@@ -108,6 +108,79 @@ describe("one winner when two requests arrive together", () => {
     );
   });
 
+  it("a moderation decision notifies only for photos it changed", () => {
+    const admin = read("src/services/admin.ts");
+    for (const [fn, model] of [
+      ["export async function moderateProductImages", "productImage"],
+      ["export async function moderatePostMedia", "postMedia"],
+      ["export async function moderateMedia", "profileMedia"],
+    ] as const) {
+      const source = body(admin, fn);
+      assert.match(
+        source,
+        new RegExp(
+          `db\\.${model}\\.updateMany\\(\\{\\s*where: \\{ id: row\\.id, moderationStatus: \\{ not: status \\} \\}`,
+        ),
+        fn,
+      );
+      assert.ok(
+        source.indexOf("changedIds.has") < source.indexOf("notifyCritical("),
+        fn,
+      );
+    }
+  });
+
+  it("a report is decided only while it is still open", () => {
+    const fn = body(
+      read("src/services/admin.ts"),
+      "export async function resolveReport",
+    );
+    assert.match(
+      fn,
+      /updateMany\(\{\s*where: \{ id: reportId, status: \{ in: \["PENDING", "REVIEWING"\] \} \}/,
+    );
+    assert.doesNotMatch(fn, /db\.report\.update\(/);
+    assert.match(
+      read("src/app/api/admin/reports/[id]/route.ts"),
+      /already_closed[\s\S]*status: 409/,
+    );
+  });
+
+  it("the portfolio and moodboard limits are counted under a lock", () => {
+    for (const [path, key, count, insert] of [
+      [
+        "src/app/api/portfolio/route.ts",
+        "lockInTransaction(tx, `portfolio:${profile.id}`)",
+        "tx.profileMedia.count",
+        "tx.profileMedia.create",
+      ],
+      [
+        "src/services/moodboard.ts",
+        "lockInTransaction(tx, `moodboard:${userId}`)",
+        "tx.savedMedia.count",
+        "tx.savedMedia.create",
+      ],
+    ] as const) {
+      const source = read(path);
+      const lock = source.indexOf(key);
+      assert.ok(lock !== -1, `${path} no longer locks ${key}`);
+      assert.ok(source.indexOf(count, lock) > lock, path);
+      assert.ok(source.indexOf(insert, lock) > source.indexOf(count, lock));
+    }
+  });
+
+  it("a new conversation carries its pair key, and a clash reads the winner", () => {
+    const fn = body(
+      read("src/services/messaging.ts"),
+      "export async function getOrCreateConversation",
+    );
+    assert.match(fn, /tx\.conversation\.create\(\{\s*data: \{\s*pairKey,/);
+    assert.match(
+      fn,
+      /isUniqueViolation\(err\)[\s\S]*findUnique\(\{\s*where: \{ pairKey \}/,
+    );
+  });
+
   it("find-or-create paths look and insert under a lock", () => {
     for (const [path, key] of [
       ["src/services/messaging.ts", "`conversation:${pairKey}`"],
@@ -116,7 +189,10 @@ describe("one winner when two requests arrive together", () => {
       ["src/services/role-change-requests.ts", "`role-change:${userId}`"],
       ["src/services/service-requests.ts", '"service-request-code"'],
       ["src/app/api/reports/route.ts", "`report:${reporterId}:"],
-      ["src/app/api/waitlist/route.ts", "`waitlist:${email.toLowerCase()}:"],
+      [
+        "src/services/waitlist.ts",
+        "await lockInTransaction(tx, record.identifier)",
+      ],
     ] as const) {
       assert.ok(read(path).includes(key), `${path} no longer locks ${key}`);
     }

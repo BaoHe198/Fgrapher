@@ -23,9 +23,10 @@ const VALID_FILTERS: ListingFilter[] = ["ALL", "SALE", "RENT", "OUT_OF_STOCK"];
 
 // Dormant while MARKETPLACE_ENABLED=false — see CLAUDE.md.
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
         {
           data: null,
           error: "invalid_upload",
-          message: "Uploaded product images could not be verified",
+          message: t("imagesUnverified"),
         },
         { status: 400 },
       );
@@ -64,16 +65,17 @@ export async function GET(request: Request) {
     }
 
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to load products" },
+      { data: null, error: "server_error", message: t("loadListFailed") },
       { status: 500 },
     );
   }
 }
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }
@@ -90,7 +92,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "forbidden",
-          message: "This role cannot publish products on Chợ F",
+          message: t("roleCannotSell"),
         },
         { status: 403 },
       );
@@ -100,13 +102,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = getProductSchema(
       await getTranslations("libServices.validation.product"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -116,7 +118,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "validation_error",
-          message: "This category is not available for your shop role",
+          message: t("categoryNotAllowed"),
         },
         { status: 400 },
       );
@@ -125,7 +127,7 @@ export async function POST(request: Request) {
     const product = await createProduct(session.user.id, parsed.data);
 
     return NextResponse.json(
-      { data: product, error: null, message: "Product created" },
+      { data: product, error: null, message: t("created") },
       { status: 201 },
     );
   } catch (err) {
@@ -140,7 +142,7 @@ export async function POST(request: Request) {
       {
         data: null,
         error: "server_error",
-        message: "Failed to create product",
+        message: t("createFailed"),
       },
       { status: 500 },
     );

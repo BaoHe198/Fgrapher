@@ -1,9 +1,16 @@
 "use client";
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useMemo, useState } from "react";
+import {
+  type KeyboardEvent,
+  startTransition,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { TimeSlotGrid } from "@/components/booking/time-slot-grid";
 import {
@@ -14,7 +21,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FgImage } from "@/components/ui/fg-image";
-import { formatWeekdayShort } from "@/lib/format";
+import {
+  monthStart,
+  shiftDay,
+  shiftMonth,
+  withMonth,
+} from "@/lib/calendar-grid";
+import { formatDateLong, formatWeekdayShort } from "@/lib/format";
 import { isGoldenHourSlot, sunTimes } from "@/lib/sun";
 import { cn, formatCurrency } from "@/lib/utils";
 import { vietnamDateKey } from "@/lib/vietnam/date";
@@ -45,10 +58,19 @@ interface ScheduleDialogProps {
   sunPoint: { latitude: number; longitude: number } | null;
 }
 
-const addDays = (dateKey: string, days: number) => {
-  const d = new Date(`${dateKey}T00:00:00.000Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+const addDays = shiftDay;
+
+const daysBetween = (from: string, to: string) =>
+  Math.round(
+    (Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) /
+      86_400_000,
+  );
+
+/** The day a month away from `key`, keeping its day of the month where the
+ *  other month has it. */
+const shiftDayByMonths = (key: string, months: number) => {
+  const target = shiftMonth(monthStart(key), months);
+  return withMonth(key, Number(target.slice(0, 4)), Number(target.slice(5, 7)));
 };
 
 // "Đặt lịch chụp" (Airbnb's "Schedule your photo shoot", owner 17/11/2026):
@@ -74,10 +96,14 @@ export function ScheduleDialog({
   sunPoint,
 }: ScheduleDialogProps) {
   const t = useTranslations("profilePage.schedule");
+  const locale = useLocale();
   const router = useRouter();
   const today = vietnamDateKey();
   const [weekStart, setWeekStart] = useState(today);
   const [day, setDay] = useState(today);
+  // Set when the arrow keys move the week: the load that follows then keeps
+  // the day the keyboard is on (see onDayKey below).
+  const keptByKeyboard = useRef(false);
   // Availability per package (each package's length changes which start
   // times fit), keyed by service id; "" is the no-package grid.
   const [byService, setByService] = useState<Record<string, DayAvailability[]>>(
@@ -138,7 +164,10 @@ export function ScheduleDialog({
         startTransition(() => {
           setByService(Object.fromEntries(entries));
           setLoading(false);
-          if (firstOpen) setDay(firstOpen);
+          // A day reached with the arrow keys stays put: jumping to the
+          // first open day would pull focus out from under the keyboard.
+          if (firstOpen && !keptByKeyboard.current) setDay(firstOpen);
+          keptByKeyboard.current = false;
         });
       })
       .catch(() => {
@@ -170,6 +199,52 @@ export function ScheduleDialog({
     Object.values(byService).some((days) =>
       days.find((d) => d.date === date)?.slots.some((s) => s.available),
     );
+
+  // Arrow keys on the day strip (WAI-ARIA grid pattern, the same keys as
+  // DateCalendar): Left/Right a day, Up/Down a week, Home/End the ends of the
+  // week shown, Page Up/Down a month. The chosen day is the one tab stop and
+  // follows the keys, so the start times below change as you move. Leaving
+  // the seven days shown moves the week with you; nothing before today can be
+  // reached.
+  const stripRef = useRef<HTMLDivElement>(null);
+  // The chosen day, or the first day shown if it is somewhere else, so the
+  // strip can always be reached with Tab.
+  const tabStop = week.includes(day)
+    ? day
+    : (week.find((date) => date >= today) ?? week[0]);
+  const [focusRequest, setFocusRequest] = useState(0);
+  useEffect(() => {
+    if (focusRequest === 0) return;
+    stripRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+  }, [focusRequest]);
+
+  const moveDay = (target: string) => {
+    const next = target < today ? today : target;
+    const offset = Math.floor(daysBetween(weekStart, next) / 7) * 7;
+    if (offset !== 0) {
+      keptByKeyboard.current = true;
+      setWeekStart(addDays(weekStart, offset));
+    }
+    setDay(next);
+    setFocusRequest((n) => n + 1);
+  };
+
+  const onDayKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const moves: Record<string, () => string> = {
+      ArrowLeft: () => addDays(tabStop, -1),
+      ArrowRight: () => addDays(tabStop, 1),
+      ArrowUp: () => addDays(tabStop, -7),
+      ArrowDown: () => addDays(tabStop, 7),
+      Home: () => week[0],
+      End: () => week[6],
+      PageUp: () => shiftDayByMonths(tabStop, -1),
+      PageDown: () => shiftDayByMonths(tabStop, 1),
+    };
+    const move = moves[event.key];
+    if (!move) return;
+    event.preventDefault();
+    moveDay(move());
+  };
 
   const changeWeek = (delta: -7 | 7) => {
     const next = addDays(weekStart, delta);
@@ -225,47 +300,62 @@ export function ScheduleDialog({
             </div>
           </div>
           <div
-            role="radiogroup"
+            ref={stripRef}
+            role="grid"
             aria-label={t("dayLabel")}
-            className="grid grid-cols-7 gap-1"
+            onKeyDown={onDayKey}
           >
-            {week.map((date) => {
-              const selected = date === day;
-              const past = date < today;
-              const room = !loading && dayHasRoom(date);
-              return (
-                <button
-                  key={date}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  disabled={past}
-                  onClick={() => setDay(date)}
-                  className={cn(
-                    "focus-ring flex flex-col items-center gap-0.5 rounded-full py-2 transition-colors duration-[var(--fg-dur-150)]",
-                    selected
-                      ? "bg-text-primary text-bg-page"
-                      : past
-                        ? "text-text-tertiary line-through opacity-50"
-                        : "text-text-primary hover:bg-bg-sunken",
-                  )}
-                >
-                  <span className="text-[11px] uppercase opacity-70">
-                    {formatWeekdayShort(`${date}T00:00:00+07:00`)}
-                  </span>
-                  <span className="text-body-md font-semibold! tabular-nums">
-                    {Number(date.slice(8))}
-                  </span>
+            <div role="row" className="grid grid-cols-7 gap-1">
+              {week.map((date) => {
+                const selected = date === day;
+                const past = date < today;
+                const room = !loading && dayHasRoom(date);
+                return (
                   <span
-                    aria-hidden
-                    className={cn(
-                      "size-1 rounded-full",
-                      room && !selected ? "bg-gold-500" : "bg-transparent",
-                    )}
-                  />
-                </button>
-              );
-            })}
+                    key={date}
+                    role="gridcell"
+                    aria-selected={selected}
+                    className="flex"
+                  >
+                    <button
+                      type="button"
+                      data-interactive="true"
+                      tabIndex={date === tabStop ? 0 : -1}
+                      aria-current={date === today ? "date" : undefined}
+                      aria-label={formatDateLong(
+                        `${date}T00:00:00+07:00`,
+                        locale,
+                      )}
+                      disabled={past}
+                      onClick={() => setDay(date)}
+                      className={cn(
+                        "w-full",
+                        "focus-ring flex flex-col items-center gap-0.5 rounded-full py-2 transition-colors duration-[var(--fg-dur-150)]",
+                        selected
+                          ? "bg-text-primary text-bg-page"
+                          : past
+                            ? "text-text-tertiary line-through opacity-50"
+                            : "text-text-primary hover:bg-bg-sunken",
+                      )}
+                    >
+                      <span className="text-[11px] uppercase opacity-70">
+                        {formatWeekdayShort(`${date}T00:00:00+07:00`, locale)}
+                      </span>
+                      <span className="text-body-md font-semibold! tabular-nums">
+                        {Number(date.slice(8))}
+                      </span>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "size-1 rounded-full",
+                          room && !selected ? "bg-gold-500" : "bg-transparent",
+                        )}
+                      />
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
           </div>
         </div>
 

@@ -5,7 +5,7 @@ import { requireAuth, AuthError } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { features } from "@/lib/features";
 import { PAID_ROLES } from "@/lib/constants";
-import { updateRolesSchema } from "@/lib/validations/user";
+import { getUpdateRolesSchema } from "@/lib/validations/user";
 import { assignFreePlan } from "@/services/subscription";
 
 export async function POST(request: Request) {
@@ -14,7 +14,9 @@ export async function POST(request: Request) {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = updateRolesSchema.safeParse(body);
+    const parsed = getUpdateRolesSchema(
+      await getTranslations("libServices.validation.user"),
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {

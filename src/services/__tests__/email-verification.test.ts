@@ -9,7 +9,7 @@ import {
   verifyEmailToken,
 } from "@/services/email-verification";
 
-// Exercises the real verifyEmailToken() against an in-memory store that
+// Exercises the real verifyWithPassword() against an in-memory store that
 // models the one property the production store must have: `consume` is
 // atomic, so of two callers racing for the same token exactly one wins.
 //
@@ -19,7 +19,10 @@ import {
 // the service's read-then-write structure rather than of Postgres.
 
 interface StoreState {
-  tokens: Map<string, { id: string; userId: string; expiresAt: Date }>;
+  tokens: Map<
+    string,
+    { id: string; userId: string; expiresAt: Date; targetEmail?: string }
+  >;
   users: Map<
     string,
     {
@@ -27,6 +30,7 @@ interface StoreState {
       emailVerified: Date | null;
       deletedAt: Date | null;
       pendingEmail?: string | null;
+      passwordHash?: string;
     }
   >;
   // The row id is stable per user, exactly as the upsert-on-userId in the
@@ -42,7 +46,7 @@ function makeStore(state: StoreState): EmailVerificationStore {
   const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
   return {
-    async issue({ userId, tokenHash, expiresAt }) {
+    async issue({ userId, tokenHash, expiresAt, targetEmail }) {
       await tick();
       // Models the unique constraint on userId: issuing replaces, never
       // accumulates, so at most one token per user can ever be live.
@@ -51,7 +55,7 @@ function makeStore(state: StoreState): EmailVerificationStore {
       }
       const id = state.tokenRowIds.get(userId) ?? `tok_${userId}`;
       state.tokenRowIds.set(userId, id);
-      state.tokens.set(tokenHash, { id, userId, expiresAt });
+      state.tokens.set(tokenHash, { id, userId, expiresAt, targetEmail });
       return { id, expiresAt };
     },
 
@@ -64,7 +68,7 @@ function makeStore(state: StoreState): EmailVerificationStore {
       return { ...token, user: { ...user } };
     },
 
-    async consume(tokenId, userId, verifiedAt) {
+    async consume(tokenId, userId, verifiedAt, tokenHash, passwordHash) {
       state.consumeCalls += 1;
       await tick();
       // The atomic step. Everything between finding the hash and here can
@@ -72,7 +76,7 @@ function makeStore(state: StoreState): EmailVerificationStore {
       // Prisma implementation gets from deleting inside a transaction.
       let deleted = false;
       for (const [hash, token] of state.tokens) {
-        if (token.id === tokenId) {
+        if (token.id === tokenId && hash === tokenHash) {
           state.tokens.delete(hash);
           deleted = true;
           break;
@@ -81,15 +85,25 @@ function makeStore(state: StoreState): EmailVerificationStore {
       if (!deleted) return false;
 
       const user = state.users.get(userId);
-      if (user) user.emailVerified = verifiedAt;
+      if (user) {
+        user.emailVerified = verifiedAt;
+        user.passwordHash = passwordHash;
+      }
       return true;
     },
 
-    async confirmPendingEmail(tokenId, userId, newEmail, verifiedAt) {
+    async confirmPendingEmail(
+      tokenId,
+      userId,
+      newEmail,
+      oldEmail,
+      verifiedAt,
+      tokenHash,
+    ) {
       await tick();
       let deleted = false;
       for (const [hash, token] of state.tokens) {
-        if (token.id === tokenId) {
+        if (token.id === tokenId && hash === tokenHash) {
           state.tokens.delete(hash);
           deleted = true;
           break;
@@ -97,7 +111,7 @@ function makeStore(state: StoreState): EmailVerificationStore {
       }
       if (!deleted) return "lost";
       const user = state.users.get(userId);
-      if (!user) return "lost";
+      if (!user || user.email !== oldEmail) return "lost";
       for (const [id, other] of state.users) {
         if (id !== userId && other.email === newEmail) {
           user.pendingEmail = null;
@@ -111,10 +125,10 @@ function makeStore(state: StoreState): EmailVerificationStore {
       return "changed";
     },
 
-    async discard(tokenId) {
+    async discard(tokenId, tokenHash) {
       await tick();
       for (const [hash, token] of state.tokens) {
-        if (token.id === tokenId) {
+        if (token.id === tokenId && hash === tokenHash) {
           state.tokens.delete(hash);
           break;
         }
@@ -130,6 +144,42 @@ function makeStore(state: StoreState): EmailVerificationStore {
 }
 
 const RAW_TOKEN = "a".repeat(64);
+
+function verifyWithPassword(token: string, store: EmailVerificationStore) {
+  return verifyEmailToken(
+    token,
+    store,
+    "NewPassword123!",
+    async () => "new-owner-password-hash",
+  );
+}
+
+it("requires a new password after proving email ownership", async () => {
+  const state = seed();
+  const user = state.users.get("usr_1")!;
+  user.passwordHash = "old-registration-password-hash";
+  const store = makeStore(state);
+
+  assert.deepEqual(await verifyEmailToken(RAW_TOKEN, store), {
+    status: "password_required",
+  });
+  assert.equal(user.emailVerified, null);
+  assert.equal(user.passwordHash, "old-registration-password-hash");
+
+  assert.equal((await verifyWithPassword(RAW_TOKEN, store)).status, "verified");
+  assert.equal(user.passwordHash, "new-owner-password-hash");
+});
+
+it("does not use a link sent to one address to confirm a later address", async () => {
+  const state = seed({ emailVerified: new Date() });
+  state.users.get("usr_1")!.pendingEmail = "new@example.com";
+  state.tokens.get(hashVerificationToken(RAW_TOKEN))!.targetEmail =
+    "stale@example.com";
+  assert.deepEqual(await verifyEmailToken(RAW_TOKEN, makeStore(state)), {
+    status: "invalid",
+  });
+  assert.equal(state.users.get("usr_1")!.email, "nguyen@example.com");
+});
 
 function seed(
   overrides: {
@@ -183,7 +233,7 @@ describe("verifyEmailToken", () => {
     const state = seed();
     const store = makeStore(state);
 
-    const result = await verifyEmailToken(RAW_TOKEN, store);
+    const result = await verifyWithPassword(RAW_TOKEN, store);
 
     assert.deepEqual(result, {
       status: "verified",
@@ -203,20 +253,20 @@ describe("verifyEmailToken", () => {
   });
 
   it("rejects an unknown token", async () => {
-    const result = await verifyEmailToken("b".repeat(64), makeStore(seed()));
+    const result = await verifyWithPassword("b".repeat(64), makeStore(seed()));
     assert.deepEqual(result, { status: "invalid" });
   });
 
   it("rejects an empty token without touching the store", async () => {
     const state = seed();
-    const result = await verifyEmailToken("", makeStore(state));
+    const result = await verifyWithPassword("", makeStore(state));
     assert.deepEqual(result, { status: "invalid" });
     assert.equal(state.consumeCalls, 0);
   });
 
   it("reports an expired token and clears it", async () => {
     const state = seed({ expiresAt: new Date(Date.now() - 1000) });
-    const result = await verifyEmailToken(RAW_TOKEN, makeStore(state));
+    const result = await verifyWithPassword(RAW_TOKEN, makeStore(state));
 
     assert.deepEqual(result, { status: "expired" });
     assert.equal(state.tokens.size, 0);
@@ -226,7 +276,7 @@ describe("verifyEmailToken", () => {
 
   it("does not verify a soft-deleted user", async () => {
     const state = seed({ deletedAt: new Date() });
-    const result = await verifyEmailToken(RAW_TOKEN, makeStore(state));
+    const result = await verifyWithPassword(RAW_TOKEN, makeStore(state));
 
     assert.deepEqual(result, { status: "invalid" });
     assert.equal(state.consumeCalls, 0);
@@ -239,8 +289,8 @@ describe("verifyEmailToken — replay", () => {
     const state = seed();
     const store = makeStore(state);
 
-    const first = await verifyEmailToken(RAW_TOKEN, store);
-    const second = await verifyEmailToken(RAW_TOKEN, store);
+    const first = await verifyWithPassword(RAW_TOKEN, store);
+    const second = await verifyWithPassword(RAW_TOKEN, store);
 
     assert.equal(first.status, "verified");
     // The row is gone, so a replay is indistinguishable from a bad token —
@@ -251,7 +301,7 @@ describe("verifyEmailToken — replay", () => {
   it("reports a still-live token for an already-verified user as already_verified", async () => {
     // Reachable when a second token was issued before the first was used.
     const state = seed({ emailVerified: new Date() });
-    const result = await verifyEmailToken(RAW_TOKEN, makeStore(state));
+    const result = await verifyWithPassword(RAW_TOKEN, makeStore(state));
 
     assert.equal(result.status, "already_verified");
     assert.equal(state.consumeCalls, 0, "must not re-stamp emailVerified");
@@ -300,11 +350,11 @@ describe("createEmailVerificationToken — resend identity", () => {
 
     assert.equal(state.tokens.size, 1, "a user has one outstanding token");
 
-    const stale = await verifyEmailToken(first.rawToken, store);
+    const stale = await verifyWithPassword(first.rawToken, store);
     assert.deepEqual(stale, { status: "invalid" });
     assert.equal(state.users.get("usr_1")?.emailVerified, null);
 
-    const fresh = await verifyEmailToken(second.rawToken, store);
+    const fresh = await verifyWithPassword(second.rawToken, store);
     assert.equal(fresh.status, "verified");
   });
 
@@ -324,8 +374,8 @@ describe("createEmailVerificationToken — resend identity", () => {
     // cost of "one outstanding token per user" — see the resend copy,
     // which tells the user to open the most recent email.
     const results = [
-      await verifyEmailToken(a.rawToken, store),
-      await verifyEmailToken(b.rawToken, store),
+      await verifyWithPassword(a.rawToken, store),
+      await verifyWithPassword(b.rawToken, store),
     ];
     assert.equal(results.filter((r) => r.status === "verified").length, 1);
   });
@@ -346,8 +396,8 @@ describe("verifyEmailToken — concurrency", () => {
     const store = makeStore(state);
 
     const [a, b] = await Promise.all([
-      verifyEmailToken(RAW_TOKEN, store),
-      verifyEmailToken(RAW_TOKEN, store),
+      verifyWithPassword(RAW_TOKEN, store),
+      verifyWithPassword(RAW_TOKEN, store),
     ]);
 
     // Both callers read the token before either consumed it — that's the
@@ -369,7 +419,7 @@ describe("verifyEmailToken — concurrency", () => {
     const store = makeStore(state);
 
     const results = await Promise.all(
-      Array.from({ length: 8 }, () => verifyEmailToken(RAW_TOKEN, store)),
+      Array.from({ length: 8 }, () => verifyWithPassword(RAW_TOKEN, store)),
     );
 
     const verified = results.filter((r) => r.status === "verified");
@@ -393,12 +443,12 @@ describe("verifyEmailToken — concurrency", () => {
     const state = seed();
     const store = makeStore(state);
     const original = store.consume.bind(store);
-    store.consume = async (tokenId, userId, at) => {
+    store.consume = async (tokenId, userId, at, tokenHash, passwordHash) => {
       state.tokens.clear();
-      return original(tokenId, userId, at);
+      return original(tokenId, userId, at, tokenHash, passwordHash);
     };
 
-    const result = await verifyEmailToken(RAW_TOKEN, store);
+    const result = await verifyWithPassword(RAW_TOKEN, store);
 
     assert.deepEqual(result, { status: "invalid" });
     assert.equal(
@@ -412,15 +462,15 @@ describe("verifyEmailToken — concurrency", () => {
     const state = seed();
     const store = makeStore(state);
     const original = store.consume.bind(store);
-    store.consume = async (tokenId, userId, at) => {
+    store.consume = async (tokenId, userId, at, tokenHash, passwordHash) => {
       // Another request got there first and did verify the account.
       state.tokens.clear();
       const user = state.users.get(userId);
       if (user) user.emailVerified = at;
-      return original(tokenId, userId, at);
+      return original(tokenId, userId, at, tokenHash, passwordHash);
     };
 
-    const result = await verifyEmailToken(RAW_TOKEN, store);
+    const result = await verifyWithPassword(RAW_TOKEN, store);
 
     assert.equal(result.status, "already_verified");
   });
@@ -432,8 +482,10 @@ describe("verifyEmailToken — email change (pendingEmail)", () => {
   it("moves the pending address into email only when its link is used", async () => {
     const state = seed({ emailVerified: verifiedAt });
     state.users.get("usr_1")!.pendingEmail = "moi@example.com";
+    state.tokens.get(hashVerificationToken(RAW_TOKEN))!.targetEmail =
+      "moi@example.com";
 
-    const result = await verifyEmailToken(RAW_TOKEN, makeStore(state));
+    const result = await verifyWithPassword(RAW_TOKEN, makeStore(state));
 
     assert.deepEqual(result, {
       status: "email_changed",
@@ -450,13 +502,15 @@ describe("verifyEmailToken — email change (pendingEmail)", () => {
   it("keeps the old address when another account took the new one", async () => {
     const state = seed({ emailVerified: verifiedAt });
     state.users.get("usr_1")!.pendingEmail = "moi@example.com";
+    state.tokens.get(hashVerificationToken(RAW_TOKEN))!.targetEmail =
+      "moi@example.com";
     state.users.set("usr_2", {
       email: "moi@example.com",
       emailVerified: verifiedAt,
       deletedAt: null,
     });
 
-    const result = await verifyEmailToken(RAW_TOKEN, makeStore(state));
+    const result = await verifyWithPassword(RAW_TOKEN, makeStore(state));
 
     assert.deepEqual(result, { status: "email_taken" });
     const user = state.users.get("usr_1")!;
@@ -468,11 +522,13 @@ describe("verifyEmailToken — email change (pendingEmail)", () => {
   it("does not report a change twice when the link is opened twice", async () => {
     const state = seed({ emailVerified: verifiedAt });
     state.users.get("usr_1")!.pendingEmail = "moi@example.com";
+    state.tokens.get(hashVerificationToken(RAW_TOKEN))!.targetEmail =
+      "moi@example.com";
     const store = makeStore(state);
 
     const [first, second] = await Promise.all([
-      verifyEmailToken(RAW_TOKEN, store),
-      verifyEmailToken(RAW_TOKEN, store),
+      verifyWithPassword(RAW_TOKEN, store),
+      verifyWithPassword(RAW_TOKEN, store),
     ]);
 
     const statuses = [first.status, second.status].sort();

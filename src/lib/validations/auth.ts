@@ -1,6 +1,29 @@
 import { z } from "zod";
 
-import { isAtLeast18 } from "@/lib/account/age-gate";
+import { isAtLeast18, isPlausibleBirthDate } from "@/lib/account/age-gate";
+
+const encoder = new TextEncoder();
+
+export function getNewPasswordSchema(t?: (key: string) => string) {
+  return z
+    .string()
+    .min(
+      8,
+      t?.("passwordMinLength") ?? "Password must be at least 8 characters",
+    )
+    .regex(
+      /[A-Z]/,
+      t?.("passwordUppercase") ??
+        "Password must contain at least one uppercase letter",
+    )
+    .regex(
+      /[0-9]/,
+      t?.("passwordNumber") ?? "Password must contain at least one number",
+    )
+    .refine((password) => encoder.encode(password).length <= 72, {
+      message: t?.("passwordMaxBytes") ?? "Password must be at most 72 bytes",
+    });
+}
 
 export const loginSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -47,11 +70,7 @@ export const registerSchema = z
     name: z.string().trim().min(2, "Enter your full name").max(100),
     // Stored in lower case from here on — see services/user-lookup.ts.
     email: z.string().trim().toLowerCase().email("Enter a valid email address"),
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-      .regex(/[0-9]/, "Password must contain at least one number"),
+    password: getNewPasswordSchema(),
     accountType: z.enum(["customer", "provider"]),
     // MVP scope decision — one provider role per account, to keep launch
     // simple (dashboard, billing, verification all assume a single active
@@ -94,6 +113,10 @@ export const registerSchema = z
     message: "You must be at least 18 years old to create a Fgrapher account",
     path: ["dateOfBirth"],
   })
+  .refine((data) => isPlausibleBirthDate(new Date(data.dateOfBirth)), {
+    message: "Please check your date of birth",
+    path: ["dateOfBirth"],
+  })
   .refine(
     (data) =>
       !data.roles.includes("MODEL") || data.acceptedContentGuidelines === true,
@@ -130,6 +153,10 @@ export const completeProfileSchema = z
   .refine((data) => isAtLeast18(new Date(data.dateOfBirth)), {
     message: "You must be at least 18 years old to use Fgrapher",
     path: ["dateOfBirth"],
+  })
+  .refine((data) => isPlausibleBirthDate(new Date(data.dateOfBirth)), {
+    message: "Please check your date of birth",
+    path: ["dateOfBirth"],
   });
 
 export type CompleteProfileInput = z.infer<typeof completeProfileSchema>;
@@ -153,6 +180,10 @@ export function getCompleteProfileSchema(t: (key: string) => string) {
     .refine((data) => isAtLeast18(new Date(data.dateOfBirth)), {
       message: t("mustBe18"),
       path: ["dateOfBirth"],
+    })
+    .refine((data) => isPlausibleBirthDate(new Date(data.dateOfBirth)), {
+      message: t("dateOfBirthImplausible"),
+      path: ["dateOfBirth"],
     });
 }
 
@@ -164,11 +195,7 @@ export function getRegisterSchema(t: (key: string) => string) {
     .object({
       name: z.string().trim().min(2, t("nameRequired")).max(100),
       email: z.string().trim().toLowerCase().email(t("emailInvalid")),
-      password: z
-        .string()
-        .min(8, t("passwordMinLength"))
-        .regex(/[A-Z]/, t("passwordUppercase"))
-        .regex(/[0-9]/, t("passwordNumber")),
+      password: getNewPasswordSchema(t),
       accountType: z.enum(["customer", "provider"]),
       // MVP scope decision — one provider role per account (see the
       // matching comment on registerSchema above).
@@ -196,6 +223,10 @@ export function getRegisterSchema(t: (key: string) => string) {
     })
     .refine((data) => isAtLeast18(new Date(data.dateOfBirth)), {
       message: t("mustBe18"),
+      path: ["dateOfBirth"],
+    })
+    .refine((data) => isPlausibleBirthDate(new Date(data.dateOfBirth)), {
+      message: t("dateOfBirthImplausible"),
       path: ["dateOfBirth"],
     })
     .refine(

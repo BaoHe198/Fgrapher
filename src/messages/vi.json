@@ -1404,7 +1404,13 @@
       "changedBody": "Từ giờ bạn đăng nhập bằng địa chỉ email mới. Mật khẩu giữ nguyên.",
       "changedCta": "Về cài đặt tài khoản",
       "takenTitle": "Không đổi được email",
-      "takenBody": "Trong lúc chờ xác nhận, địa chỉ này đã được một tài khoản khác sử dụng. Email đăng nhập của bạn vẫn như cũ."
+      "takenBody": "Trong lúc chờ xác nhận, địa chỉ này đã được một tài khoản khác sử dụng. Email đăng nhập của bạn vẫn như cũ.",
+      "setPasswordTitle": "Đặt mật khẩu để xác minh tài khoản",
+      "newPassword": "Mật khẩu mới",
+      "confirmPassword": "Nhập lại mật khẩu",
+      "confirmAccount": "Xác minh tài khoản",
+      "passwordMismatch": "Hai mật khẩu không khớp.",
+      "passwordTryAgain": "Không thể xác minh tài khoản. Vui lòng thử lại."
     }
   },
   "apiMessages": {
@@ -1488,7 +1494,20 @@
       "emailChangePending": "Đã gửi link xác nhận tới {email}. Email đăng nhập chỉ đổi sau khi bạn bấm link đó.",
       "deletionAlreadyPending": "Bạn đã có một yêu cầu xóa tài khoản đang chờ xử lý",
       "deletionSubmitted": "Đã gửi yêu cầu xóa tài khoản",
-      "deletionFailed": "Không gửi được yêu cầu xóa tài khoản, vui lòng thử lại"
+      "deletionFailed": "Không gửi được yêu cầu xóa tài khoản, vui lòng thử lại",
+      "loadFailed": "Không thể tải thông tin tài khoản",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "wardNotFound": "Phường/xã này không tồn tại",
+      "accountUpdated": "Đã cập nhật tài khoản",
+      "mediaUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại",
+      "usernameTaken": "Tên người dùng này đã có người dùng",
+      "phoneTaken": "Số điện thoại này đã được một tài khoản khác sử dụng.",
+      "valueTaken": "Thông tin này đã được một tài khoản khác sử dụng.",
+      "updateFailed": "Không thể cập nhật tài khoản, vui lòng thử lại",
+      "accountDeleted": "Đã xóa tài khoản",
+      "deleteFailed": "Không thể xóa tài khoản, vui lòng thử lại",
+      "usernameCheckFailed": "Không kiểm tra được tên người dùng, vui lòng thử lại",
+      "exportFailed": "Không thể xuất dữ liệu, vui lòng thử lại"
     },
     "profiles": {
       "unknownRole": "Vai trò không xác định",
@@ -1572,7 +1591,8 @@
       "reorderFailed": "Không thể cập nhật thứ tự",
       "videoLinkInvalid": "Liên kết này không phải một video YouTube hoặc Vimeo. Hãy dán liên kết dạng youtube.com/watch?v=…, youtu.be/… hoặc vimeo.com/…",
       "videoLinkDuplicate": "Video này đã có trong portfolio của bạn.",
-      "videoLinkUnavailable": "Không mở được video Vimeo này. Có thể video đã bị xóa, đang để riêng tư, hoặc chủ video tắt quyền nhúng vào trang khác."
+      "videoLinkUnavailable": "Không mở được video Vimeo này. Có thể video đã bị xóa, đang để riêng tư, hoặc chủ video tắt quyền nhúng vào trang khác.",
+      "roleHasNoPortfolio": "Vai trò này dùng danh sách sản phẩm thay cho portfolio"
     },
     "darkroom": {
       "loadFailed": "Không thể tải ảnh",
@@ -1620,6 +1640,8 @@
       "moderationUpdateFailed": "Không thể cập nhật kiểm duyệt",
       "reportUpdated": "Đã cập nhật báo cáo",
       "reportUpdateFailed": "Không thể cập nhật báo cáo",
+      "reportAlreadyClosed": "Báo cáo này đã được một quản trị viên khác xử lý. Hãy tải lại danh sách để xem quyết định mới nhất.",
+      "reportNotFound": "Không tìm thấy báo cáo",
       "reportsLoadFailed": "Không thể tải danh sách báo cáo",
       "statsLoadFailed": "Không thể tải thống kê quản trị",
       "userNotFound": "Không tìm thấy người dùng",
@@ -1667,7 +1689,8 @@
       "verifyEmailInvalid": "Liên kết xác minh không hợp lệ hoặc đã được sử dụng",
       "verificationEmailSent": "Nếu địa chỉ này cần xác minh, chúng tôi đã gửi một liên kết mới",
       "emailChanged": "Đã đổi email đăng nhập",
-      "emailChangeTakenOnConfirm": "Email mới đã được một tài khoản khác sử dụng nên không thể đổi."
+      "emailChangeTakenOnConfirm": "Email mới đã được một tài khoản khác sử dụng nên không thể đổi.",
+      "resetLinkMissing": "Liên kết đặt lại mật khẩu không đầy đủ — hãy mở lại liên kết trong email"
     },
     "availability": {
       "loadFailed": "Không thể tải lịch làm việc",
@@ -1686,7 +1709,9 @@
       "listFailed": "Không thể tải danh sách ngày đã chặn",
       "conflict": "Không thể chặn — đã có đơn được xác nhận trong khoảng thời gian này. Hủy đơn trước nếu thực sự cần chặn.",
       "invalidRange": "Ngày kết thúc phải sau ngày bắt đầu",
-      "rangeTooLong": "Khoảng ngày chặn tối đa 90 ngày"
+      "rangeTooLong": "Khoảng ngày chặn tối đa 90 ngày",
+      "timesBothOrNeither": "Hãy chọn cả giờ bắt đầu và giờ kết thúc, hoặc để trống cả hai để chặn cả ngày",
+      "endBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu"
     },
     "blocks": {
       "userIdRequired": "userId là bắt buộc",
@@ -1727,11 +1752,25 @@
       "invalidInput": "Dữ liệu không hợp lệ",
       "messageSent": "Đã gửi tin nhắn",
       "failedToSend": "Không thể gửi tin nhắn",
-      "tooManyRequests": "Bạn đã thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại."
+      "tooManyRequests": "Bạn đã thử quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.",
+      "nameRequired": "Vui lòng nhập tên của bạn",
+      "nameTooLong": "Tên tối đa 100 ký tự",
+      "emailInvalid": "Vui lòng nhập một địa chỉ email hợp lệ",
+      "messageTooShort": "Nội dung cần ít nhất 10 ký tự",
+      "messageTooLong": "Nội dung tối đa 5000 ký tự"
     },
     "waitlist": {
       "invalidInput": "Dữ liệu không hợp lệ",
-      "added": "Đã ghi nhận — chúng tôi sẽ báo khi có nhà cung cấp phù hợp"
+      "added": "Kiểm tra hộp thư và xác nhận đăng ký nhận thông báo.",
+      "confirmTitle": "Đăng ký nhận thông báo",
+      "confirmSubmit": "Xác nhận đăng ký",
+      "confirmed": "Đã xác nhận. Fgrapher sẽ báo khi có nhà cung cấp phù hợp.",
+      "invalid": "Liên kết này không hợp lệ hoặc đã hết hạn.",
+      "limited": "Bạn thao tác quá nhanh. Vui lòng thử lại sau.",
+      "retry": "Chưa xác nhận được. Hãy mở lại liên kết trong email để thử lại.",
+      "browse": "Quay lại trang tìm kiếm",
+      "emailInvalid": "Vui lòng nhập một địa chỉ email hợp lệ",
+      "provinceRequired": "Vui lòng chọn tỉnh/thành"
     },
     "conversations": {
       "messagesLoadFailed": "Không thể tải tin nhắn",
@@ -1778,7 +1817,8 @@
       "roleNotPayable": "Bạn chỉ thanh toán được cho vai trò nhà cung cấp mà tài khoản đang có. Hãy thêm vai trò trong Cài đặt → Vai trò trước.",
       "paymentNotFound": "Không tìm thấy khoản thanh toán này.",
       "alreadySubmitted": "Bạn đã gửi minh chứng cho khoản này rồi. Quản trị viên đang đối chiếu.",
-      "invalidProof": "Không xác minh được ảnh minh chứng. Hãy tải ảnh lên lại rồi gửi."
+      "invalidProof": "Không xác minh được ảnh minh chứng. Hãy tải ảnh lên lại rồi gửi.",
+      "notAvailable": "Phương thức thanh toán này hiện chưa khả dụng"
     },
     "orders": {
       "notFound": "Không tìm thấy",
@@ -1874,6 +1914,173 @@
       "deleted": "Đã xóa danh sách",
       "moved": "Đã cập nhật danh sách",
       "saveFailed": "Chưa lưu được, vui lòng thử lại"
+    },
+    "costumes": {
+      "profileIdRequired": "Thiếu mã hồ sơ",
+      "profileNotOwned": "Hồ sơ này không phải của bạn",
+      "loadFailed": "Không thể tải danh sách trang phục",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "wrongRole": "Chỉ cửa hàng cho thuê trang phục mới có danh mục trang phục",
+      "photoNotFound": "Không tìm thấy ảnh",
+      "added": "Đã thêm trang phục",
+      "addFailed": "Không thể thêm trang phục, vui lòng thử lại",
+      "notFound": "Không tìm thấy trang phục",
+      "updated": "Đã cập nhật trang phục",
+      "updateFailed": "Không thể cập nhật trang phục, vui lòng thử lại",
+      "removed": "Đã xóa trang phục",
+      "removeFailed": "Không thể xóa trang phục, vui lòng thử lại"
+    },
+    "serviceErrors": {
+      "alreadyReviewed": "Bạn đã đánh giá lịch đặt này rồi",
+      "reviewNotCompleted": "Bạn chỉ có thể đánh giá lịch đặt đã hoàn thành",
+      "reviewWindowClosed": "Đã hết thời hạn đánh giá lịch đặt này",
+      "bookingNotFound": "Không tìm thấy lịch đặt",
+      "reviewNotFound": "Không tìm thấy đánh giá",
+      "reviewEditWindow": "Bạn chỉ có thể sửa đánh giá trong vòng 7 ngày sau khi đăng",
+      "alreadyResponded": "Đánh giá này đã có phản hồi — hãy sửa phản hồi hiện có",
+      "noResponseYet": "Chưa có phản hồi nào để sửa",
+      "responseEditWindow": "Bạn chỉ có thể sửa phản hồi trong vòng 24 giờ",
+      "messageSelf": "Bạn không thể nhắn tin cho chính mình",
+      "userNotFound": "Không tìm thấy người dùng",
+      "cannotMessageUser": "Không gửi được tin nhắn cho người này.",
+      "notInConversation": "Bạn không tham gia cuộc trò chuyện này",
+      "conversationNotFound": "Không tìm thấy cuộc trò chuyện",
+      "conversationEmpty": "Cuộc trò chuyện này không còn người nhận",
+      "bookingLinkMissing": "Thiếu lịch đặt để đính kèm",
+      "bookingNotInConversation": "Lịch đặt này không thuộc cuộc trò chuyện",
+      "mediaUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại",
+      "blockSelf": "Bạn không thể chặn chính mình",
+      "postRateLimit": "Bạn đã đăng khá nhiều bài trong một giờ qua — vui lòng thử lại sau",
+      "commentRateLimit": "Bạn đã bình luận khá nhiều trong một giờ qua — vui lòng thử lại sau",
+      "postEmpty": "Bài viết cần có nội dung hoặc ảnh",
+      "postNotFound": "Không tìm thấy bài viết",
+      "commentNotFound": "Bình luận không còn tồn tại",
+      "notYourComment": "Đây không phải bình luận của bạn",
+      "notYourPost": "Đây không phải bài viết của bạn",
+      "postManagedElsewhere": "Hãy quản lý bài viết này từ nội dung gốc của nó",
+      "orderNotFound": "Không tìm thấy đơn hàng",
+      "notYourOrder": "Đây không phải đơn hàng của bạn",
+      "itemNotInOrder": "Sản phẩm này không có trong đơn hàng",
+      "rentalNotReturned": "Bạn có thể đánh giá sau khi đã trả thiết bị thuê",
+      "itemNotDelivered": "Bạn có thể đánh giá sau khi đã nhận hàng",
+      "itemAlreadyReviewed": "Bạn đã đánh giá sản phẩm này rồi",
+      "productNotFound": "Không tìm thấy sản phẩm",
+      "ownListing": "Bạn không thể theo dõi sản phẩm của chính mình",
+      "roleNotHeld": "Bạn chưa có vai trò này",
+      "alreadyVerified": "Vai trò này đã được xác minh hoặc đang chờ duyệt",
+      "documentsUnverified": "Không xác minh được ảnh giấy tờ đã tải lên, vui lòng tải lại",
+      "unknown": "Không thực hiện được, vui lòng thử lại."
+    },
+    "reviews": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "posted": "Đã đăng đánh giá",
+      "postFailed": "Không thể đăng đánh giá, vui lòng thử lại",
+      "updated": "Đã cập nhật đánh giá",
+      "updateFailed": "Không thể cập nhật đánh giá, vui lòng thử lại",
+      "responseRequired": "Vui lòng nhập phản hồi (tối đa 500 ký tự)",
+      "responsePosted": "Đã đăng phản hồi",
+      "responsePostFailed": "Không thể đăng phản hồi, vui lòng thử lại",
+      "responseUpdated": "Đã cập nhật phản hồi",
+      "responseUpdateFailed": "Không thể cập nhật phản hồi, vui lòng thử lại"
+    },
+    "reports": {
+      "invalidInput": "Dữ liệu báo cáo không hợp lệ",
+      "submitted": "Đã gửi báo cáo",
+      "submitFailed": "Không thể gửi báo cáo, vui lòng thử lại"
+    },
+    "services": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "profileNotOwned": "Hồ sơ này không phải của bạn",
+      "roleNotBookable": "Vai trò này không có gói dịch vụ để đặt lịch",
+      "kindNotAllowed": "Vai trò này không cung cấp loại dịch vụ đó",
+      "photoNotFound": "Không tìm thấy ảnh",
+      "created": "Đã tạo gói dịch vụ",
+      "createFailed": "Không thể tạo gói dịch vụ, vui lòng thử lại",
+      "notFound": "Không tìm thấy gói dịch vụ",
+      "updated": "Đã cập nhật gói dịch vụ",
+      "updateFailed": "Không thể cập nhật gói dịch vụ, vui lòng thử lại",
+      "deleted": "Đã xóa gói dịch vụ",
+      "deleteFailed": "Không thể xóa gói dịch vụ, vui lòng thử lại"
+    },
+    "savedProfiles": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "loadFailed": "Không thể tải danh sách hồ sơ đã lưu",
+      "saved": "Đã lưu hồ sơ",
+      "saveFailed": "Không thể lưu hồ sơ, vui lòng thử lại",
+      "removed": "Đã bỏ lưu hồ sơ",
+      "removeFailed": "Không thể bỏ lưu hồ sơ, vui lòng thử lại"
+    },
+    "consent": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "updated": "Đã cập nhật lựa chọn",
+      "updateFailed": "Không thể cập nhật lựa chọn, vui lòng thử lại"
+    },
+    "serviceAreas": {
+      "unknownRole": "Vai trò không xác định",
+      "noRole": "Bạn không có vai trò này",
+      "invalidInput": "Danh sách tỉnh/thành không hợp lệ",
+      "profileMissing": "Hãy lưu thông tin hồ sơ trước khi chọn khu vực phục vụ",
+      "updated": "Đã cập nhật khu vực phục vụ",
+      "updateFailed": "Không thể cập nhật khu vực phục vụ, vui lòng thử lại"
+    },
+    "verification": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "submitted": "Đã gửi yêu cầu xác minh",
+      "submitFailed": "Không thể gửi yêu cầu xác minh, vui lòng thử lại"
+    },
+    "search": {
+      "tooManyRequests": "Bạn thao tác quá nhanh, vui lòng thử lại sau giây lát",
+      "invalidMapFilters": "Bộ lọc bản đồ không hợp lệ",
+      "mapSearchFailed": "Không tìm được trên bản đồ, vui lòng thử lại",
+      "invalidProvider": "Nghệ sĩ không hợp lệ",
+      "providerNotFound": "Không tìm thấy nghệ sĩ",
+      "previewFailed": "Không tải được thông tin xem trước",
+      "invalidProvince": "Tỉnh/thành không hợp lệ",
+      "provinceLookupFailed": "Không tải được thông tin tỉnh/thành",
+      "wardLookupFailed": "Không tải được danh sách phường/xã",
+      "invalidPlace": "Địa điểm không hợp lệ",
+      "addressNotLocated": "Không tìm được vị trí của địa chỉ này",
+      "lookupFailed": "Không tra cứu được địa chỉ, vui lòng thử lại",
+      "invalidQuery": "Từ khóa không hợp lệ",
+      "suggestFailed": "Không lấy được gợi ý địa chỉ",
+      "suggestUnavailable": "Gợi ý địa chỉ tạm thời không khả dụng — bạn có thể nhập địa chỉ thủ công",
+      "cardsFailed": "Không tải được danh sách, vui lòng thử lại",
+      "searchFailed": "Tìm kiếm không thành công, vui lòng thử lại"
+    },
+    "posts": {
+      "notFound": "Không tìm thấy",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "published": "Đã đăng bài",
+      "mediaUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại",
+      "publishFailed": "Không thể đăng bài, vui lòng thử lại",
+      "removed": "Đã xóa bài viết",
+      "removeFailed": "Không thể xóa bài viết, vui lòng thử lại",
+      "commentsLoadFailed": "Không thể tải bình luận",
+      "commentFailed": "Không thể gửi bình luận, vui lòng thử lại",
+      "likeFailed": "Không thể thích bài viết, vui lòng thử lại"
+    },
+    "products": {
+      "notFound": "Không tìm thấy",
+      "imagesUnverified": "Không xác minh được ảnh sản phẩm đã tải lên, vui lòng tải lại",
+      "loadListFailed": "Không thể tải danh sách sản phẩm",
+      "roleCannotSell": "Vai trò này không thể đăng sản phẩm trên Chợ F",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "categoryNotAllowed": "Danh mục này không dành cho vai trò cửa hàng của bạn",
+      "created": "Đã đăng sản phẩm",
+      "createFailed": "Không thể đăng sản phẩm, vui lòng thử lại",
+      "productNotFound": "Không tìm thấy sản phẩm",
+      "loadFailed": "Không thể tải sản phẩm",
+      "sellerRoleRequired": "Bạn cần có vai trò được bán hàng trên Chợ F",
+      "updated": "Đã cập nhật sản phẩm",
+      "updateFailed": "Không thể cập nhật sản phẩm, vui lòng thử lại",
+      "deleted": "Đã xóa sản phẩm",
+      "deleteFailed": "Không thể xóa sản phẩm, vui lòng thử lại",
+      "duplicated": "Đã nhân bản sản phẩm",
+      "duplicateFailed": "Không thể nhân bản sản phẩm, vui lòng thử lại",
+      "genericFailed": "Không thực hiện được, vui lòng thử lại.",
+      "productIdRequired": "Thiếu mã sản phẩm",
+      "reviewPosted": "Đã đăng đánh giá",
+      "reviewFailed": "Không thể đăng đánh giá, vui lòng thử lại"
     }
   },
   "dashboardCore": {
@@ -2595,7 +2802,8 @@
         "viewProfile": "Xem hồ sơ",
         "message": "Nhắn tin",
         "openZalo": "Mở Zalo",
-        "hirer": "{role} thuê ê-kíp"
+        "hirer": "{role} thuê ê-kíp",
+        "inactive": "Tài khoản này không còn hoạt động"
       },
       "fields": {
         "service": "Dịch vụ",
@@ -2669,6 +2877,7 @@
           "title": "Từ chối lịch đặt này",
           "reasonLabel": "Lý do",
           "messagePlaceholder": "Tin nhắn tùy chọn gửi khách hàng...",
+          "messagePlaceholderHirer": "Tin nhắn tùy chọn gửi người thuê...",
           "back": "Quay lại",
           "confirm": "Từ chối lịch đặt",
           "reasons": {
@@ -2700,6 +2909,7 @@
         }
       },
       "contactAfterAccept": "Địa chỉ chi tiết và số điện thoại của khách hiện ra sau khi bạn chấp nhận.",
+      "contactAfterAcceptHirer": "Địa chỉ chi tiết và số điện thoại của người thuê hiện ra sau khi bạn chấp nhận.",
       "answerBy": {
         "provider": "Cần trả lời trước {time} ngày {date} (còn {hours} giờ). Quá hạn, yêu cầu tự hết hiệu lực.",
         "customer": "{name} có đến {time} ngày {date} để trả lời (còn {hours} giờ). Quá hạn, yêu cầu tự hết hiệu lực và bạn có thể đặt người khác."
@@ -2707,6 +2917,7 @@
       "cancelledBy": {
         "me": "Bạn đã hủy",
         "customer": "Khách đã hủy",
+        "hirer": "Người thuê đã hủy",
         "provider": "{kind, select, studio {Studio đã hủy} makeup {Chuyên viên đã hủy} model {Người mẫu đã hủy} other {Nghệ sĩ đã hủy}}"
       },
       "fromRequest": {
@@ -3808,7 +4019,9 @@
         "onlyOneRoleAllowed": "Chỉ được chọn 1 vai trò nhà cung cấp",
         "consentServiceRequired": "Bạn phải đồng ý xử lý dữ liệu cá nhân để tạo tài khoản",
         "mustBe18": "Bạn phải từ 18 tuổi trở lên để tạo tài khoản Fgrapher",
-        "contentGuidelinesRequired": "Bạn phải chấp nhận nguyên tắc nội dung để đăng ký với vai trò Người mẫu"
+        "dateOfBirthImplausible": "Ngày sinh không hợp lệ, vui lòng kiểm tra lại năm sinh",
+        "contentGuidelinesRequired": "Bạn phải chấp nhận nguyên tắc nội dung để đăng ký với vai trò Người mẫu",
+        "passwordMaxBytes": "Mật khẩu tối đa 72 byte. Ký tự có dấu có thể chiếm nhiều byte."
       },
       "booking": {
         "invalidDate": "Ngày không hợp lệ",
@@ -3835,7 +4048,9 @@
         "zaloUrlInvalid": "Liên kết phải từ Zalo: zalo.me, chat.zalo.me, qr.zalo.me hoặc zaloapp.com/qr/..."
       },
       "review": {
-        "contentTooShort": "Vui lòng chia sẻ chi tiết hơn (tối thiểu 20 ký tự)"
+        "contentTooShort": "Vui lòng chia sẻ chi tiết hơn (tối thiểu 20 ký tự)",
+        "ratingRequired": "Vui lòng chọn số sao từ 1 đến 5",
+        "contentTooLong": "Nội dung tối đa 1000 ký tự"
       },
       "service": {
         "amountTooHigh": "Số tiền quá lớn — tối đa 10.000.000.000₫",
@@ -3857,12 +4072,35 @@
         "passwordNumber": "Mật khẩu phải chứa ít nhất một chữ số",
         "confirmPasswordRequired": "Vui lòng xác nhận mật khẩu mới",
         "passwordsDoNotMatch": "Mật khẩu xác nhận không khớp",
-        "usernameReserved": "Tên người dùng này không dùng được. Hãy chọn tên khác."
+        "usernameReserved": "Tên người dùng này không dùng được. Hãy chọn tên khác.",
+        "passwordMaxBytes": "Mật khẩu tối đa 72 byte. Ký tự có dấu có thể chiếm nhiều byte.",
+        "onlyOneRole": "Chỉ được chọn 1 vai trò nhà cung cấp"
       },
       "verification": {
         "fullNameRequired": "Vui lòng nhập họ tên đầy đủ theo giấy tờ",
         "idNumberInvalid": "Vui lòng nhập số CCCD/CMND hợp lệ (9 hoặc 12 chữ số)",
-        "consentRequired": "Bạn phải đồng ý xử lý giấy tờ tùy thân để gửi yêu cầu xác minh"
+        "consentRequired": "Bạn phải đồng ý xử lý giấy tờ tùy thân để gửi yêu cầu xác minh",
+        "businessDocRequired": "Hộ kinh doanh hoặc công ty cần tải lên giấy chứng nhận đăng ký kinh doanh"
+      },
+      "costume": {
+        "nameRequired": "Vui lòng nhập tên trang phục",
+        "priceRequired": "Vui lòng nhập giá thuê mỗi ngày",
+        "amountTooHigh": "Số tiền quá lớn — tối đa 10.000.000.000₫"
+      },
+      "album": {
+        "titleRequired": "Tiêu đề album phải có ít nhất 2 ký tự",
+        "titleTooLong": "Tiêu đề album tối đa 120 ký tự",
+        "descriptionTooLong": "Mô tả tối đa 1000 ký tự",
+        "categoryRequired": "Vui lòng chọn thể loại cho album"
+      },
+      "message": {
+        "contentRequired": "Vui lòng nhập tin nhắn",
+        "contentTooLong": "Tin nhắn tối đa 2000 ký tự",
+        "imageUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại"
+      },
+      "post": {
+        "commentRequired": "Vui lòng nhập nội dung",
+        "commentTooLong": "Bình luận tối đa 1000 ký tự"
       }
     },
     "auth": {
@@ -3908,6 +4146,7 @@
       "bookingCancelled": {
         "heading": "Lịch hẹn đã bị hủy",
         "body": "{otherPartyName} đã hủy lịch {serviceName} vào {dateLabel} lúc {timeLabel}.",
+        "bodyWithReason": "{otherPartyName} đã hủy lịch {serviceName} vào {dateLabel} lúc {timeLabel}. Lý do: {reason}",
         "cta": "Xem lịch hẹn",
         "subject": "Lịch hẹn đã bị hủy — Fgrapher"
       },
@@ -4002,7 +4241,7 @@
       },
       "roleChangeApproved": {
         "heading": "Yêu cầu đổi vai trò đã được duyệt",
-        "body": "Vai trò của bạn đã được chuyển sang {role}.",
+        "body": "Vai trò của bạn đã được chuyển sang {role}. Hồ sơ cũ đã được gỡ: hãy dựng lại hồ sơ và gửi xác minh danh tính cho vai trò mới. Hồ sơ chỉ hiển thị công khai sau khi xác minh xong.",
         "cta": "Xem vai trò"
       },
       "roleChangeRejected": {
@@ -4269,6 +4508,13 @@
           "title": "Yêu cầu đã hết hạn",
           "message": "Yêu cầu “{title}” ({code}) đã hết hạn mà khách chưa chọn ai, nên đề nghị của bạn đã đóng."
         }
+      },
+      "follow": {
+        "new": {
+          "title": "Người theo dõi mới",
+          "message": "{name} đã bắt đầu theo dõi bạn."
+        },
+        "someone": "Một người dùng"
       },
       "post": {
         "like": {
@@ -5379,7 +5625,12 @@
         "submit": "Gửi tin nhắn",
         "sentTitle": "Đã gửi tin nhắn",
         "sentBody": "Chúng tôi sẽ phản hồi bạn sớm nhất có thể.",
-        "failed": "Đã xảy ra lỗi. Vui lòng thử lại."
+        "failed": "Đã xảy ra lỗi. Vui lòng thử lại.",
+        "nameRequired": "Vui lòng nhập họ và tên",
+        "nameTooLong": "Họ và tên tối đa {max} ký tự",
+        "emailInvalid": "Vui lòng nhập email hợp lệ",
+        "messageTooShort": "Nội dung cần ít nhất {min} ký tự",
+        "messageTooLong": "Nội dung tối đa {max} ký tự"
       }
     },
     "help": {

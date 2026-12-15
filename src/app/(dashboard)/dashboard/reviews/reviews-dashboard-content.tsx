@@ -1,7 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -54,6 +54,7 @@ export function ReviewsDashboardContent({
   reviews: ReviewRow[];
 }) {
   const t = useTranslations("dashboardCore.reviews");
+  const locale = useLocale();
   const TABS: { value: FilterTab; label: string }[] = TAB_VALUES.map(
     (value) => ({ value, label: t(`tabs.${value}`) }),
   );
@@ -141,7 +142,7 @@ export function ReviewsDashboardContent({
                   <div className="flex items-center gap-2">
                     <StarRating rating={review.rating} />
                     <span className="text-body-sm text-text-tertiary">
-                      {formatDate(review.createdAt)}
+                      {formatDate(review.createdAt, locale)}
                     </span>
                   </div>
                 </div>

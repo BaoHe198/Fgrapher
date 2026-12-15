@@ -1,5 +1,6 @@
 import type { ProfileCategory, Role } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { PUBLIC_SEARCH_CACHE_CONTROL } from "@/lib/cache";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -23,8 +24,11 @@ export async function GET(request: Request) {
   const ip = getClientIp(request);
   const rateLimit = checkRateLimit(`search:${ip}`, SEARCH_RATE_LIMIT);
   if (!rateLimit.allowed) {
+    // Translated only here: the answer below is shared through the CDN, so
+    // this route reads no cookie on its normal path.
+    const t = await getTranslations("apiMessages.search");
     return NextResponse.json(
-      { data: null, error: "too_many_requests", message: "Too many requests" },
+      { data: null, error: "too_many_requests", message: t("tooManyRequests") },
       {
         status: 429,
         headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },

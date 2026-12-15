@@ -11,7 +11,11 @@ export async function DELETE(
 ) {
   if (!features.socialFeedEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      {
+        data: null,
+        error: "not_found",
+        message: (await getTranslations("apiMessages.posts"))("notFound"),
+      },
       { status: 404 },
     );
   }

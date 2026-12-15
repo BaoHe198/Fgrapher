@@ -1,7 +1,7 @@
 "use client";
 
 import { MessageCircle, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -42,6 +42,7 @@ function relativeTime(
     minutes: (count: number) => string;
     hours: (count: number) => string;
     days: (count: number) => string;
+    locale: string;
   },
 ) {
   const diffMs = Date.now() - new Date(dateIso).getTime();
@@ -53,7 +54,7 @@ function relativeTime(
   const days = Math.floor(hours / 24);
   if (days === 1) return labels.yesterday;
   if (days < 7) return labels.days(days);
-  return formatDayMonth(dateIso);
+  return formatDayMonth(dateIso, labels.locale);
 }
 
 function previewText(
@@ -90,6 +91,7 @@ export function ConversationList({
   showHeading?: boolean;
 }) {
   const t = useTranslations("sharedComponents.conversationList");
+  const locale = useLocale();
   const [query, setQuery] = useState("");
   const unknownLabel = t("unknown");
 
@@ -180,6 +182,7 @@ export function ConversationList({
                         minutes: (count) => t("minutesAgo", { count }),
                         hours: (count) => t("hoursAgo", { count }),
                         days: (count) => t("daysAgo", { count }),
+                        locale,
                       })}
                     </span>
                   ) : null}

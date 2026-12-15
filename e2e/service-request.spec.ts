@@ -9,6 +9,7 @@ import {
   TEST_PASSWORD,
 } from "./helpers/db";
 import { login } from "./helpers/auth";
+import { chooseOption } from "./helpers/select";
 
 // A weekday comfortably past every notice window, as yyyy-mm-dd and as the
 // dd/mm/yyyy the date field reads.
@@ -55,8 +56,14 @@ test("customer posts a request question by question, compares two proposals and 
   ).toBeVisible();
 
   // Enter with nothing chosen explains what is missing instead of moving on.
-  await page.keyboard.press("Enter");
-  await expect(page.getByText("Pick a service to continue.")).toBeVisible();
+  // Pressed until it answers: the heading is in the server's HTML, so it can
+  // be on screen before the page's key listener is attached.
+  await expect(async () => {
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Pick a service to continue.")).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 15_000 });
 
   await page.keyboard.press("a"); // A = Photography
   await page.getByRole("button", { name: "Wedding", exact: true }).click();
@@ -72,7 +79,7 @@ test("customer posts a request question by question, compares two proposals and 
   await page.getByRole("button", { name: "Next", exact: true }).first().click();
 
   await expect(page.getByRole("heading", { name: "Where?" })).toBeVisible();
-  await page.getByLabel("Province/city").selectOption(province.id);
+  await chooseOption(page.getByLabel("Province/city"), province.name);
   await page.getByRole("button", { name: "Next", exact: true }).first().click();
 
   // Style is optional.

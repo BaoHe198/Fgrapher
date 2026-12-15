@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
@@ -67,6 +68,7 @@ const suggestQuerySchema = z.object({
 // Address autocomplete for the profile form. Signed-in only and rate
 // limited per user: every call spends MapTiler quota on our key.
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.search");
   let session;
   try {
     session = await requireAuth();
@@ -88,7 +90,7 @@ export async function GET(request: Request) {
 
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { data: null, error: "too_many_requests", message: "Too many requests" },
+      { data: null, error: "too_many_requests", message: t("tooManyRequests") },
       {
         status: 429,
         headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
@@ -109,7 +111,7 @@ export async function GET(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { data: null, error: "invalid_query", message: "Invalid query" },
+      { data: null, error: "invalid_query", message: t("invalidQuery") },
       { status: 400 },
     );
   }
@@ -151,7 +153,7 @@ export async function GET(request: Request) {
     result = await suggestAddresses(q, context);
   } catch {
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Suggestion failed" },
+      { data: null, error: "server_error", message: t("suggestFailed") },
       { status: 500 },
     );
   }
@@ -183,7 +185,7 @@ export async function GET(request: Request) {
       {
         data: null,
         error: "not_configured",
-        message: "Address suggestions are not configured",
+        message: t("suggestUnavailable"),
       },
       { status: 503 },
     );
@@ -193,7 +195,7 @@ export async function GET(request: Request) {
     {
       data: null,
       error: "upstream_error",
-      message: "Address suggestions are unavailable",
+      message: t("suggestUnavailable"),
     },
     { status: 502 },
   );

@@ -1,3 +1,4 @@
+import { currentPasswordLimit } from "@/lib/account/current-password-limit";
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
@@ -63,6 +64,7 @@ const ME_SELECT = {
 } as const;
 
 export async function GET() {
+  const t = await getTranslations("apiMessages.users");
   try {
     const session = await requireAuth();
     const user = await db.user.findUnique({
@@ -90,26 +92,27 @@ export async function GET() {
     }
 
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to load account" },
+      { data: null, error: "server_error", message: t("loadFailed") },
       { status: 500 },
     );
   }
 }
 
 export async function PATCH(request: Request) {
+  const t = await getTranslations("apiMessages.users");
   try {
     const session = await requireAuth();
 
     const body = await request.json();
     const parsed = getUpdateMeSchema(
       await getTranslations("libServices.validation.user"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -164,7 +167,6 @@ export async function PATCH(request: Request) {
         publicId: media.publicId ?? media.currentPublicId ?? null,
       });
       if (result.verdict === "flagged") {
-        const t = await getTranslations("apiMessages.users");
         return NextResponse.json(
           {
             data: null,
@@ -213,7 +215,6 @@ export async function PATCH(request: Request) {
         // Typing the current address back cancels a pending change.
         if (current.pendingEmail) pendingEmailUpdate = { pendingEmail: null };
       } else if (current) {
-        const t = await getTranslations("apiMessages.users");
         if (!current.passwordHash) {
           return NextResponse.json(
             {
@@ -224,6 +225,9 @@ export async function PATCH(request: Request) {
             { status: 400 },
           );
         }
+        const limited = await currentPasswordLimit(session.user.id);
+        if (limited) return limited;
+
         const isValid =
           currentPassword &&
           (await bcrypt.compare(currentPassword, current.passwordHash));
@@ -261,7 +265,6 @@ export async function PATCH(request: Request) {
     let phone = rawPhone;
     if (phone !== undefined && phone.trim() !== "") {
       if (!toE164VN(phone)) {
-        const t = await getTranslations("apiMessages.users");
         return NextResponse.json(
           { data: null, error: "invalid_phone", message: t("invalidPhone") },
           { status: 400 },
@@ -297,7 +300,7 @@ export async function PATCH(request: Request) {
             {
               data: null,
               error: "validation_error",
-              message: "That ward does not exist",
+              message: t("wardNotFound"),
             },
             { status: 400 },
           );
@@ -315,7 +318,10 @@ export async function PATCH(request: Request) {
     });
 
     const user = await db.user.update({
-      where: { id: session.user.id },
+      where: {
+        id: session.user.id,
+        sessionVersion: session.user.sessionVersion,
+      },
       data: {
         ...fields,
         ...pendingEmailUpdate,
@@ -365,7 +371,6 @@ export async function PATCH(request: Request) {
           newEmail: emailChangeTo,
         });
       }
-      const t = await getTranslations("apiMessages.users");
       return NextResponse.json(
         {
           data: user,
@@ -377,7 +382,7 @@ export async function PATCH(request: Request) {
     }
 
     return NextResponse.json(
-      { data: user, error: null, message: "Account updated" },
+      { data: user, error: null, message: t("accountUpdated") },
       { status: 200 },
     );
   } catch (err) {
@@ -386,7 +391,7 @@ export async function PATCH(request: Request) {
         {
           data: null,
           error: "invalid_upload",
-          message: "Uploaded account media could not be verified",
+          message: t("mediaUnverified"),
         },
         { status: 400 },
       );
@@ -401,15 +406,34 @@ export async function PATCH(request: Request) {
 
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === "P2002"
+      err.code === "P2025"
     ) {
-      const field = (err.meta?.target as string[] | undefined)?.[0] ?? "value";
       return NextResponse.json(
         {
           data: null,
-          error: "conflict",
-          message: `This ${field} is already taken`,
+          error: "unauthorized",
+          message: (await getTranslations("libServices.auth"))("unauthorized"),
         },
+        { status: 401 },
+      );
+    }
+
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002"
+    ) {
+      // target is the column list (["username"]) or the constraint name
+      // ("User_username_key"), depending on the driver.
+      const target = String(err.meta?.target ?? "");
+      const key = target.includes("username")
+        ? "usernameTaken"
+        : target.includes("email")
+          ? "emailChangeTaken"
+          : target.includes("phone")
+            ? "phoneTaken"
+            : "valueTaken";
+      return NextResponse.json(
+        { data: null, error: "conflict", message: t(key) },
         { status: 409 },
       );
     }
@@ -418,7 +442,7 @@ export async function PATCH(request: Request) {
       {
         data: null,
         error: "server_error",
-        message: "Failed to update account",
+        message: t("updateFailed"),
       },
       { status: 500 },
     );
@@ -431,9 +455,9 @@ export async function PATCH(request: Request) {
 // for a soft-deleted User row. A session alone (stolen cookie, XSS,
 // unlocked device) shouldn't be enough to take that away from someone.
 export async function DELETE(request: Request) {
+  const t = await getTranslations("apiMessages.users");
   try {
     const session = await requireAuth();
-    const t = await getTranslations("apiMessages.users");
 
     const body = await request.json().catch(() => ({}));
     const user = await db.user.findUnique({
@@ -441,6 +465,9 @@ export async function DELETE(request: Request) {
       select: { passwordHash: true, username: true },
     });
     if (user?.passwordHash) {
+      const limited = await currentPasswordLimit(session.user.id);
+      if (limited) return limited;
+
       const isValid =
         typeof body.currentPassword === "string" &&
         (await bcrypt.compare(body.currentPassword, user.passwordHash));
@@ -477,7 +504,7 @@ export async function DELETE(request: Request) {
     if (user?.username) revalidateProfileUsername(user.username);
 
     return NextResponse.json(
-      { data: null, error: null, message: "Account deleted" },
+      { data: null, error: null, message: t("accountDeleted") },
       { status: 200 },
     );
   } catch (err) {
@@ -492,7 +519,7 @@ export async function DELETE(request: Request) {
       {
         data: null,
         error: "server_error",
-        message: "Failed to delete account",
+        message: t("deleteFailed"),
       },
       { status: 500 },
     );

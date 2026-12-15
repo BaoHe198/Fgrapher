@@ -171,16 +171,19 @@ Nhà mạng di động Việt Nam dùng CGNAT (rất nhiều thuê bao chung m�
 và văn phòng cũng vậy. Vì thế giới hạn **theo IP** chỉ là trần chống tấn công hàng
 loạt, đặt rộng; giới hạn **chặt** nằm theo tài khoản/email:
 
-| Chức năng                | Theo IP        | Theo tài khoản/email                  |
-| ------------------------ | -------------- | ------------------------------------- |
-| Đăng nhập                | 100 / 10 phút  | 8 / 10 phút mỗi email                 |
-| Đăng ký                  | 30 / 15 phút   | — (email phải duy nhất)               |
-| Quên mật khẩu            | 30 / giờ       | 3 email / giờ mỗi địa chỉ             |
-| Gửi lại email xác minh   | 30 / giờ       | 3 / giờ mỗi email                     |
-| Bấm link xác minh        | 60 / 15 phút   | —                                     |
-| Liên hệ                  | 20 / giờ       | —                                     |
-| API khách chưa đăng nhập | 300 / phút     | 300 / phút mỗi tài khoản đã đăng nhập |
-| Tìm kiếm, Bản đồ F       | 200–300 / phút | —                                     |
+| Chức năng                  | Theo IP        | Theo tài khoản/email                                                           |
+| -------------------------- | -------------- | ------------------------------------------------------------------------------ |
+| Đăng nhập                  | 100 / 10 phút  | 8 lần sai / 10 phút mỗi cặp email và IP; 50 lần sai / giờ mỗi email từ mọi nơi |
+| Đăng ký                    | 30 / 15 phút   | — (email phải duy nhất)                                                        |
+| Quên mật khẩu              | 30 / giờ       | 3 email / giờ mỗi địa chỉ                                                      |
+| Gửi lại email xác minh     | 30 / giờ       | 3 / giờ mỗi email                                                              |
+| Bấm link xác minh          | 60 / 15 phút   | —                                                                              |
+| Liên hệ                    | 20 / giờ       | —                                                                              |
+| Xác nhận mật khẩu hiện tại | —              | 5 / 15 phút dùng chung cho đổi mật khẩu, đổi email và xoá tài khoản            |
+| Cấp chữ ký tải tệp         | —              | 200 / 15 phút cho portfolio, 30 / 15 phút cho mục khác, mỗi tài khoản          |
+| Gửi xác nhận danh sách chờ | 15 / giờ       | 3 / giờ mỗi địa chỉ email                                                      |
+| API khách chưa đăng nhập   | 300 / phút     | 300 / phút mỗi tài khoản đã đăng nhập                                          |
+| Tìm kiếm, Bản đồ F         | 200–300 / phút | —                                                                              |
 
 Từ 16/11/2026, các giới hạn chống lạm dụng (đăng nhập, đăng ký, quên mật khẩu, gửi
 lại/bấm link xác minh, liên hệ, gửi mã SMS, tạo thanh toán) đếm chung cho mọi máy chủ
@@ -210,7 +213,8 @@ Banner hỏi khách lần đầu vào trang (và hỏi lại khi `CURRENT_POLICY
   máy chủ (không có tài khoản để gắn). Nếu luật sư yêu cầu bằng chứng cho cả
   khách vãng lai thì cần một bảng mới.
 - Từ chối thống kê: không đọc/ghi `fg_pv`, lượt xem chỉ chống trùng trong một
-  phiên tab (sessionStorage, không gửi đi đâu).
+  phiên tab trên trình duyệt (sessionStorage). Máy chủ cũng giữ khoá HMAC tạm
+  10 phút theo hồ sơ và nguồn gửi để hạn chế tăng lượt xem qua yêu cầu lặp.
 - Thêm bất kỳ công cụ theo dõi nào (Google Analytics, pixel quảng cáo, Vercel
   Analytics dùng cookie) phải đặt sau nhóm Thống kê hoặc một nhóm mới có công
   tắc riêng, và cập nhật mục 11 "Cookie" ở `/privacy`.

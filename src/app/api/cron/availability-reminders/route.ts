@@ -1,3 +1,4 @@
+import { protectStoredCalendarTokens } from "@/services/work-calendar";
 import { NextResponse } from "next/server";
 
 import { AuthError, requireCronSecret } from "@/lib/auth-helpers";
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
   }
 
   const remindersSent = await sendAvailabilityUpdateReminders();
+  await protectStoredCalendarTokens();
 
   return NextResponse.json(
     { data: { remindersSent }, error: null, message: null },

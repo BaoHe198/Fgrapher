@@ -1,3 +1,4 @@
+import { getNewPasswordSchema } from "@/lib/validations/auth";
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
@@ -45,7 +46,8 @@ async function resolveNextDestination(
 }
 
 const verifyEmailSchema = z.object({
-  token: z.string().min(1),
+  token: z.string().min(1).max(256),
+  password: z.string().optional(),
   // Carried from the verification link. Two harmless values, and anything
   // else falls back to "month" rather than being rejected — a mangled
   // preference must not block someone from verifying their account.
@@ -93,9 +95,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = await verifyEmailToken(parsed.data.token);
+  if (parsed.data.password !== undefined) {
+    const validation = await getTranslations("libServices.validation.auth");
+    const password = getNewPasswordSchema(validation).safeParse(
+      parsed.data.password,
+    );
+    if (!password.success) {
+      return NextResponse.json(
+        {
+          data: { status: "password_required" },
+          error: "validation_error",
+          message: password.error.issues[0]?.message,
+        },
+        { status: 400 },
+      );
+    }
+  }
+  const result = await verifyEmailToken(
+    parsed.data.token,
+    undefined,
+    parsed.data.password,
+  );
 
   switch (result.status) {
+    case "password_required":
+      return NextResponse.json({
+        data: { status: result.status },
+        error: null,
+        message: null,
+      });
     case "verified":
     case "already_verified":
       // already_verified is not an error: mail clients prefetch links, and

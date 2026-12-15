@@ -1,3 +1,4 @@
+import { adminSessionForPage } from "@/lib/admin";
 import type { Metadata } from "next";
 import { Clock3, Handshake, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -23,6 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminServiceRequestsPage() {
+  if (!(await adminSessionForPage())) return null;
+
   const t = await getTranslations("accountFlows.admin.serviceRequests");
   const roleT = await getTranslations("role");
   const categoryT = await getTranslations("profileCategory");

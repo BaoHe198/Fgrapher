@@ -1,7 +1,9 @@
+import { requireAdmin } from "@/lib/admin";
 import type {
   ConsentPurpose,
   DataRequestStatus,
   DataRequestType,
+  Report,
   Role,
 } from "@prisma/client";
 import * as Sentry from "@sentry/nextjs";
@@ -59,6 +61,7 @@ const MODERATION_PAGE_SIZE = 60;
 const PAGE_SIZE = 50;
 
 export async function getAdminStats() {
+  await requireAdmin();
   // Vietnam months: the server's clock is UTC on Vercel, which put the first
   // seven hours of every month into the one before.
   const monthStart = vietnamMonthStart();
@@ -152,6 +155,7 @@ type ActivityT = (
 ) => string;
 
 export async function getRecentActivity(t: ActivityT, limit = 15) {
+  await requireAdmin();
   // A report stores codes ("place", "Wrong information"); these are the
   // words for them. Loaded here so every caller gets the same line.
   const [targetT, reasonT] = await Promise.all([
@@ -766,9 +770,17 @@ export async function resolveReport({
   adminId: string;
   status: "RESOLVED" | "DISMISSED" | "REVIEWING";
   note?: string;
-}) {
-  return db.report.update({
-    where: { id: reportId },
+}): Promise<
+  | { outcome: "updated"; report: Report }
+  | { outcome: "not_found" }
+  | { outcome: "already_closed" }
+> {
+  // Conditional on the report still being open. Two admins deciding the
+  // same report at once used to both succeed, the later decision silently
+  // overwriting the earlier one; now only the first moves it on and the
+  // other is told it was already handled.
+  const { count } = await db.report.updateMany({
+    where: { id: reportId, status: { in: ["PENDING", "REVIEWING"] } },
     data: {
       status,
       reviewedBy: adminId,
@@ -777,6 +789,11 @@ export async function resolveReport({
         status === "RESOLVED" || status === "DISMISSED" ? new Date() : null,
     },
   });
+  const report = await db.report.findUnique({ where: { id: reportId } });
+  if (!report) return { outcome: "not_found" };
+  return count === 1
+    ? { outcome: "updated", report }
+    : { outcome: "already_closed" };
 }
 
 // Compliance (Prompt B2, docs/guides/fgrapher-danh-gia-va-prompt-sua-doi.md).
@@ -1059,7 +1076,7 @@ export async function moderateProductImages({
 }) {
   const status = action === "approve" ? "APPROVED" : "REJECTED";
 
-  const rows = await db.productImage.findMany({
+  const requested = await db.productImage.findMany({
     where: { id: { in: imageIds } },
     select: {
       id: true,
@@ -1067,15 +1084,27 @@ export async function moderateProductImages({
     },
   });
 
-  await db.productImage.updateMany({
-    where: { id: { in: imageIds } },
-    data: {
-      moderationStatus: status,
-      moderationNote: action === "reject" ? reason : null,
-      moderatedBy: adminId,
-      moderatedAt: new Date(),
-    },
-  });
+  // Only photos this decision actually changes, one conditional UPDATE each,
+  // as in moderateMedia: two admins approving the same Chợ F photo at once
+  // told the shop twice.
+  const moderatedAt = new Date();
+  const changedIds = new Set<string>();
+  await Promise.all(
+    requested.map(async (row) => {
+      const result = await db.productImage.updateMany({
+        where: { id: row.id, moderationStatus: { not: status } },
+        data: {
+          moderationStatus: status,
+          moderationNote: action === "reject" ? reason : null,
+          moderatedBy: adminId,
+          moderatedAt,
+        },
+      });
+      if (result.count === 1) changedIds.add(row.id);
+    }),
+  );
+  const rows = requested.filter((row) => changedIds.has(row.id));
+  if (rows.length === 0) return 0;
 
   await Promise.all(
     rows.map((row) =>
@@ -1136,7 +1165,7 @@ export async function moderateProductImages({
     ),
   );
 
-  return imageIds.length;
+  return rows.length;
 }
 
 /**
@@ -1218,20 +1247,32 @@ export async function moderatePostMedia({
 }) {
   const status = action === "approve" ? "APPROVED" : "REJECTED";
 
-  const rows = await db.postMedia.findMany({
+  const requested = await db.postMedia.findMany({
     where: { id: { in: mediaIds } },
     select: { id: true, post: { select: { id: true, userId: true } } },
   });
 
-  await db.postMedia.updateMany({
-    where: { id: { in: mediaIds } },
-    data: {
-      moderationStatus: status,
-      moderationNote: action === "reject" ? reason : null,
-      moderatedBy: adminId,
-      moderatedAt: new Date(),
-    },
-  });
+  // Only photos this decision actually changes, one conditional UPDATE each,
+  // as in moderateMedia: two admins approving the same post photo at once
+  // told its author twice.
+  const moderatedAt = new Date();
+  const changedIds = new Set<string>();
+  await Promise.all(
+    requested.map(async (row) => {
+      const result = await db.postMedia.updateMany({
+        where: { id: row.id, moderationStatus: { not: status } },
+        data: {
+          moderationStatus: status,
+          moderationNote: action === "reject" ? reason : null,
+          moderatedBy: adminId,
+          moderatedAt,
+        },
+      });
+      if (result.count === 1) changedIds.add(row.id);
+    }),
+  );
+  const rows = requested.filter((row) => changedIds.has(row.id));
+  if (rows.length === 0) return 0;
 
   await Promise.all(
     rows.map((row) =>
@@ -1264,7 +1305,7 @@ export async function moderatePostMedia({
     ),
   );
 
-  return mediaIds.length;
+  return rows.length;
 }
 
 // The 3-strikes threshold published on /guidelines.
@@ -1570,6 +1611,7 @@ export async function moderateMedia({
 // Per request: the admin layout (sidebar badges) and the overview page both
 // read these, and nine counts should run once, not twice.
 export const getAdminQueueCounts = cache(async function getAdminQueueCounts() {
+  await requireAdmin();
   const [
     reports,
     verifications,

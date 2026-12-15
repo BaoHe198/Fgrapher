@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
@@ -9,6 +10,7 @@ import { db } from "@/lib/db";
 // bookmarks in (lib/saved-profiles-store.ts). The full list, with the
 // profiles themselves, is GET /api/saved-profiles.
 export async function GET() {
+  const t = await getTranslations("apiMessages.savedProfiles");
   try {
     const session = await requireAuth();
     const saved = await db.savedProfile.findMany({
@@ -30,7 +32,7 @@ export async function GET() {
       {
         data: null,
         error: "server_error",
-        message: "Failed to load saved profiles",
+        message: t("loadFailed"),
       },
       { status: 500 },
     );

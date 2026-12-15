@@ -58,7 +58,9 @@ export async function PATCH(
     const { id } = await params;
 
     const body = await request.json();
-    const parsed = updateDraftServiceRequestSchema.safeParse(body);
+    const parsed = updateDraftServiceRequestSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

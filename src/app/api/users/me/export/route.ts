@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
@@ -13,6 +14,7 @@ import {
 // DataRequest (immediately COMPLETED) so it shows up in the admin
 // compliance page's history, matching the DELETION request's own trail.
 export async function POST() {
+  const t = await getTranslations("apiMessages.users");
   try {
     const session = await requireAuth();
 
@@ -42,7 +44,7 @@ export async function POST() {
     }
 
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to export data" },
+      { data: null, error: "server_error", message: t("exportFailed") },
       { status: 500 },
     );
   }

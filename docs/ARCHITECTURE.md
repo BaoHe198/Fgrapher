@@ -150,6 +150,22 @@ Cách giữ khớp, cả hai lớp:
 - Transaction giữ nhiều thay đổi cùng thành công hoặc cùng rollback.
 - `deletedAt` hỗ trợ xoá mềm khi cần thời gian khôi phục hoặc lưu audit.
 
+Hai yêu cầu đến cùng lúc (bấm hai lần, hai tab, hai admin cùng hàng chờ) được
+chặn bằng `src/lib/db-lock.ts`: `lockInTransaction` cho kiểu "đếm rồi ghi", và
+`updateMany` có điều kiện trạng thái cho kiểu "chỉ một người được đổi dòng này".
+Từ 15/12/2026 database tự chặn thêm:
+
+- Email đăng nhập không phân biệt hoa thường: mọi email trong `users` là chữ
+  thường và có index duy nhất `lower(email)`.
+- Danh sách chờ: một dòng cho mỗi (email, tỉnh, vai trò).
+- Nhắn tin: một cuộc trò chuyện cho mỗi cặp người dùng (`Conversation.pairKey`,
+  hai id người dùng đã sắp xếp, nối bằng `:`).
+- Duyệt ảnh portfolio, ảnh Chợ F, ảnh bài đăng và xử lý báo cáo chỉ đổi khi
+  trạng thái còn như lúc đọc; người đến sau không gửi thông báo lần hai, và báo
+  cáo đã xử lý trả lỗi 409 thay vì ghi đè.
+- Giới hạn 30 ảnh portfolio và 200 ảnh ghim trên bảng ý tưởng được đếm trong
+  khoá, nên tải song song không vượt giới hạn.
+
 ## 6. Đăng nhập và phân quyền
 
 NextAuth dùng hai cách đăng nhập:
@@ -157,8 +173,9 @@ NextAuth dùng hai cách đăng nhập:
 - Credentials: email và mật khẩu hash bằng bcrypt.
 - Google OAuth: Google xác nhận danh tính; Fgrapher không thấy mật khẩu Google.
 
-Session dùng JWT. Callback session đọc vai trò hiện tại để thay đổi quyền được phản
-ánh mà không cần ghi vai trò cố định mãi trong token.
+Session dùng JWT. Phiên mang `User.sessionVersion`; máy chủ đối chiếu với DB.
+Đổi mật khẩu, đặt lại mật khẩu hoặc xác nhận email đăng nhập mới tăng phiên bản
+để thu hồi phiên cũ. Vai trò và tên hiển thị trong JWT được làm mới định kỳ.
 
 Hai tầng bảo vệ:
 

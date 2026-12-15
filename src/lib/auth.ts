@@ -1,8 +1,10 @@
+import { loadAccountStatus } from "@/lib/account/session-status";
 import { findUserIdByEmail } from "@/services/user-lookup";
 import type { Role } from "@prisma/client";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import NextAuth, { CredentialsSignin } from "next-auth";
+import type { Adapter, AdapterUser } from "next-auth/adapters";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { cache } from "react";
@@ -33,12 +35,8 @@ import { resolvePartyName } from "@/lib/party-name";
 import { joinVietnameseName } from "@/lib/vietnam/name";
 import { assignUsernameIfMissing } from "@/services/username";
 
-// Two layers: per-IP catches a scripted credential-stuffing loop trying
-// many different accounts from one source; per-email catches someone
-// brute-forcing (or credential-stuffing) one specific account while
-// rotating IPs. Neither existed before — authorize() ran a straight
-// bcrypt.compare with no attempt limit at all.
-//
+// An IP ceiling limits bulk attempts; a tighter failure window for each
+// email/IP pair avoids turning one source's failures into an account lock.
 // Overridable because the e2e suite signs in far more than 20 times from
 // 127.0.0.1 in a single run, so with the production numbers everything
 // after roughly the 20th login fails — and it fails as CredentialsSignin,
@@ -57,6 +55,9 @@ const limitFromEnv = (name: string, fallback: number) => {
 // against scripted abuse, set high enough not to lock out real people who
 // happen to share an IP. Tight per-person limits live on the email/account.
 // Password guessing on one account is held by LOGIN_EMAIL_RATE_LIMIT.
+const DUMMY_PASSWORD_HASH =
+  "$2b$12$BNQBV0t13Jn0sc9UBnu27eDIfOe9CxiCEO1S7WTIWmJMnFIlP2Bn2";
+
 const LOGIN_IP_RATE_LIMIT = {
   max: limitFromEnv("LOGIN_IP_RATE_LIMIT_MAX", 100),
   windowMs: 10 * 60 * 1000,
@@ -64,6 +65,10 @@ const LOGIN_IP_RATE_LIMIT = {
 const LOGIN_EMAIL_RATE_LIMIT = {
   max: limitFromEnv("LOGIN_EMAIL_RATE_LIMIT_MAX", 8),
   windowMs: 10 * 60 * 1000,
+};
+const LOGIN_ACCOUNT_FAILURE_LIMIT = {
+  max: limitFromEnv("LOGIN_ACCOUNT_FAILURE_LIMIT_MAX", 50),
+  windowMs: 60 * 60 * 1000,
 };
 
 /**
@@ -80,13 +85,36 @@ class AccountSuspendedError extends CredentialsSignin {
   code = ACCOUNT_SUSPENDED_CODE;
 }
 
+/**
+ * The Prisma adapter, writing and looking up sign-in addresses in lower
+ * case. Google returns an address as its owner typed it, while the database
+ * keeps them lower-case and refuses the same address in another
+ * capitalisation (unique index on lower(email), migration
+ * 20261215100000_lowercase_user_emails): an exact-case adapter would miss
+ * the existing account and then fail to insert a second one.
+ */
+function lowerCaseEmailAdapter(base: Adapter): Adapter {
+  const { createUser, getUserByEmail } = base;
+  const lower = (email: string) => email.trim().toLowerCase();
+  return {
+    ...base,
+    ...(createUser && {
+      createUser: (user: AdapterUser) =>
+        createUser({ ...user, email: lower(user.email) }),
+    }),
+    ...(getUserByEmail && {
+      getUserByEmail: (email: string) => getUserByEmail(lower(email)),
+    }),
+  };
+}
+
 const {
   handlers,
   auth: uncachedAuth,
   signIn,
   signOut,
 } = NextAuth({
-  adapter: PrismaAdapter(db),
+  adapter: lowerCaseEmailAdapter(PrismaAdapter(db)),
   session: {
     strategy: "jwt",
     maxAge: SESSION_MAX_AGE_SECONDS,
@@ -119,18 +147,22 @@ const {
         ) {
           return null;
         }
-        if (
-          !(
-            await checkSharedRateLimit(
-              // Lower-cased: the lookup below matches any capitalisation,
-              // so the limit must not be dodged by varying it.
-              `login-email:${parsed.data.email.trim().toLowerCase()}`,
-              LOGIN_EMAIL_RATE_LIMIT,
-            )
-          ).allowed
-        ) {
-          return null;
-        }
+        const loginEmail = parsed.data.email.trim().toLowerCase();
+        const failureKey = `login-failure:${ip}:${loginEmail}`;
+        // Across every source: guessing one account from many IPs passes
+        // the per-pair limit, so this ceiling is the brake on that. Set well
+        // above what a person mistyping ever reaches, so locking someone
+        // out takes a sustained flood rather than eight wrong tries.
+        const accountFailureKey = `login-failure-account:${loginEmail}`;
+        const [pairCheck, accountCheck] = await Promise.all([
+          checkSharedRateLimit(failureKey, LOGIN_EMAIL_RATE_LIMIT, false),
+          checkSharedRateLimit(
+            accountFailureKey,
+            LOGIN_ACCOUNT_FAILURE_LIMIT,
+            false,
+          ),
+        ]);
+        if (!pairCheck.allowed || !accountCheck.allowed) return null;
 
         // Someone who signed up as "An@gmail.com" could not sign in as
         // "an@gmail.com" — see services/user-lookup.ts.
@@ -138,13 +170,21 @@ const {
         const user = userId
           ? await db.user.findUnique({ where: { id: userId } })
           : null;
-        if (!user?.passwordHash || user.deletedAt) return null;
-
+        const passwordHash = user?.deletedAt ? null : user?.passwordHash;
         const isValid = await bcrypt.compare(
           parsed.data.password,
-          user.passwordHash,
+          passwordHash ?? DUMMY_PASSWORD_HASH,
         );
-        if (!isValid) return null;
+        if (!isValid || !passwordHash || !user) {
+          await Promise.all([
+            checkSharedRateLimit(failureKey, LOGIN_EMAIL_RATE_LIMIT),
+            checkSharedRateLimit(
+              accountFailureKey,
+              LOGIN_ACCOUNT_FAILURE_LIMIT,
+            ),
+          ]);
+          return null;
+        }
 
         // Checked only after the password verifies, so the distinct error
         // below can't be used to test whether an address is registered —
@@ -174,6 +214,7 @@ const {
             user.name ??
             (joinVietnameseName(user.firstName, user.lastName) || user.email),
           avatar: user.avatar,
+          sessionVersion: user.sessionVersion,
         };
       },
     }),
@@ -224,6 +265,7 @@ const {
     async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id!;
+        token.sessionVersion = user.sessionVersion;
         token.avatar = (user as { avatar?: string | null }).avatar ?? null;
       }
 
@@ -239,6 +281,12 @@ const {
       // client forces it immediately, which is what the roles screen does.
       const synced = typeof token.syncedAt === "number" ? token.syncedAt : 0;
       const stale = Date.now() - synced > SESSION_SYNC_MS;
+      if (!token.id) return null;
+      if (!user) {
+        const current = await loadAccountStatus(token.id);
+        if (!current || current.sessionVersion !== (token.sessionVersion ?? 0))
+          return null;
+      }
       if (token.id && (stale || trigger === "update")) {
         // Anything thrown from this callback is an Auth.js "Configuration"
         // error: the request lands on /api/auth/error and the user is, for
@@ -256,6 +304,7 @@ const {
               firstName: true,
               username: true,
               avatar: true,
+              sessionVersion: true,
               roles: { where: { active: true }, select: { role: true } },
               profiles: {
                 where: { role: { in: PAID_ROLES } },
@@ -263,7 +312,13 @@ const {
               },
             },
           });
-          token.roles = account?.roles.map((r) => r.role) ?? [];
+          if (!account) return null;
+          if (user && token.sessionVersion === undefined) {
+            token.sessionVersion = account.sessionVersion;
+          }
+          if ((token.sessionVersion ?? 0) !== account.sessionVersion)
+            return null;
+          token.roles = account.roles.map((r) => r.role);
           // The photo was only ever copied at sign-in, so one uploaded
           // afterwards — which is every new account's — stayed an initial in
           // the top bar until the next sign-in (found 25/11/2026).
@@ -284,6 +339,7 @@ const {
     },
     async session({ session, token }) {
       session.user.id = token.id;
+      session.user.sessionVersion = token.sessionVersion ?? 0;
       session.user.avatar = token.avatar;
       session.user.roles = (token.roles as Role[] | undefined) ?? [];
       // Public display name (Profile.displayName) — the same name the public

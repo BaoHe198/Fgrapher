@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { formatRelativeTime } from "@/lib/utils";
 
@@ -21,6 +21,7 @@ export function PostsTab({
   isOwnProfile: boolean;
 }) {
   const t = useTranslations("publicPages.profile.postsTab");
+  const locale = useLocale();
 
   if (posts.length === 0) {
     return (
@@ -35,7 +36,7 @@ export function PostsTab({
       {posts.map((post) => (
         <div key={post.id} className="flex flex-col gap-2">
           <span className="text-body-sm text-text-tertiary">
-            {formatRelativeTime(post.createdAt)}
+            {formatRelativeTime(post.createdAt, locale)}
           </span>
           {post.caption ? (
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-body-md text-text-primary">

@@ -17,9 +17,10 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }
@@ -40,7 +41,7 @@ export async function GET(
     // can't be probed.
     if (!product || product.deletedAt || product.userId !== session.user.id) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Product not found" },
+        { data: null, error: "not_found", message: t("productNotFound") },
         { status: 404 },
       );
     }
@@ -57,7 +58,7 @@ export async function GET(
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to load product" },
+      { data: null, error: "server_error", message: t("loadFailed") },
       { status: 500 },
     );
   }
@@ -67,9 +68,10 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }
@@ -82,7 +84,7 @@ export async function PATCH(
     );
     if (!sellerRole) {
       return NextResponse.json(
-        { data: null, error: "forbidden", message: "Seller role required" },
+        { data: null, error: "forbidden", message: t("sellerRoleRequired") },
         { status: 403 },
       );
     }
@@ -90,13 +92,13 @@ export async function PATCH(
     const body = await request.json();
     const parsed = getProductSchema(
       await getTranslations("libServices.validation.product"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -106,7 +108,7 @@ export async function PATCH(
         {
           data: null,
           error: "validation_error",
-          message: "This category is not available for your shop role",
+          message: t("categoryNotAllowed"),
         },
         { status: 400 },
       );
@@ -115,13 +117,13 @@ export async function PATCH(
     const product = await updateProduct(id, session.user.id, parsed.data);
     if (!product) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Product not found" },
+        { data: null, error: "not_found", message: t("productNotFound") },
         { status: 404 },
       );
     }
 
     return NextResponse.json(
-      { data: product, error: null, message: "Product updated" },
+      { data: product, error: null, message: t("updated") },
       { status: 200 },
     );
   } catch (err) {
@@ -130,7 +132,7 @@ export async function PATCH(
         {
           data: null,
           error: "invalid_upload",
-          message: "Uploaded product images could not be verified",
+          message: t("imagesUnverified"),
         },
         { status: 400 },
       );
@@ -147,7 +149,7 @@ export async function PATCH(
       {
         data: null,
         error: "server_error",
-        message: "Failed to update product",
+        message: t("updateFailed"),
       },
       { status: 500 },
     );
@@ -158,9 +160,10 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }
@@ -172,13 +175,13 @@ export async function DELETE(
     const ok = await deleteProduct(id, session.user.id);
     if (!ok) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Product not found" },
+        { data: null, error: "not_found", message: t("productNotFound") },
         { status: 404 },
       );
     }
 
     return NextResponse.json(
-      { data: null, error: null, message: "Product deleted" },
+      { data: null, error: null, message: t("deleted") },
       { status: 200 },
     );
   } catch (err) {
@@ -193,7 +196,7 @@ export async function DELETE(
       {
         data: null,
         error: "server_error",
-        message: "Failed to delete product",
+        message: t("deleteFailed"),
       },
       { status: 500 },
     );

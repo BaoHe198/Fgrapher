@@ -1,4 +1,5 @@
 import type { CartItemWithProduct } from "@/hooks/use-cart";
+import { resolveSellerName } from "@/lib/party-name";
 import { calculateRentalDays } from "@/lib/pricing";
 
 // `fallbackShopName` is a caller-supplied, already-translated string — this
@@ -21,11 +22,7 @@ export function groupByShop(
   for (const item of items) {
     const shopId = item.product.user.id;
     const profile = item.product.user.profiles[0];
-    const shopName =
-      profile?.shopName ??
-      item.product.user.firstName ??
-      item.product.user.name ??
-      fallbackShopName;
+    const shopName = resolveSellerName(item.product.user, fallbackShopName);
     // Ward + province only. The shop's street address is private (see the
     // Profile model) — the shop sends it once the order is confirmed.
     const pickupArea =

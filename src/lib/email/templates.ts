@@ -285,10 +285,36 @@ export function bookingDeclinedEmailHtml(
   return bookingEmail("bookingDeclined", props);
 }
 
-export function bookingCancelledEmailHtml(
-  props: BookingEmailBase & { t: EmailT },
-) {
-  return bookingEmail("bookingCancelled", props);
+export function bookingCancelledEmailHtml({
+  t,
+  otherPartyName,
+  serviceName,
+  dateLabel,
+  timeLabel,
+  bookingUrl,
+  reason,
+}: BookingEmailBase & { t: EmailT; reason?: string }) {
+  const labels = {
+    otherPartyName: strong(otherPartyName),
+    serviceName: strong(serviceName),
+    dateLabel: escapeHtml(dateLabel),
+    timeLabel: escapeHtml(timeLabel),
+  };
+  // The in-app notice already carries the reason; the email says the same,
+  // so the other side does not have to sign in to learn why.
+  const trimmedReason = reason?.trim();
+  return bookingEmailShell({
+    t,
+    heading: t("bookingCancelled.heading"),
+    body: trimmedReason
+      ? t("bookingCancelled.bodyWithReason", {
+          ...labels,
+          reason: strong(trimmedReason),
+        })
+      : t("bookingCancelled.body", labels),
+    ctaLabel: t("bookingCancelled.cta"),
+    ctaUrl: bookingUrl,
+  });
 }
 
 export function bookingReminderEmailHtml(

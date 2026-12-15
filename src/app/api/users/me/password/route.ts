@@ -1,3 +1,4 @@
+import { currentPasswordLimit } from "@/lib/account/current-password-limit";
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
@@ -14,13 +15,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = getChangePasswordSchema(
       await getTranslations("libServices.validation.user"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -38,6 +39,9 @@ export async function POST(request: Request) {
       );
     }
 
+    const limited = await currentPasswordLimit(session.user.id);
+    if (limited) return limited;
+
     const isValid = await bcrypt.compare(
       parsed.data.currentPassword,
       user.passwordHash,
@@ -54,7 +58,25 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
-    await db.user.update({ where: { id: user.id }, data: { passwordHash } });
+    const changed = await db.$transaction(async (tx) => {
+      await tx.verificationToken.deleteMany({
+        where: { identifier: user.email },
+      });
+      return tx.user.updateMany({
+        where: {
+          id: user.id,
+          sessionVersion: session.user.sessionVersion,
+          passwordHash: user.passwordHash,
+        },
+        data: {
+          passwordHash,
+          pendingEmail: null,
+          sessionVersion: { increment: 1 },
+        },
+      });
+    });
+    if (changed.count !== 1)
+      throw new AuthError(t("passwordUpdateFailed"), 401);
 
     return NextResponse.json(
       { data: null, error: null, message: t("passwordUpdated") },

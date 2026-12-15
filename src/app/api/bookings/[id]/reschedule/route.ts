@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import {
-  proposeRescheduleSchema,
+  getProposeRescheduleSchema,
   respondRescheduleSchema,
 } from "@/lib/validations/booking";
 import {
@@ -24,7 +24,9 @@ export async function POST(
     const { id } = await params;
 
     const body = await request.json();
-    const parsed = proposeRescheduleSchema.safeParse(body);
+    const parsed = getProposeRescheduleSchema(
+      await getTranslations("libServices.validation.booking"),
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -89,13 +91,16 @@ export async function PATCH(
     const { id } = await params;
 
     const body = await request.json();
-    const parsed = respondRescheduleSchema.safeParse(body);
+    const parsed = respondRescheduleSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
+      // No custom messages on this schema: zod's own would be English.
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
+          message: t("invalidInput"),
         },
         { status: 400 },
       );

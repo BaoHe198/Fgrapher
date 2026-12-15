@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import {
   AuthError,
@@ -7,7 +8,7 @@ import {
 } from "@/lib/auth-helpers";
 import { revalidatePublicProfile } from "@/lib/cache";
 import { db } from "@/lib/db";
-import { createCostumeSchema } from "@/lib/validations/costume";
+import { getCreateCostumeSchema } from "@/lib/validations/costume";
 import { listCostumesForOwner, setCostumeGallery } from "@/services/costumes";
 import { ownPhotoIds } from "@/services/own-media";
 
@@ -17,6 +18,7 @@ import { ownPhotoIds } from "@/services/own-media";
 const CATALOGUE_ROLE = "COSTUME_SHOP" as const;
 
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.costumes");
   try {
     const session = await requireAuth();
     const profileId = new URL(request.url).searchParams.get("profileId");
@@ -25,7 +27,7 @@ export async function GET(request: Request) {
         {
           data: null,
           error: "validation_error",
-          message: "profileId required",
+          message: t("profileIdRequired"),
         },
         { status: 400 },
       );
@@ -34,7 +36,7 @@ export async function GET(request: Request) {
     const profile = await db.profile.findUnique({ where: { id: profileId } });
     if (!profile || profile.userId !== session.user.id) {
       return NextResponse.json(
-        { data: null, error: "forbidden", message: "Not your profile" },
+        { data: null, error: "forbidden", message: t("profileNotOwned") },
         { status: 403 },
       );
     }
@@ -52,24 +54,28 @@ export async function GET(request: Request) {
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to load outfits" },
+      { data: null, error: "server_error", message: t("loadFailed") },
       { status: 500 },
     );
   }
 }
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.costumes");
+  const tv = await getTranslations("libServices.validation.costume");
   try {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = createCostumeSchema.safeParse(body);
+    const parsed = getCreateCostumeSchema(tv).safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -83,7 +89,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "forbidden",
-          message: "This profile does not belong to you",
+          message: t("profileNotOwned"),
         },
         { status: 403 },
       );
@@ -93,7 +99,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "forbidden",
-          message: "Only a costume rental shop has an outfit catalogue",
+          message: t("wrongRole"),
         },
         { status: 403 },
       );
@@ -110,7 +116,7 @@ export async function POST(request: Request) {
     const own = await ownPhotoIds(profile.id, photoIds);
     if (photoIds.some((id) => !own.has(id))) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Photo not found" },
+        { data: null, error: "not_found", message: t("photoNotFound") },
         { status: 404 },
       );
     }
@@ -130,7 +136,7 @@ export async function POST(request: Request) {
     await revalidatePublicProfile(session.user.id);
 
     return NextResponse.json(
-      { data: item, error: null, message: "Outfit added" },
+      { data: item, error: null, message: t("added") },
       { status: 201 },
     );
   } catch (err) {
@@ -141,7 +147,7 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to add outfit" },
+      { data: null, error: "server_error", message: t("addFailed") },
       { status: 500 },
     );
   }

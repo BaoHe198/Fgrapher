@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-import { resolvePartyName } from "@/lib/party-name";
+import { resolvePartyName, resolveSellerName } from "@/lib/party-name";
 import { PUBLIC_PAGE_PROFILES } from "@/lib/public-page";
 
 const repoRoot = path.resolve(__dirname, "../../..");
@@ -160,5 +160,65 @@ describe("service requests use the same public naming rule", () => {
     const service = read("src/services/service-requests.ts");
     assert.match(client, /request\.customerDisplayName/);
     assert.match(service, /customerDisplayName:\s*resolvePartyName\(customer/);
+  });
+});
+
+describe("Chợ F names a seller the way the profile and chat do", () => {
+  it("prefers the display name over the shop-name field and personal name", () => {
+    assert.equal(
+      resolveSellerName(
+        {
+          name: "Bao He",
+          firstName: "Bao",
+          profiles: [{ displayName: "Minh Anh Camera", shopName: "MA Cam" }],
+        },
+        fallback,
+      ),
+      "Minh Anh Camera",
+    );
+  });
+
+  it("falls back to the shop-name field, then the personal name", () => {
+    assert.equal(
+      resolveSellerName(
+        {
+          name: "Bao He",
+          firstName: "Bao",
+          profiles: [{ displayName: null, shopName: "MA Cam" }],
+        },
+        fallback,
+      ),
+      "MA Cam",
+    );
+    assert.equal(
+      resolveSellerName({ name: "Bao He", firstName: "Bao" }, fallback),
+      "Bao",
+    );
+  });
+
+  const surfaces = [
+    "src/components/cards/product-card.tsx",
+    "src/app/(public)/shop/[productId]/page.tsx",
+    "src/components/cart/cart-utils.ts",
+    "src/app/(dashboard)/dashboard/orders/[id]/order-detail-content.tsx",
+  ];
+  for (const file of surfaces) {
+    it(`${file} uses the shared seller resolver`, () => {
+      const src = read(file);
+      assert.match(src, /resolveSellerName\(/);
+      // The seller side only: a buyer still goes by their own name.
+      assert.doesNotMatch(src, /(shop|user)\.firstName \?\?/);
+    });
+  }
+
+  it("the list and the orders select the name the resolver needs", () => {
+    assert.match(
+      read("src/services/marketplace.ts"),
+      /profiles: SELLER_NAME_PROFILE/,
+    );
+    assert.match(
+      read("src/services/orders.ts"),
+      /profiles: SELLER_NAME_PROFILE/,
+    );
   });
 });

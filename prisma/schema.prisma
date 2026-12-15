@@ -26,6 +26,13 @@ datasource db {
 
 model User {
   id                      String    @id @default(cuid())
+  // Stored lower-case (since 20/11/2026; older rows lower-cased by migration
+  // 20261215100000_lowercase_user_emails). Beside this exact-match key, a
+  // UNIQUE index on lower("email") ("users_email_lower_key") makes the
+  // database refuse "An@gmail.com" next to "an@gmail.com". Prisma cannot
+  // express an expression index, so it lives only in that migration — like
+  // "profiles_serviceKinds_gin", `prisma migrate diff` proposes dropping it
+  // every time; leave that line out of each new hand-written migration.
   email                   String    @unique
   emailVerified           DateTime?
   // An email change waiting for its confirmation link (16/11/2026). The
@@ -36,14 +43,13 @@ model User {
   // mistyped the new address. Not unique: uniqueness is checked when the
   // swap happens (services/email-verification.ts).
   pendingEmail            String?
-  // The secret part of this provider's calendar-subscription address
-  // (/api/calendar/feed/<token>), which a phone's calendar app polls with no
-  // session. Null until they switch the sync on; replaced when they ask for
-  // a new address, which is how the old one is revoked. Stored as it is,
-  // not hashed: it has to be shown again when they add a second device, and
-  // it guards nothing that this same database does not already hold.
+  // Encrypted bearer token for calendar sync. The SHA-256 digest enables
+  // lookup without decrypting on public feed requests. Legacy plaintext
+  // rows are upgraded on use or by the scheduled backfill.
   calendarFeedToken       String?   @unique
+  calendarFeedTokenHash   String?   @unique
   passwordHash            String?
+  sessionVersion          Int       @default(0)
   firstName               String?
   lastName                String?
   username                String?   @unique
@@ -1051,11 +1057,16 @@ model ProfileServiceArea {
 
 // Prompt B4 VIỆC 4 — "báo tôi khi có nhà cung cấp ở khu vực này": captured
 // when a search in a province+role combination comes up empty/thin. No
-// notification delivery exists yet (Resend is no-op — see CLAUDE.md's
-// "Current phase" section); rows just accumulate for now as a signal of
-// unmet demand per province, to review manually via `pnpm db:studio`.
+// availability notification delivery exists yet. Confirmed rows capture
+// demand per province; a null confirmedAt marks an older, unconfirmed row.
+// One row per (lower(email), provinceId, role): a UNIQUE expression index
+// ("waitlist_entries_email_lower_province_role_key", migration
+// 20261215110000_unique_waitlist_entries) that Prisma cannot express, so it
+// lives only in the migration — `prisma migrate diff` proposes dropping it,
+// the same as "profiles_serviceKinds_gin".
 model WaitlistEntry {
   id         String   @id @default(cuid())
+  confirmedAt DateTime?
   email      String
   provinceId String
   role       Role
@@ -1751,6 +1762,13 @@ model StockAlert {
 
 model Conversation {
   id            String    @id @default(cuid())
+  // The two participants' user ids, sorted and joined with ":" (15/12/2026,
+  // services/messaging.ts conversationPairKey). Unique, so the database
+  // itself refuses a second thread between the same two people; the
+  // find-or-create lock in getOrCreateConversation is no longer the only
+  // guard. Nullable only for rows that predate it and could not be
+  // backfilled (a conversation without exactly two participants).
+  pairKey       String?   @unique
   lastMessageAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -2190,6 +2208,7 @@ model EmailOutbox {
 
 model EmailVerificationToken {
   id String @id @default(cuid())
+  targetEmail String?
 
   // Unique, not merely indexed: a user has at most ONE outstanding
   // verification token. Two concurrent "resend" requests would otherwise
@@ -2433,4 +2452,13 @@ model PlaceMedia {
   @@index([moderationStatus, createdAt])
   @@index([uploaderId])
   @@map("place_media")
+}
+
+model PendingCloudUpload {
+  publicId     String   @id
+  resourceType String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("pending_cloud_uploads")
 }

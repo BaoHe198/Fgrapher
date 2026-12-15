@@ -8,7 +8,7 @@ import {
   ShoppingBag,
   Star,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -266,11 +266,12 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const [t, roleT, bookingStatusT, orderStatusT] = await Promise.all([
+  const [t, roleT, bookingStatusT, orderStatusT, locale] = await Promise.all([
     getTranslations("dashboardCore.home"),
     getTranslations("role"),
     getTranslations("dashboardCore.bookings"),
     getTranslations("dashboardCore.shopOrders"),
+    getLocale(),
   ]);
 
   // Not providers (neither takes bookings), not customers either. A camera
@@ -534,7 +535,7 @@ export default async function DashboardPage() {
                       {activityText(item, t, bookingStatusT, orderStatusT)}
                     </span>
                     <span className="text-body-sm whitespace-nowrap text-text-tertiary">
-                      {formatRelativeTime(item.timestamp)}
+                      {formatRelativeTime(item.timestamp, locale)}
                     </span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-text-tertiary" />

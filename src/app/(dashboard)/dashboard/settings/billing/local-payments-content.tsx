@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareSignedUpload } from "@/lib/media/signed-upload";
+
 import type { PaymentStatus, Role } from "@prisma/client";
 import { Banknote, Loader2, Upload, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -49,27 +51,12 @@ async function uploadProofFile(
     maxDimension: UPLOAD_MAX_DIMENSION,
   });
 
-  const sigRes = await fetch("/api/upload/signature", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ purpose: "payment" }),
-  });
-  const sigBody = await sigRes.json();
-  if (!sigRes.ok) throw new Error(sigBody.message ?? "upload_unavailable");
-
-  const formData = new FormData();
-  formData.append("file", compressed);
-  formData.append("api_key", sigBody.data.apiKey);
-  formData.append("timestamp", String(sigBody.data.timestamp));
-  formData.append("signature", sigBody.data.signature);
-  formData.append("folder", sigBody.data.folder);
-  formData.append("transformation", sigBody.data.transformation);
-  formData.append("allowed_formats", sigBody.data.allowedFormats);
-
-  const uploadRes = await fetch(
-    `https://api.cloudinary.com/v1_1/${sigBody.data.cloudName}/auto/upload`,
-    { method: "POST", body: formData },
+  const { form, url } = await prepareSignedUpload(
+    compressed,
+    "payment",
+    "upload_unavailable",
   );
+  const uploadRes = await fetch(url, { method: "POST", body: form });
   const uploadBody = await uploadRes.json();
   if (!uploadRes.ok) throw new Error("upload_failed");
   return {

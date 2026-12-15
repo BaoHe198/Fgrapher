@@ -1,3 +1,8 @@
+import { randomBytes } from "node:crypto";
+import {
+  contentSecurityPolicy,
+  CSP_NONCE_HEADER,
+} from "@/lib/content-security-policy";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
@@ -25,7 +30,6 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 // /login and landed on the dashboard after signing in, not where they were
 // going.
 const PROTECTED_PREFIXES = ["/dashboard", "/admin", "/saved", "/moodboard"];
-const AUTH_ONLY_PREFIXES = ["/login", "/register"];
 
 // Read directly from process.env rather than lib/env.ts/lib/features.ts —
 // this file already reads NEXTAUTH_SECRET the same way, deliberately
@@ -199,17 +203,14 @@ export default async function proxy(request: NextRequest) {
     return withLocaleCookie(request, NextResponse.redirect(loginUrl));
   }
 
-  if (
-    AUTH_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix)) &&
-    token
-  ) {
-    return withLocaleCookie(
-      request,
-      NextResponse.redirect(new URL("/dashboard", request.url)),
-    );
-  }
-
-  return withLocaleCookie(request, NextResponse.next());
+  const nonce = randomBytes(16).toString("base64");
+  const csp = contentSecurityPolicy(nonce);
+  const headers = new Headers(request.headers);
+  headers.set(CSP_NONCE_HEADER, nonce);
+  headers.set("Content-Security-Policy", csp);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set("Content-Security-Policy", csp);
+  return withLocaleCookie(request, response);
 }
 
 function withLocaleCookie(request: NextRequest, response: NextResponse) {
@@ -238,7 +239,7 @@ export const config = {
     "/((?!api|_next|_vercel|.*\\..*).*)",
     // API routes: only the rate-limit/payload-size guard above applies —
     // none of the page-routing logic (PROTECTED_PREFIXES redirect,
-    // AUTH_ONLY_PREFIXES bounce, locale cookie) makes sense for a JSON
+    // locale cookie, CSP nonce) makes sense for a JSON
     // endpoint, and the function returns before reaching any of it.
     "/api/:path*",
   ],

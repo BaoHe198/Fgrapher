@@ -17,6 +17,17 @@ import {
 
 const PAGE_SIZE = 24;
 
+/**
+ * What Chợ F needs to name a seller the way the rest of the site does —
+ * pass the selected `profiles` to resolveSellerName (lib/party-name.ts).
+ */
+export const SELLER_NAME_PROFILE = {
+  where: { role: { in: SELLER_ROLES } },
+  select: { displayName: true, shopName: true },
+  orderBy: { createdAt: "asc" as const },
+  take: 1,
+};
+
 export interface ShopSearchParams {
   sellerId?: string;
   /** Free-text match on the listing's name or description. */
@@ -56,10 +67,14 @@ export async function searchProducts(params: ShopSearchParams) {
     // flash" (see lib/vietnam/fold.ts).
     const pattern = `%${escapeLike(foldVietnamese(q))}%`;
     const rows = await db.$queryRaw<{ id: string }[]>`
-      SELECT id FROM products
+      SELECT p.id FROM products p JOIN users u ON u.id = p."userId"
       WHERE lower(translate(
-        concat_ws(' ', name, description), ${SQL_FOLD_FROM}, ${SQL_FOLD_TO}
+        concat_ws(' ', p.name, p.description), ${SQL_FOLD_FROM}, ${SQL_FOLD_TO}
       )) LIKE ${pattern}
+        AND p."isActive" AND p."deletedAt" IS NULL AND u."deletedAt" IS NULL AND NOT u."isSuspended"
+        AND (${params.sellerId ?? null}::text IS NULL OR p."userId" = ${params.sellerId ?? null})
+      ORDER BY p.id
+      LIMIT 2500
     `;
     where.id = { in: rows.map((row) => row.id) };
   }
@@ -80,6 +95,7 @@ export async function searchProducts(params: ShopSearchParams) {
   }
   if (params.provinceId || params.wardId) {
     where.user = {
+      ...ACTIVE_ACCOUNT,
       profiles: {
         some: {
           role: { in: SELLER_ROLES },
@@ -124,6 +140,8 @@ export async function searchProducts(params: ShopSearchParams) {
             firstName: true,
             avatar: true,
             username: true,
+            // The name the card shows (lib/party-name.ts resolveSellerName).
+            profiles: SELLER_NAME_PROFILE,
           },
         },
       },
@@ -183,6 +201,7 @@ export async function getProductDetail(id: string) {
             // missing here while this filtered on CAMERA_SHOP alone.
             where: { role: { in: SELLER_ROLES } },
             select: {
+              displayName: true,
               shopName: true,
               deliveryFee: true,
               province: { select: { name: true } },
@@ -246,6 +265,7 @@ export async function getCart(userId: string) {
               profiles: {
                 where: { role: { in: SELLER_ROLES } },
                 select: {
+                  displayName: true,
                   shopName: true,
                   deliveryFee: true,
                   province: { select: { name: true } },

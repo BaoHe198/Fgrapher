@@ -30,12 +30,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/format";
+import { resolveSellerName } from "@/lib/party-name";
 import { cn, formatCurrency } from "@/lib/utils";
 
 type Party = Pick<User, "id" | "name" | "firstName" | "avatar" | "email">;
 type OrderDetail = Order & {
   customer: Party;
-  shop: Party;
+  shop: Party & {
+    profiles?: { displayName: string | null; shopName: string | null }[];
+  };
   // Only present once the shop has confirmed a collection order — see
   // getOrderDetail's PICKUP_ADDRESS_VISIBLE_IN.
   pickupAddress: string | null;
@@ -329,7 +332,7 @@ export function OrderDetailContent() {
               <span className="text-body-md font-semibold! text-text-primary">
                 {isShop
                   ? (order.customer.firstName ?? order.customer.name)
-                  : (order.shop.firstName ?? order.shop.name)}
+                  : resolveSellerName(order.shop, "")}
               </span>
             </div>
             <Button

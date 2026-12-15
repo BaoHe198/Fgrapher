@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { useMounted } from "@/hooks/use-mounted";
+import { getNewPasswordSchema } from "@/lib/validations/auth";
 
 type ResetPasswordInput = { password: string; confirmPassword: string };
 
@@ -22,6 +23,7 @@ export function ResetPasswordForm() {
   // the URL, and Submit stays disabled until React owns the form.
   const mounted = useMounted();
   const t = useTranslations("accountFlows.resetPassword");
+  const validation = useTranslations("libServices.validation.auth");
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -29,7 +31,7 @@ export function ResetPasswordForm() {
 
   const resetPasswordSchema = z
     .object({
-      password: z.string().min(8, t("passwordMinLength")),
+      password: getNewPasswordSchema(validation),
       confirmPassword: z.string().min(1, t("confirmRequired")),
     })
     .refine((data) => data.password === data.confirmPassword, {

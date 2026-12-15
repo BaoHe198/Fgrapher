@@ -1,12 +1,18 @@
+import { serviceKindAllowedForRole } from "@/lib/constants/service-matrix";
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { revalidatePublicProfile } from "@/lib/cache";
 import { ownPhotoIds } from "@/services/own-media";
 import { syncProfileServiceKinds } from "@/services/profile-service-kinds";
-import { AuthError, requireAuth } from "@/lib/auth-helpers";
+import {
+  AuthError,
+  requireActiveSubscription,
+  requireAuth,
+} from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { PROVIDER_ROLES } from "@/lib/constants";
-import { updateServiceSchema } from "@/lib/validations/service";
+import { getUpdateServiceSchema } from "@/lib/validations/service";
 
 async function assertOwnedService(id: string, userId: string) {
   const service = await db.service.findUnique({
@@ -24,6 +30,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.services");
   try {
     const session = await requireAuth();
     const { id } = await params;
@@ -31,23 +38,42 @@ export async function PATCH(
     const owned = await assertOwnedService(id, session.user.id);
     if (!owned) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Service not found" },
+        { data: null, error: "not_found", message: t("notFound") },
         { status: 404 },
       );
     }
 
     const body = await request.json();
-    const parsed = updateServiceSchema.safeParse(body);
+    const parsed = getUpdateServiceSchema(
+      await getTranslations("libServices.validation.service"),
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
     }
+
+    if (
+      !serviceKindAllowedForRole(
+        owned.profile.role,
+        parsed.data.kind ?? owned.kind,
+      )
+    ) {
+      return NextResponse.json(
+        {
+          data: null,
+          error: "forbidden",
+          message: "This role cannot offer that service",
+        },
+        { status: 403 },
+      );
+    }
+    await requireActiveSubscription(session.user.id, owned.profile.role);
 
     if (
       parsed.data.coverMediaId &&
@@ -56,7 +82,7 @@ export async function PATCH(
       )
     ) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Photo not found" },
+        { data: null, error: "not_found", message: t("photoNotFound") },
         { status: 404 },
       );
     }
@@ -72,7 +98,7 @@ export async function PATCH(
     await revalidatePublicProfile(session.user.id);
 
     return NextResponse.json(
-      { data: service, error: null, message: "Service updated" },
+      { data: service, error: null, message: t("updated") },
       { status: 200 },
     );
   } catch (err) {
@@ -87,7 +113,7 @@ export async function PATCH(
       {
         data: null,
         error: "server_error",
-        message: "Failed to update service",
+        message: t("updateFailed"),
       },
       { status: 500 },
     );
@@ -98,6 +124,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.services");
   try {
     const session = await requireAuth();
     const { id } = await params;
@@ -105,7 +132,7 @@ export async function DELETE(
     const owned = await assertOwnedService(id, session.user.id);
     if (!owned) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Service not found" },
+        { data: null, error: "not_found", message: t("notFound") },
         { status: 404 },
       );
     }
@@ -115,7 +142,7 @@ export async function DELETE(
     await revalidatePublicProfile(session.user.id);
 
     return NextResponse.json(
-      { data: null, error: null, message: "Service deleted" },
+      { data: null, error: null, message: t("deleted") },
       { status: 200 },
     );
   } catch (err) {
@@ -130,7 +157,7 @@ export async function DELETE(
       {
         data: null,
         error: "server_error",
-        message: "Failed to delete service",
+        message: t("deleteFailed"),
       },
       { status: 500 },
     );

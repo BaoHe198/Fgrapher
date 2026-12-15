@@ -20,6 +20,7 @@ import {
   createOrderCheckoutSession,
   refundPayment,
 } from "@/lib/payments/stripe";
+import { SELLER_NAME_PROFILE } from "@/services/marketplace";
 import { notifyBackInStock } from "@/services/stock-alerts";
 import { notify } from "@/services/notification";
 import { pendingReviewsForOrder } from "@/services/product-reviews";
@@ -512,6 +513,8 @@ const ORDER_INCLUDE = {
       firstName: true,
       avatar: true,
       email: true,
+      // Named as on its profile and in the chat (resolveSellerName).
+      profiles: SELLER_NAME_PROFILE,
     },
   },
   items: {

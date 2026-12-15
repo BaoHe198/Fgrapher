@@ -19,7 +19,7 @@ test("customer registers, verifies their email, signs in, and views a profile", 
   await page.goto("/register");
   await page.getByLabel("Full name").fill("Casey Customer");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
-  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   // dd/mm/yyyy — DateField (src/components/ui/date-field.tsx) replaced the
   // native <input type="date">, whose value was ISO. An ISO string here is
   // simply not a parseable date to it, so the form fails validation and
@@ -53,6 +53,11 @@ test("customer registers, verifies their email, signs in, and views a profile", 
   // registration used, then click the link it would have emailed.
   const { rawToken } = await createEmailVerificationToken(user.id);
   await page.goto(`/verify-email?token=${rawToken}`);
+  await page.getByLabel("New password", { exact: true }).fill(TEST_PASSWORD);
+  await page
+    .getByLabel("Confirm password", { exact: true })
+    .fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Verify account" }).click();
   await expect(
     page.getByRole("heading", { name: "Email verified" }),
   ).toBeVisible({ timeout: 15_000 });
@@ -66,21 +71,31 @@ test("customer registers, verifies their email, signs in, and views a profile", 
 
   await page.goto("/login");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
-  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
 
   await page.goto("/browse");
   await expect(page.getByText("Fixture Provider Photography")).toBeVisible();
 
-  await page.getByText("Fixture Provider Photography").click();
-  await expect(page).toHaveURL(/\/profile\/fixtureprovider/);
+  // On a computer an artist card opens the profile in a new tab (owner,
+  // 04/12/2026), so the list stays where it was.
+  const [profile] = await Promise.all([
+    page.context().waitForEvent("page"),
+    page.getByText("Fixture Provider Photography").click(),
+  ]);
+  await expect(profile).toHaveURL(/\/profile\/fixtureprovider/);
   await expect(
-    page.getByRole("heading", { name: "Fixture Provider Photography" }),
+    profile
+      .getByRole("heading", { name: "Fixture Provider Photography" })
+      .first(),
   ).toBeVisible();
   // Since the 09/2026 redesign a single role reads as plain text under
   // the name ("Photographer"), not a badge.
   await expect(
-    page.getByRole("main").getByText("Photographer", { exact: true }).first(),
+    profile
+      .getByRole("main")
+      .getByText("Photographer", { exact: true })
+      .first(),
   ).toBeVisible();
 });

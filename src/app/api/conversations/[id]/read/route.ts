@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { markConversationRead, MessagingError } from "@/services/messaging";
+import { serviceErrorMessage } from "@/services/service-error-message";
 
 export async function PATCH(
   request: Request,
@@ -28,7 +29,11 @@ export async function PATCH(
     }
     if (err instanceof MessagingError) {
       return NextResponse.json(
-        { data: null, error: "messaging_error", message: err.message },
+        {
+          data: null,
+          error: "messaging_error",
+          message: await serviceErrorMessage(err),
+        },
         { status: err.status },
       );
     }

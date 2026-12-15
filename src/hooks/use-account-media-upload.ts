@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareSignedUpload } from "@/lib/media/signed-upload";
+
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -34,30 +36,12 @@ async function uploadFile(
   file: File,
   messages: { unavailable: string; failed: string },
 ) {
-  const sigRes = await fetch("/api/upload/signature", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ purpose: "account" }),
-  });
-  const sigBody = await sigRes.json();
-  if (!sigRes.ok) throw new Error(sigBody.message ?? messages.unavailable);
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("api_key", sigBody.data.apiKey);
-  formData.append("timestamp", String(sigBody.data.timestamp));
-  formData.append("signature", sigBody.data.signature);
-  formData.append("folder", sigBody.data.folder);
-  formData.append("transformation", sigBody.data.transformation);
-  formData.append("allowed_formats", sigBody.data.allowedFormats);
-
-  const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${sigBody.data.cloudName}/auto/upload`,
-    {
-      method: "POST",
-      body: formData,
-    },
+  const { form, url } = await prepareSignedUpload(
+    file,
+    "account",
+    messages.unavailable,
   );
+  const res = await fetch(url, { method: "POST", body: form });
   const result = await res.json();
   if (!res.ok) throw new Error(messages.failed);
   return {

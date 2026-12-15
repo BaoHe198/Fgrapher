@@ -1,3 +1,9 @@
+import {
+  calendarFeedTokenHash,
+  decryptCalendarFeedToken,
+  encryptCalendarFeedToken,
+  isCalendarFeedToken,
+} from "@/lib/account/calendar-feed-secret";
 import { randomBytes } from "node:crypto";
 
 import { getTranslations } from "next-intl/server";
@@ -470,12 +476,25 @@ export async function icsForAgendaItem(
  * been closed or suspended: its address stops working with it.
  */
 export async function calendarFeedIcs(token: string, now = new Date()) {
-  if (token.length < 20) return null;
+  if (!isCalendarFeedToken(token)) return null;
+  const tokenHash = calendarFeedTokenHash(token);
   const user = await db.user.findFirst({
-    where: { calendarFeedToken: token, deletedAt: null, isSuspended: false },
-    select: { id: true },
+    where: {
+      deletedAt: null,
+      isSuspended: false,
+      OR: [
+        { calendarFeedTokenHash: tokenHash },
+        { calendarFeedToken: token, calendarFeedTokenHash: null },
+      ],
+    },
+    select: { id: true, calendarFeedTokenHash: true },
   });
   if (!user) return null;
+  if (
+    !user.calendarFeedTokenHash &&
+    !(await protectLegacyCalendarToken(user.id, token))
+  )
+    return null;
 
   const today = vietnamTodayKey(now);
   const items = await getWorkAgenda(
@@ -492,9 +511,61 @@ export async function calendarFeedIcs(token: string, now = new Date()) {
 export async function getCalendarFeedToken(userId: string) {
   const user = await db.user.findUnique({
     where: { id: userId },
-    select: { calendarFeedToken: true },
+    select: { calendarFeedToken: true, calendarFeedTokenHash: true },
   });
-  return user?.calendarFeedToken ?? null;
+  if (!user?.calendarFeedToken) return null;
+  if (user.calendarFeedTokenHash) {
+    // Local dev and the preview share one database but not always one
+    // NEXTAUTH_SECRET, and a rotated secret does the same in production. A
+    // link that cannot be read back is shown as "no link yet", so the owner
+    // can issue a new one instead of hitting an error on the settings page.
+    try {
+      return decryptCalendarFeedToken(user.calendarFeedToken);
+    } catch {
+      return null;
+    }
+  }
+  return (await protectLegacyCalendarToken(userId, user.calendarFeedToken))
+    ? user.calendarFeedToken
+    : null;
+}
+
+function calendarTokenFields(token: string) {
+  return {
+    calendarFeedToken: encryptCalendarFeedToken(token),
+    calendarFeedTokenHash: calendarFeedTokenHash(token),
+  };
+}
+
+async function protectLegacyCalendarToken(userId: string, token: string) {
+  const updated = await db.user.updateMany({
+    where: {
+      id: userId,
+      calendarFeedToken: token,
+      calendarFeedTokenHash: null,
+    },
+    data: calendarTokenFields(token),
+  });
+  if (updated.count) return true;
+  // A parallel reader may have protected the same token. Rotation and
+  // revocation are different: their new state must not revive the old URL.
+  const stillCurrent = await db.user.findFirst({
+    where: { id: userId, calendarFeedTokenHash: calendarFeedTokenHash(token) },
+    select: { id: true },
+  });
+  return Boolean(stillCurrent);
+}
+
+export async function protectStoredCalendarTokens() {
+  const users = await db.user.findMany({
+    where: { calendarFeedTokenHash: null, calendarFeedToken: { not: null } },
+    select: { id: true, calendarFeedToken: true },
+    take: 100,
+  });
+  for (const user of users) {
+    if (user.calendarFeedToken)
+      await protectLegacyCalendarToken(user.id, user.calendarFeedToken);
+  }
 }
 
 /**
@@ -505,7 +576,7 @@ export async function issueCalendarFeedToken(userId: string) {
   const token = randomBytes(32).toString("base64url");
   await db.user.update({
     where: { id: userId },
-    data: { calendarFeedToken: token },
+    data: calendarTokenFields(token),
   });
   return token;
 }
@@ -513,7 +584,7 @@ export async function issueCalendarFeedToken(userId: string) {
 export async function revokeCalendarFeedToken(userId: string) {
   await db.user.update({
     where: { id: userId },
-    data: { calendarFeedToken: null },
+    data: { calendarFeedToken: null, calendarFeedTokenHash: null },
   });
 }
 

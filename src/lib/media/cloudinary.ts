@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 
 cloudinary.config({
@@ -14,31 +15,8 @@ export function isCloudinaryConfigured() {
   );
 }
 
-// Formats accepted through the shared (non-KYC) upload path — images for
-// avatars/chat/products, plus the video formats the portfolio's own
-// MediaType.VIDEO already assumes elsewhere in the app. Signing this as an
-// upload param (not just checking it client-side) is what makes it an
-// actual server-side control: previously the signature only covered
-// {timestamp, folder, transformation}, so a client bypassing the
-// browser's own `accept` check and calling Cloudinary directly with a
-// valid signature could upload literally any file type Cloudinary
-// accepts.
-//
-// No `max_file_size` alongside it — that isn't a real Cloudinary Upload
-// API parameter (confirmed against the SDK's own type definitions; it
-// doesn't appear anywhere in `node_modules/cloudinary`), only a doc-typo
-// I nearly shipped. Signing a nonexistent param makes Cloudinary
-// recompute a different hash than the one sent, so every upload would
-// have failed with "Invalid Signature". File size is enforced by the
-// Cloudinary account's own plan-level cap plus the client-side checks
-// already in place (e.g. account-media.tsx's MAX_BYTES) — bypassable by
-// a determined attacker calling Cloudinary directly. Portfolio persistence
-// adds a post-upload Admin API check below; the other upload purposes still
-// need purpose-specific verification before they are protected equally.
-const ALLOWED_UPLOAD_FORMATS = "jpg,jpeg,png,webp,gif,mp4,mov,webm";
-
-type PublicMediaType = "IMAGE" | "VIDEO";
-type PublicUploadPurpose =
+export type PublicMediaType = "IMAGE" | "VIDEO";
+export type PublicUploadPurpose =
   | "portfolio"
   | "account"
   | "request"
@@ -99,7 +77,10 @@ const REFERENCE_MEDIA_UPLOAD_POLICY = {
   },
 } as const;
 
-function uploadPolicyFor(purpose: PublicUploadPurpose, type: PublicMediaType) {
+export function uploadPolicyFor(
+  purpose: PublicUploadPurpose,
+  type: PublicMediaType,
+) {
   if (purpose === "account" || purpose === "payment") {
     return ACCOUNT_IMAGE_UPLOAD_POLICY;
   }
@@ -175,6 +156,10 @@ async function verifyPublicUpload(input: {
   purpose: PublicUploadPurpose;
 }) {
   const policy = uploadPolicyFor(input.purpose, input.type);
+  const newUpload = /\/fg-(\d{13})-[a-f0-9-]{36}$/.exec(input.publicId);
+  if (newUpload && Date.now() - Number(newUpload[1]) >= 6 * DAY_MS) {
+    throw new UploadVerificationError();
+  }
   let asset: CloudinaryResource;
 
   try {
@@ -261,8 +246,20 @@ export async function verifyPurposeImageUpload(input: {
 // Never use this for KYC documents; see generateKycUploadSignature below,
 // which is deliberately a separate function so the two can't be swapped
 // by mistake at a call site.
-export function generateUploadSignature(folder: string) {
-  const timestamp = Math.round(Date.now() / 1000);
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function generateUploadSignature(
+  purpose: PublicUploadPurpose,
+  userId: string,
+  kind: PublicMediaType,
+) {
+  const now = Date.now();
+  const timestamp = Math.floor(now / 1000);
+  const publicId = `fgrapher/${purpose}/${userId}/fg-${now}-${randomUUID()}`;
+  const policy = uploadPolicyFor(purpose, kind);
+  const allowedFormats = [...policy.formats].join(",");
+  const overwrite = "false";
+  const deliveryType = "upload";
   // fl_strip_profile is an INCOMING transformation — it strips embedded
   // metadata (EXIF, including GPS coordinates; IPTC; XMP; ICC color
   // profile) from the asset Cloudinary actually stores, not just a
@@ -274,9 +271,11 @@ export function generateUploadSignature(folder: string) {
   const transformation = "fl_strip_profile";
   const paramsToSign = {
     timestamp,
-    folder,
+    public_id: publicId,
+    overwrite,
+    type: deliveryType,
     transformation,
-    allowed_formats: ALLOWED_UPLOAD_FORMATS,
+    allowed_formats: allowedFormats,
   };
 
   const signature = cloudinary.utils.api_sign_request(
@@ -289,17 +288,25 @@ export function generateUploadSignature(folder: string) {
     signature,
     apiKey: process.env.CLOUDINARY_API_KEY,
     cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    folder,
+    publicId,
     transformation,
-    allowedFormats: ALLOWED_UPLOAD_FORMATS,
+    allowedFormats,
+    overwrite,
+    deliveryType,
+    resourceType: policy.resourceType,
   };
 }
 
 export async function deleteCloudinaryAsset(
   publicId: string,
-  resourceType: "image" | "video",
+  resourceType: "image" | "video" | "raw",
 ) {
-  await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+  const { result } = await cloudinary.uploader.destroy(publicId, {
+    resource_type: resourceType,
+    invalidate: true,
+  });
+  if (result !== "ok" && result !== "not found")
+    throw new Error("Cloudinary deletion failed");
 }
 
 // Portfolio image size variants (thumbnail/medium/large) moved to
@@ -344,9 +351,16 @@ export function isOwnKycAsset(
 }
 
 export function generateKycUploadSignature(userId: string) {
-  const timestamp = Math.round(Date.now() / 1000);
-  const folder = `${KYC_FOLDER_PREFIX}/${userId}`;
+  const now = Date.now();
+  const timestamp = Math.floor(now / 1000);
+  // One signature per file, naming the file it is for (same scheme as
+  // generateUploadSignature): the server then knows every KYC upload it
+  // allowed, so the clean-up cron (services/unused-uploads.ts) can delete
+  // a document that was uploaded but never submitted. Signing `overwrite`
+  // false stops a reused signature from replacing a submitted document.
+  const publicId = `${KYC_FOLDER_PREFIX}/${userId}/fg-${now}-${randomUUID()}`;
   const type = "authenticated" as const;
+  const overwrite = "false";
   // `type` must be part of the signed params — Cloudinary requires every
   // non-file param sent to the upload API to be included in the
   // signature, or the upload is rejected. This is what actually forces
@@ -354,7 +368,8 @@ export function generateKycUploadSignature(userId: string) {
   // client being able to request public delivery.
   const paramsToSign = {
     timestamp,
-    folder,
+    public_id: publicId,
+    overwrite,
     type,
     allowed_formats: KYC_ALLOWED_FORMATS,
   };
@@ -369,7 +384,8 @@ export function generateKycUploadSignature(userId: string) {
     signature,
     apiKey: process.env.CLOUDINARY_API_KEY,
     cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    folder,
+    publicId,
+    overwrite,
     type,
     allowedFormats: KYC_ALLOWED_FORMATS,
   };
@@ -411,8 +427,14 @@ export function withoutDeliverySignature(url: string) {
 }
 
 export async function deleteKycAsset(publicId: string) {
-  await cloudinary.uploader.destroy(publicId, {
+  const { result } = await cloudinary.uploader.destroy(publicId, {
     resource_type: "image",
     type: "authenticated",
+    invalidate: true,
   });
+  // "not found" is success here: the file is gone either way. Anything else
+  // must throw so the caller keeps the row and tries again next run.
+  if (result !== "ok" && result !== "not found") {
+    throw new Error("Cloudinary deletion failed");
+  }
 }

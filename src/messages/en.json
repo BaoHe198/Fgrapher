@@ -1404,7 +1404,13 @@
       "changedBody": "From now on, sign in with your new email address. Your password stays the same.",
       "changedCta": "Back to account settings",
       "takenTitle": "Email not changed",
-      "takenBody": "While waiting for confirmation, this address was taken by another account. Your sign-in email is unchanged."
+      "takenBody": "While waiting for confirmation, this address was taken by another account. Your sign-in email is unchanged.",
+      "setPasswordTitle": "Set a password to verify your account",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "confirmAccount": "Verify account",
+      "passwordMismatch": "Passwords do not match.",
+      "passwordTryAgain": "Could not verify the account. Please try again."
     }
   },
   "apiMessages": {
@@ -1488,7 +1494,20 @@
       "emailChangePending": "We sent a confirmation link to {email}. Your sign-in email changes only after you click it.",
       "deletionAlreadyPending": "A deletion request is already pending",
       "deletionSubmitted": "Deletion request submitted",
-      "deletionFailed": "Couldn't submit the deletion request, please try again"
+      "deletionFailed": "Couldn't submit the deletion request, please try again",
+      "loadFailed": "Failed to load account",
+      "invalidInput": "Invalid input",
+      "wardNotFound": "That ward does not exist",
+      "accountUpdated": "Account updated",
+      "mediaUnverified": "Uploaded account media could not be verified",
+      "usernameTaken": "This username is already taken",
+      "phoneTaken": "This phone number is already used by another account.",
+      "valueTaken": "This value is already used by another account.",
+      "updateFailed": "Failed to update account",
+      "accountDeleted": "Account deleted",
+      "deleteFailed": "Failed to delete account",
+      "usernameCheckFailed": "Failed to check username",
+      "exportFailed": "Failed to export data"
     },
     "profiles": {
       "unknownRole": "Unknown role",
@@ -1572,7 +1591,8 @@
       "reorderFailed": "Failed to update order",
       "videoLinkInvalid": "That link is not a YouTube or Vimeo video. Paste one like youtube.com/watch?v=…, youtu.be/… or vimeo.com/…",
       "videoLinkDuplicate": "This video is already in your portfolio.",
-      "videoLinkUnavailable": "This Vimeo video cannot be opened. It may have been removed, be private, or have embedding turned off."
+      "videoLinkUnavailable": "This Vimeo video cannot be opened. It may have been removed, be private, or have embedding turned off.",
+      "roleHasNoPortfolio": "This role uses product listings instead of a portfolio"
     },
     "darkroom": {
       "loadFailed": "Couldn't load a photo",
@@ -1620,6 +1640,8 @@
       "moderationUpdateFailed": "Failed to update moderation",
       "reportUpdated": "Report updated",
       "reportUpdateFailed": "Failed to update report",
+      "reportAlreadyClosed": "Another admin has already handled this report. Reload the list to see the latest decision.",
+      "reportNotFound": "Report not found",
       "reportsLoadFailed": "Failed to load reports",
       "statsLoadFailed": "Failed to load admin stats",
       "userNotFound": "User not found",
@@ -1667,7 +1689,8 @@
       "verifyEmailInvalid": "This verification link is invalid or has already been used",
       "verificationEmailSent": "If this address needs verifying, we've sent a new link",
       "emailChanged": "Sign-in email changed",
-      "emailChangeTakenOnConfirm": "The new email is already used by another account, so it could not be changed."
+      "emailChangeTakenOnConfirm": "The new email is already used by another account, so it could not be changed.",
+      "resetLinkMissing": "This reset link is incomplete — open the link from the email again"
     },
     "availability": {
       "loadFailed": "Failed to load availability",
@@ -1686,7 +1709,9 @@
       "listFailed": "Failed to load blocked dates",
       "conflict": "Can't block — there's a confirmed booking in this window. Cancel it first if you really need to block this time.",
       "invalidRange": "End date must be after start date",
-      "rangeTooLong": "Blocked ranges are limited to 90 days"
+      "rangeTooLong": "Blocked ranges are limited to 90 days",
+      "timesBothOrNeither": "Set both a start and an end time, or neither to block the whole day",
+      "endBeforeStart": "The end time must be after the start time"
     },
     "blocks": {
       "userIdRequired": "userId is required",
@@ -1727,11 +1752,25 @@
       "invalidInput": "Invalid input",
       "messageSent": "Message sent",
       "failedToSend": "Failed to send message",
-      "tooManyRequests": "Too many attempts. Please wait a few minutes and try again."
+      "tooManyRequests": "Too many attempts. Please wait a few minutes and try again.",
+      "nameRequired": "Enter your name",
+      "nameTooLong": "Names are at most 100 characters",
+      "emailInvalid": "Enter a valid email address",
+      "messageTooShort": "Message must be at least 10 characters",
+      "messageTooLong": "Messages are at most 5000 characters"
     },
     "waitlist": {
       "invalidInput": "Invalid input",
-      "added": "Got it — we'll let you know when a provider is available here"
+      "added": "Check your inbox to confirm your notification request.",
+      "confirmTitle": "Notification sign-up",
+      "confirmSubmit": "Confirm sign-up",
+      "confirmed": "Confirmed. Fgrapher will let you know when a matching provider is available.",
+      "invalid": "This link is invalid or has expired.",
+      "limited": "Too many requests. Please try again later.",
+      "retry": "Could not confirm. Open the email link again to retry.",
+      "browse": "Back to search",
+      "emailInvalid": "Enter a valid email",
+      "provinceRequired": "Province is required"
     },
     "conversations": {
       "messagesLoadFailed": "Failed to load messages",
@@ -1778,7 +1817,8 @@
       "roleNotPayable": "You can only pay for the provider role your account has. Add the role in Settings → Roles first.",
       "paymentNotFound": "That payment could not be found.",
       "alreadySubmitted": "You have already sent proof for this payment. An admin is checking it.",
-      "invalidProof": "The proof image could not be verified. Please upload it again and resubmit."
+      "invalidProof": "The proof image could not be verified. Please upload it again and resubmit.",
+      "notAvailable": "This payment method is not available"
     },
     "orders": {
       "notFound": "Not found",
@@ -1874,6 +1914,173 @@
       "deleted": "List deleted",
       "moved": "List updated",
       "saveFailed": "Could not save. Please try again."
+    },
+    "costumes": {
+      "profileIdRequired": "profileId required",
+      "profileNotOwned": "This profile does not belong to you",
+      "loadFailed": "Failed to load outfits",
+      "invalidInput": "Invalid input",
+      "wrongRole": "Only a costume rental shop has an outfit catalogue",
+      "photoNotFound": "Photo not found",
+      "added": "Outfit added",
+      "addFailed": "Failed to add outfit",
+      "notFound": "Outfit not found",
+      "updated": "Outfit updated",
+      "updateFailed": "Failed to update outfit",
+      "removed": "Outfit removed",
+      "removeFailed": "Failed to remove outfit"
+    },
+    "serviceErrors": {
+      "alreadyReviewed": "You've already reviewed this booking",
+      "reviewNotCompleted": "You can only review a completed booking",
+      "reviewWindowClosed": "The review window for this booking has closed",
+      "bookingNotFound": "Booking not found",
+      "reviewNotFound": "Review not found",
+      "reviewEditWindow": "Reviews can only be edited within 7 days of posting",
+      "alreadyResponded": "This review already has a response — use edit instead",
+      "noResponseYet": "No response to edit yet",
+      "responseEditWindow": "Responses can only be edited within 24 hours",
+      "messageSelf": "You can't message yourself",
+      "userNotFound": "User not found",
+      "cannotMessageUser": "You can't message this user",
+      "notInConversation": "You are not part of this conversation",
+      "conversationNotFound": "Conversation not found",
+      "conversationEmpty": "Conversation has no other participant",
+      "bookingLinkMissing": "Booking link is missing a booking",
+      "bookingNotInConversation": "Booking is not part of this conversation",
+      "mediaUnverified": "Uploaded media could not be verified",
+      "blockSelf": "You can't block yourself",
+      "postRateLimit": "You have posted a lot in the last hour — try again later",
+      "commentRateLimit": "You have commented a lot in the last hour — try again later",
+      "postEmpty": "A post needs a caption or a photo",
+      "postNotFound": "Post not found",
+      "commentNotFound": "Comment not found",
+      "notYourComment": "Not your comment",
+      "notYourPost": "Not your post",
+      "postManagedElsewhere": "Manage this post from its original item",
+      "orderNotFound": "Order not found",
+      "notYourOrder": "This is not your order",
+      "itemNotInOrder": "That item is not in this order",
+      "rentalNotReturned": "You can review a rental once it has been returned",
+      "itemNotDelivered": "You can review an item once it has been delivered",
+      "itemAlreadyReviewed": "You already reviewed this item",
+      "productNotFound": "Product not found",
+      "ownListing": "You can't follow your own listing",
+      "roleNotHeld": "You don't hold this role",
+      "alreadyVerified": "This role is already verified or under review",
+      "documentsUnverified": "Uploaded documents could not be verified",
+      "unknown": "Couldn't complete that, please try again."
+    },
+    "reviews": {
+      "invalidInput": "Invalid input",
+      "posted": "Review posted",
+      "postFailed": "Failed to post review",
+      "updated": "Review updated",
+      "updateFailed": "Failed to update review",
+      "responseRequired": "A response is required (up to 500 characters)",
+      "responsePosted": "Response posted",
+      "responsePostFailed": "Failed to post response",
+      "responseUpdated": "Response updated",
+      "responseUpdateFailed": "Failed to update response"
+    },
+    "reports": {
+      "invalidInput": "Invalid report",
+      "submitted": "Report submitted",
+      "submitFailed": "Failed to submit report"
+    },
+    "services": {
+      "invalidInput": "Invalid input",
+      "profileNotOwned": "This profile does not belong to you",
+      "roleNotBookable": "This role does not offer bookable services",
+      "kindNotAllowed": "This role cannot offer that service",
+      "photoNotFound": "Photo not found",
+      "created": "Service created",
+      "createFailed": "Failed to create service",
+      "notFound": "Service not found",
+      "updated": "Service updated",
+      "updateFailed": "Failed to update service",
+      "deleted": "Service deleted",
+      "deleteFailed": "Failed to delete service"
+    },
+    "savedProfiles": {
+      "invalidInput": "Invalid input",
+      "loadFailed": "Failed to load saved profiles",
+      "saved": "Saved",
+      "saveFailed": "Failed to save profile",
+      "removed": "Removed",
+      "removeFailed": "Failed to remove saved profile"
+    },
+    "consent": {
+      "invalidInput": "Invalid input",
+      "updated": "Preference updated",
+      "updateFailed": "Failed to update preference"
+    },
+    "serviceAreas": {
+      "unknownRole": "Unknown role",
+      "noRole": "You don't have this role",
+      "invalidInput": "Invalid list of provinces",
+      "profileMissing": "Save your profile details before setting service areas",
+      "updated": "Service areas updated",
+      "updateFailed": "Failed to update service areas"
+    },
+    "verification": {
+      "invalidInput": "Invalid input",
+      "submitted": "Verification submitted",
+      "submitFailed": "Failed to submit verification"
+    },
+    "search": {
+      "tooManyRequests": "Too many requests, please try again in a moment",
+      "invalidMapFilters": "Invalid map search filters",
+      "mapSearchFailed": "Map search failed",
+      "invalidProvider": "Invalid provider",
+      "providerNotFound": "Provider not found",
+      "previewFailed": "Preview failed",
+      "invalidProvince": "Invalid province",
+      "provinceLookupFailed": "Province lookup failed",
+      "wardLookupFailed": "Ward lookup failed",
+      "invalidPlace": "Invalid place",
+      "addressNotLocated": "Could not locate that address",
+      "lookupFailed": "Lookup failed",
+      "invalidQuery": "Invalid query",
+      "suggestFailed": "Suggestion failed",
+      "suggestUnavailable": "Address suggestions are unavailable — you can type the address yourself",
+      "cardsFailed": "Failed to load cards",
+      "searchFailed": "Search failed"
+    },
+    "posts": {
+      "notFound": "Not found",
+      "invalidInput": "Invalid input",
+      "published": "Post published",
+      "mediaUnverified": "Uploaded media could not be verified",
+      "publishFailed": "Failed to publish",
+      "removed": "Post removed",
+      "removeFailed": "Failed to remove post",
+      "commentsLoadFailed": "Failed to load comments",
+      "commentFailed": "Failed to comment",
+      "likeFailed": "Failed to like"
+    },
+    "products": {
+      "notFound": "Not found",
+      "imagesUnverified": "Uploaded product images could not be verified",
+      "loadListFailed": "Failed to load products",
+      "roleCannotSell": "This role cannot publish products on Chợ F",
+      "invalidInput": "Invalid input",
+      "categoryNotAllowed": "This category is not available for your shop role",
+      "created": "Product created",
+      "createFailed": "Failed to create product",
+      "productNotFound": "Product not found",
+      "loadFailed": "Failed to load product",
+      "sellerRoleRequired": "Seller role required",
+      "updated": "Product updated",
+      "updateFailed": "Failed to update product",
+      "deleted": "Product deleted",
+      "deleteFailed": "Failed to delete product",
+      "duplicated": "Product duplicated",
+      "duplicateFailed": "Failed to duplicate product",
+      "genericFailed": "Something went wrong",
+      "productIdRequired": "productId required",
+      "reviewPosted": "Review posted",
+      "reviewFailed": "Failed to post review"
     }
   },
   "dashboardCore": {
@@ -2595,7 +2802,8 @@
         "viewProfile": "View profile",
         "message": "Message",
         "openZalo": "Open Zalo",
-        "hirer": "{role} hiring crew"
+        "hirer": "{role} hiring crew",
+        "inactive": "This account is no longer active"
       },
       "fields": {
         "service": "Service",
@@ -2669,6 +2877,7 @@
           "title": "Decline this booking",
           "reasonLabel": "Reason",
           "messagePlaceholder": "Optional message to the customer...",
+          "messagePlaceholderHirer": "Optional message to the hirer...",
           "back": "Back",
           "confirm": "Decline booking",
           "reasons": {
@@ -2700,6 +2909,7 @@
         }
       },
       "contactAfterAccept": "The customer's street address and phone number appear once you accept.",
+      "contactAfterAcceptHirer": "The hirer's street address and phone number appear once you accept.",
       "answerBy": {
         "provider": "Answer before {time} on {date} ({hours} hours left). After that the request expires on its own.",
         "customer": "{name} has until {time} on {date} to answer ({hours} hours left). After that the request expires and you can book someone else."
@@ -2707,6 +2917,7 @@
       "cancelledBy": {
         "me": "You cancelled",
         "customer": "Client cancelled",
+        "hirer": "The hirer cancelled",
         "provider": "{kind, select, studio {Studio cancelled} model {Model cancelled} other {Artist cancelled}}"
       },
       "fromRequest": {
@@ -3808,7 +4019,9 @@
         "onlyOneRoleAllowed": "You can only select 1 provider role",
         "consentServiceRequired": "You must agree to data processing to create an account",
         "mustBe18": "You must be at least 18 years old to create a Fgrapher account",
-        "contentGuidelinesRequired": "You must accept the content guidelines to register as a Model"
+        "dateOfBirthImplausible": "That date of birth doesn't look right. Please check the year",
+        "contentGuidelinesRequired": "You must accept the content guidelines to register as a Model",
+        "passwordMaxBytes": "Password must be at most 72 bytes."
       },
       "booking": {
         "invalidDate": "Invalid date",
@@ -3835,7 +4048,9 @@
         "zaloUrlInvalid": "The link must come from Zalo: zalo.me, chat.zalo.me, qr.zalo.me or zaloapp.com/qr/..."
       },
       "review": {
-        "contentTooShort": "Share a bit more detail (at least 20 characters)"
+        "contentTooShort": "Share a bit more detail (at least 20 characters)",
+        "ratingRequired": "Choose a rating from 1 to 5 stars",
+        "contentTooLong": "Keep it to 1000 characters or fewer"
       },
       "service": {
         "amountTooHigh": "That amount is too large — at most 10,000,000,000₫",
@@ -3857,12 +4072,35 @@
         "passwordNumber": "Password must contain at least one number",
         "confirmPasswordRequired": "Please confirm your new password",
         "passwordsDoNotMatch": "Passwords do not match",
-        "usernameReserved": "That username is not available. Please choose another."
+        "usernameReserved": "That username is not available. Please choose another.",
+        "passwordMaxBytes": "Password must be at most 72 bytes.",
+        "onlyOneRole": "Select only one role"
       },
       "verification": {
         "fullNameRequired": "Enter your full legal name",
         "idNumberInvalid": "Enter a valid 9 or 12-digit ID number",
-        "consentRequired": "You must agree to identity document processing to submit verification"
+        "consentRequired": "You must agree to identity document processing to submit verification",
+        "businessDocRequired": "A household business or company must upload its registration certificate"
+      },
+      "costume": {
+        "nameRequired": "Enter an outfit name",
+        "priceRequired": "Enter a daily rental price",
+        "amountTooHigh": "That amount is too large"
+      },
+      "album": {
+        "titleRequired": "Album titles need at least 2 characters",
+        "titleTooLong": "Album titles are at most 120 characters",
+        "descriptionTooLong": "Descriptions are at most 1000 characters",
+        "categoryRequired": "Choose a category for this album"
+      },
+      "message": {
+        "contentRequired": "Write a message",
+        "contentTooLong": "Messages are at most 2000 characters",
+        "imageUnverified": "Image messages require verified upload metadata"
+      },
+      "post": {
+        "commentRequired": "Write something",
+        "commentTooLong": "Comments are at most 1000 characters"
       }
     },
     "auth": {
@@ -3908,6 +4146,7 @@
       "bookingCancelled": {
         "heading": "Booking cancelled",
         "body": "{otherPartyName} cancelled the {serviceName} booking on {dateLabel} at {timeLabel}.",
+        "bodyWithReason": "{otherPartyName} cancelled the {serviceName} booking on {dateLabel} at {timeLabel}. Reason: {reason}",
         "cta": "View bookings",
         "subject": "Booking cancelled — Fgrapher"
       },
@@ -4002,7 +4241,7 @@
       },
       "roleChangeApproved": {
         "heading": "Your role change request was approved",
-        "body": "Your role has been switched to {role}.",
+        "body": "Your role has been switched to {role}. Your old profile was removed: build your profile again and submit identity verification for the new role. The profile goes public only once verification is done.",
         "cta": "View roles"
       },
       "roleChangeRejected": {
@@ -4269,6 +4508,13 @@
           "title": "The request has expired",
           "message": "The request “{title}” ({code}) expired before the customer chose anyone, so your offer is closed."
         }
+      },
+      "follow": {
+        "new": {
+          "title": "New follower",
+          "message": "{name} started following you."
+        },
+        "someone": "Someone"
       },
       "post": {
         "like": {
@@ -5379,7 +5625,12 @@
         "submit": "Send message",
         "sentTitle": "Message sent",
         "sentBody": "We will get back to you as soon as we can.",
-        "failed": "Something went wrong. Please try again."
+        "failed": "Something went wrong. Please try again.",
+        "nameRequired": "Enter your name",
+        "nameTooLong": "Name can be at most {max} characters",
+        "emailInvalid": "Enter a valid email address",
+        "messageTooShort": "Message must be at least {min} characters",
+        "messageTooLong": "Message can be at most {max} characters"
       }
     },
     "help": {

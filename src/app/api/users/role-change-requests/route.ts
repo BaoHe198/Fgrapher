@@ -23,7 +23,9 @@ export async function POST(request: Request) {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = createRoleChangeRequestSchema.safeParse(body);
+    const parsed = createRoleChangeRequestSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

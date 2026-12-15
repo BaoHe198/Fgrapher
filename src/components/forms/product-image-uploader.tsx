@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareSignedUpload } from "@/lib/media/signed-upload";
+
 import {
   DndContext,
   PointerSensor,
@@ -124,35 +126,19 @@ export function ProductImageUploader({
       setError(null);
       setIsUploading(true);
 
-      const sigRes = await fetch("/api/upload/signature", { method: "POST" });
-      const sigBody = await sigRes.json();
-      if (!sigRes.ok) {
-        setError(sigBody.message ?? t("uploadUnavailable"));
-        setIsUploading(false);
-        return;
-      }
-
       const results = await Promise.all(
         accepted.map(async (file): Promise<ProductImage | null> => {
-          const compressed = await compressImageFile(file, {
-            maxBytes: UPLOAD_MAX_BYTES,
-            maxDimension: UPLOAD_MAX_DIMENSION,
-          });
-
-          const formData = new FormData();
-          formData.append("file", compressed);
-          formData.append("api_key", sigBody.data.apiKey);
-          formData.append("timestamp", String(sigBody.data.timestamp));
-          formData.append("signature", sigBody.data.signature);
-          formData.append("folder", sigBody.data.folder);
-          formData.append("transformation", sigBody.data.transformation);
-          formData.append("allowed_formats", sigBody.data.allowedFormats);
-
           try {
-            const res = await fetch(
-              `https://api.cloudinary.com/v1_1/${sigBody.data.cloudName}/auto/upload`,
-              { method: "POST", body: formData },
+            const compressed = await compressImageFile(file, {
+              maxBytes: UPLOAD_MAX_BYTES,
+              maxDimension: UPLOAD_MAX_DIMENSION,
+            });
+            const { form, url } = await prepareSignedUpload(
+              compressed,
+              "portfolio",
+              t("uploadUnavailable"),
             );
+            const res = await fetch(url, { method: "POST", body: form });
             const result = await res.json();
             if (res.ok) {
               return { url: result.secure_url, publicId: result.public_id };

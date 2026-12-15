@@ -68,7 +68,9 @@ export async function PATCH(request: Request) {
     const session = await requireAdmin();
 
     const body = await request.json();
-    const parsed = moderateMediaSchema.safeParse(body);
+    const parsed = moderateMediaSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

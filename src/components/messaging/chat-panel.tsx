@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareSignedUpload } from "@/lib/media/signed-upload";
+
 import type { BookingStatus } from "@prisma/client";
 import {
   ArrowLeft,
@@ -12,7 +14,7 @@ import {
   MoreVertical,
   Send,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -99,7 +101,7 @@ const BOOKING_STATUS_VARIANT: Record<
 
 function dateSeparatorLabel(
   date: Date,
-  labels: { today: string; yesterday: string },
+  labels: { today: string; yesterday: string; locale: string },
 ) {
   const today = new Date();
   const yesterday = new Date();
@@ -111,50 +113,23 @@ function dateSeparatorLabel(
 
   if (isSameDay(date, today)) return labels.today;
   if (isSameDay(date, yesterday)) return labels.yesterday;
-  return formatDayMonthLong(date);
+  return formatDayMonthLong(date, labels.locale);
 }
 
 async function uploadImage(
   file: File,
 ): Promise<{ url: string; publicId: string } | null> {
-  const sigRes = await fetch("/api/upload/signature", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ purpose: "chat" }),
-  });
-  const sigBody = await sigRes.json();
-  if (!sigRes.ok) return null;
-
-  const {
-    cloudName,
-    apiKey,
-    timestamp,
-    signature,
-    folder,
-    transformation,
-    allowedFormats,
-  } = sigBody.data;
   const compressed = await compressImageFile(file, {
     maxBytes: CHAT_UPLOAD_MAX_BYTES,
     maxDimension: CHAT_UPLOAD_MAX_DIMENSION,
   });
 
-  const formData = new FormData();
-  formData.append("file", compressed);
-  formData.append("api_key", apiKey);
-  formData.append("timestamp", timestamp);
-  formData.append("signature", signature);
-  formData.append("folder", folder);
-  formData.append("transformation", transformation);
-  formData.append("allowed_formats", allowedFormats);
-
-  const uploadRes = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
-    {
-      method: "POST",
-      body: formData,
-    },
+  const { form, url } = await prepareSignedUpload(
+    compressed,
+    "chat",
+    "upload_unavailable",
   );
+  const uploadRes = await fetch(url, { method: "POST", body: form });
   const uploadBody = await uploadRes.json();
   return uploadRes.ok
     ? { url: uploadBody.secure_url, publicId: uploadBody.public_id }
@@ -182,6 +157,7 @@ export function ChatPanel({
   alwaysShowBack?: boolean;
 }) {
   const t = useTranslations("sharedComponents.chatPanel");
+  const locale = useLocale();
   const statusT = useTranslations("dashboardCore.bookings.status");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -575,6 +551,7 @@ export function ChatPanel({
                     {dateSeparatorLabel(date, {
                       today: t("today"),
                       yesterday: t("yesterday"),
+                      locale,
                     })}
                     <div className="h-px flex-1 bg-border-subtle" />
                   </div>
@@ -598,7 +575,7 @@ export function ChatPanel({
                         </span>
                       </div>
                       <span className="text-body-sm text-text-secondary">
-                        {formatDate(message.booking.date)} ·{" "}
+                        {formatDate(message.booking.date, locale)} ·{" "}
                         {message.booking.startTime}
                       </span>
                       <Badge
@@ -645,7 +622,7 @@ export function ChatPanel({
                   )}
 
                   <div className="mt-1 flex items-center gap-1 text-caption text-text-tertiary">
-                    <span>{formatTime(date)}</span>
+                    <span>{formatTime(date, locale)}</span>
                     {isOwn ? (
                       message.readAt ? (
                         <CheckCheck className="size-3.5 text-gold-400" />

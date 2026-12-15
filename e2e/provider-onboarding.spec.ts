@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { createEmailVerificationToken } from "../src/services/email-verification";
 import { login } from "./helpers/auth";
 import { db, TEST_PASSWORD } from "./helpers/db";
+import { chooseOption } from "./helpers/select";
 
 // Register as provider -> verify email -> role active on a free plan ->
 // build a profile -> try a portfolio upload -> profile goes live on its own
@@ -40,7 +41,7 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   await page.goto("/register");
   await page.getByLabel("Full name").fill("Provider Persona");
   await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
-  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   // dd/mm/yyyy — DateField (src/components/ui/date-field.tsx) does not
   // accept the ISO value a native date input would take.
   await page.getByLabel("Date of birth").fill("01/01/1995");
@@ -64,6 +65,11 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   const user = await db.user.findUniqueOrThrow({ where: { email } });
   const { rawToken } = await createEmailVerificationToken(user.id);
   await page.goto(`/verify-email?token=${rawToken}`);
+  await page.getByLabel("New password", { exact: true }).fill(TEST_PASSWORD);
+  await page
+    .getByLabel("Confirm password", { exact: true })
+    .fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Verify account" }).click();
   await expect(
     page.getByRole("heading", { name: "Email verified" }),
   ).toBeVisible({ timeout: 15_000 });
@@ -98,12 +104,14 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   });
   const ward = province.wards[0];
   expect(ward).toBeTruthy();
-  await page.getByLabel("Main province").selectOption({ label: province.name });
-  // The account's own location fields come first on the page; the role
-  // profile's Ward comes after them.
-  const wardSelect = page.getByLabel("Ward", { exact: true }).last();
-  await expect(wardSelect.locator("option")).not.toHaveCount(1);
-  await wardSelect.selectOption({ label: ward.name });
+  // The account's own location fields have a Ward too (left disabled here,
+  // with no province chosen), so look only inside the profile's service
+  // area. Its ward list fills once the province's wards have loaded, which
+  // the click on the option waits for.
+  const area = page.locator("#khu-vuc");
+  await chooseOption(area.getByLabel("Main province"), province.name);
+  // A regex, not exact: the label ends in the required-field asterisk.
+  await chooseOption(area.getByLabel(/^Ward/), ward.name);
   await page.getByLabel("Detailed address").fill("12 Lê Lợi");
 
   const saveProfile = async () => {
@@ -139,7 +147,12 @@ test("provider registers, activates a role, builds a profile, and appears in sea
           signature: "fake",
           apiKey: "fake",
           cloudName: "fake",
-          folder: `fgrapher/portfolio/${user.id}`,
+          publicId: `fgrapher/portfolio/${user.id}/fake-e2e-upload`,
+          transformation: "fl_strip_profile",
+          allowedFormats: "jpg,jpeg,png,webp,gif",
+          overwrite: "false",
+          deliveryType: "upload",
+          resourceType: "image",
         },
         error: null,
         message: null,
@@ -165,7 +178,7 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   // With no album yet, the dialog opens straight on the create-album form.
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Album title").fill("Wedding highlights");
-  await dialog.getByLabel("Category").selectOption({ index: 1 });
+  await chooseOption(dialog.getByLabel("Category"), 1);
   await dialog.getByRole("button", { name: "Create album" }).click();
   await page
     .locator('input[type="file"]')

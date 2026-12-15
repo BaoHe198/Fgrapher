@@ -16,7 +16,9 @@ export async function POST(
     const { id } = await params;
 
     const body = await request.json();
-    const parsed = acceptOfferSchema.safeParse(body);
+    const parsed = acceptOfferSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {
