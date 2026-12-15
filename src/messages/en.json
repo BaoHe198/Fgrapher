@@ -4003,7 +4003,7 @@
       },
       "roleChangeApproved": {
         "heading": "Your role change request was approved",
-        "body": "Your role has been switched to {role}.",
+        "body": "Your role has been switched to {role}. Your old profile was removed: build your profile again and submit identity verification for the new role. The profile goes public only once verification is done.",
         "cta": "View roles"
       },
       "roleChangeRejected": {

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { LOCKED_TRANSACTION, lockInTransaction } from "@/lib/db-lock";
 import { PAID_ROLES } from "@/lib/constants";
 import { features } from "@/lib/features";
+import { escapeHtml } from "@/lib/utils";
 import { assignFreePlan } from "@/services/subscription";
 import { notifyCritical } from "@/services/notification";
 import { withdrawOffer } from "@/services/request-offers";
@@ -300,7 +301,7 @@ async function applyRoleChangeReview({
           heading: emailT("roleChangeRejected.heading"),
           body: reason
             ? emailT("roleChangeRejected.bodyWithReason", {
-                reason: `<strong>${reason}</strong>`,
+                reason: `<strong>${escapeHtml(reason)}</strong>`,
               })
             : emailT("roleChangeRejected.body"),
           ctaLabel: emailT("roleChangeRejected.cta"),

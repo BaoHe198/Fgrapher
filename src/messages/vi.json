@@ -4003,7 +4003,7 @@
       },
       "roleChangeApproved": {
         "heading": "Yêu cầu đổi vai trò đã được duyệt",
-        "body": "Vai trò của bạn đã được chuyển sang {role}.",
+        "body": "Vai trò của bạn đã được chuyển sang {role}. Hồ sơ cũ đã được gỡ: hãy dựng lại hồ sơ và gửi xác minh danh tính cho vai trò mới. Hồ sơ chỉ hiển thị công khai sau khi xác minh xong.",
         "cta": "Xem vai trò"
       },
       "roleChangeRejected": {
