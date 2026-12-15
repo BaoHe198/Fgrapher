@@ -4,6 +4,7 @@ import type { Role } from "@prisma/client";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import NextAuth, { CredentialsSignin } from "next-auth";
+import type { Adapter, AdapterUser } from "next-auth/adapters";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { cache } from "react";
@@ -84,13 +85,36 @@ class AccountSuspendedError extends CredentialsSignin {
   code = ACCOUNT_SUSPENDED_CODE;
 }
 
+/**
+ * The Prisma adapter, writing and looking up sign-in addresses in lower
+ * case. Google returns an address as its owner typed it, while the database
+ * keeps them lower-case and refuses the same address in another
+ * capitalisation (unique index on lower(email), migration
+ * 20261215100000_lowercase_user_emails): an exact-case adapter would miss
+ * the existing account and then fail to insert a second one.
+ */
+function lowerCaseEmailAdapter(base: Adapter): Adapter {
+  const { createUser, getUserByEmail } = base;
+  const lower = (email: string) => email.trim().toLowerCase();
+  return {
+    ...base,
+    ...(createUser && {
+      createUser: (user: AdapterUser) =>
+        createUser({ ...user, email: lower(user.email) }),
+    }),
+    ...(getUserByEmail && {
+      getUserByEmail: (email: string) => getUserByEmail(lower(email)),
+    }),
+  };
+}
+
 const {
   handlers,
   auth: uncachedAuth,
   signIn,
   signOut,
 } = NextAuth({
-  adapter: PrismaAdapter(db),
+  adapter: lowerCaseEmailAdapter(PrismaAdapter(db)),
   session: {
     strategy: "jwt",
     maxAge: SESSION_MAX_AGE_SECONDS,

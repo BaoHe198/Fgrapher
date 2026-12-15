@@ -5,7 +5,9 @@ import { PrismaClient } from "@prisma/client";
 const db = new PrismaClient();
 
 async function main() {
-  const email = process.argv[2];
+  // Sign-in addresses are stored lower-case (migration
+  // 20261215100000_lowercase_user_emails).
+  const email = process.argv[2]?.trim().toLowerCase();
   if (!email) {
     console.error("Usage: npx tsx scripts/make-admin.ts <email>");
     process.exit(1);

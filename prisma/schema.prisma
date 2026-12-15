@@ -26,6 +26,13 @@ datasource db {
 
 model User {
   id                      String    @id @default(cuid())
+  // Stored lower-case (since 20/11/2026; older rows lower-cased by migration
+  // 20261215100000_lowercase_user_emails). Beside this exact-match key, a
+  // UNIQUE index on lower("email") ("users_email_lower_key") makes the
+  // database refuse "An@gmail.com" next to "an@gmail.com". Prisma cannot
+  // express an expression index, so it lives only in that migration — like
+  // "profiles_serviceKinds_gin", `prisma migrate diff` proposes dropping it
+  // every time; leave that line out of each new hand-written migration.
   email                   String    @unique
   emailVerified           DateTime?
   // An email change waiting for its confirmation link (16/11/2026). The
