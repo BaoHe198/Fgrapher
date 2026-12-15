@@ -2610,7 +2610,8 @@
         "viewProfile": "Xem hồ sơ",
         "message": "Nhắn tin",
         "openZalo": "Mở Zalo",
-        "hirer": "{role} thuê ê-kíp"
+        "hirer": "{role} thuê ê-kíp",
+        "inactive": "Tài khoản này không còn hoạt động"
       },
       "fields": {
         "service": "Dịch vụ",
@@ -2684,6 +2685,7 @@
           "title": "Từ chối lịch đặt này",
           "reasonLabel": "Lý do",
           "messagePlaceholder": "Tin nhắn tùy chọn gửi khách hàng...",
+          "messagePlaceholderHirer": "Tin nhắn tùy chọn gửi người thuê...",
           "back": "Quay lại",
           "confirm": "Từ chối lịch đặt",
           "reasons": {
@@ -2715,6 +2717,7 @@
         }
       },
       "contactAfterAccept": "Địa chỉ chi tiết và số điện thoại của khách hiện ra sau khi bạn chấp nhận.",
+      "contactAfterAcceptHirer": "Địa chỉ chi tiết và số điện thoại của người thuê hiện ra sau khi bạn chấp nhận.",
       "answerBy": {
         "provider": "Cần trả lời trước {time} ngày {date} (còn {hours} giờ). Quá hạn, yêu cầu tự hết hiệu lực.",
         "customer": "{name} có đến {time} ngày {date} để trả lời (còn {hours} giờ). Quá hạn, yêu cầu tự hết hiệu lực và bạn có thể đặt người khác."
@@ -2722,6 +2725,7 @@
       "cancelledBy": {
         "me": "Bạn đã hủy",
         "customer": "Khách đã hủy",
+        "hirer": "Người thuê đã hủy",
         "provider": "{kind, select, studio {Studio đã hủy} makeup {Chuyên viên đã hủy} model {Người mẫu đã hủy} other {Nghệ sĩ đã hủy}}"
       },
       "fromRequest": {
@@ -3823,6 +3827,7 @@
         "onlyOneRoleAllowed": "Chỉ được chọn 1 vai trò nhà cung cấp",
         "consentServiceRequired": "Bạn phải đồng ý xử lý dữ liệu cá nhân để tạo tài khoản",
         "mustBe18": "Bạn phải từ 18 tuổi trở lên để tạo tài khoản Fgrapher",
+        "dateOfBirthImplausible": "Ngày sinh không hợp lệ, vui lòng kiểm tra lại năm sinh",
         "contentGuidelinesRequired": "Bạn phải chấp nhận nguyên tắc nội dung để đăng ký với vai trò Người mẫu",
         "passwordMaxBytes": "Mật khẩu tối đa 72 byte. Ký tự có dấu có thể chiếm nhiều byte."
       },
@@ -3925,6 +3930,7 @@
       "bookingCancelled": {
         "heading": "Lịch hẹn đã bị hủy",
         "body": "{otherPartyName} đã hủy lịch {serviceName} vào {dateLabel} lúc {timeLabel}.",
+        "bodyWithReason": "{otherPartyName} đã hủy lịch {serviceName} vào {dateLabel} lúc {timeLabel}. Lý do: {reason}",
         "cta": "Xem lịch hẹn",
         "subject": "Lịch hẹn đã bị hủy — Fgrapher"
       },
@@ -4019,7 +4025,7 @@
       },
       "roleChangeApproved": {
         "heading": "Yêu cầu đổi vai trò đã được duyệt",
-        "body": "Vai trò của bạn đã được chuyển sang {role}.",
+        "body": "Vai trò của bạn đã được chuyển sang {role}. Hồ sơ cũ đã được gỡ: hãy dựng lại hồ sơ và gửi xác minh danh tính cho vai trò mới. Hồ sơ chỉ hiển thị công khai sau khi xác minh xong.",
         "cta": "Xem vai trò"
       },
       "roleChangeRejected": {
@@ -4286,6 +4292,13 @@
           "title": "Yêu cầu đã hết hạn",
           "message": "Yêu cầu “{title}” ({code}) đã hết hạn mà khách chưa chọn ai, nên đề nghị của bạn đã đóng."
         }
+      },
+      "follow": {
+        "new": {
+          "title": "Người theo dõi mới",
+          "message": "{name} đã bắt đầu theo dõi bạn."
+        },
+        "someone": "Một người dùng"
       },
       "post": {
         "like": {

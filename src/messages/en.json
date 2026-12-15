@@ -2610,7 +2610,8 @@
         "viewProfile": "View profile",
         "message": "Message",
         "openZalo": "Open Zalo",
-        "hirer": "{role} hiring crew"
+        "hirer": "{role} hiring crew",
+        "inactive": "This account is no longer active"
       },
       "fields": {
         "service": "Service",
@@ -2684,6 +2685,7 @@
           "title": "Decline this booking",
           "reasonLabel": "Reason",
           "messagePlaceholder": "Optional message to the customer...",
+          "messagePlaceholderHirer": "Optional message to the hirer...",
           "back": "Back",
           "confirm": "Decline booking",
           "reasons": {
@@ -2715,6 +2717,7 @@
         }
       },
       "contactAfterAccept": "The customer's street address and phone number appear once you accept.",
+      "contactAfterAcceptHirer": "The hirer's street address and phone number appear once you accept.",
       "answerBy": {
         "provider": "Answer before {time} on {date} ({hours} hours left). After that the request expires on its own.",
         "customer": "{name} has until {time} on {date} to answer ({hours} hours left). After that the request expires and you can book someone else."
@@ -2722,6 +2725,7 @@
       "cancelledBy": {
         "me": "You cancelled",
         "customer": "Client cancelled",
+        "hirer": "The hirer cancelled",
         "provider": "{kind, select, studio {Studio cancelled} model {Model cancelled} other {Artist cancelled}}"
       },
       "fromRequest": {
@@ -3823,6 +3827,7 @@
         "onlyOneRoleAllowed": "You can only select 1 provider role",
         "consentServiceRequired": "You must agree to data processing to create an account",
         "mustBe18": "You must be at least 18 years old to create a Fgrapher account",
+        "dateOfBirthImplausible": "That date of birth doesn't look right. Please check the year",
         "contentGuidelinesRequired": "You must accept the content guidelines to register as a Model",
         "passwordMaxBytes": "Password must be at most 72 bytes."
       },
@@ -3925,6 +3930,7 @@
       "bookingCancelled": {
         "heading": "Booking cancelled",
         "body": "{otherPartyName} cancelled the {serviceName} booking on {dateLabel} at {timeLabel}.",
+        "bodyWithReason": "{otherPartyName} cancelled the {serviceName} booking on {dateLabel} at {timeLabel}. Reason: {reason}",
         "cta": "View bookings",
         "subject": "Booking cancelled — Fgrapher"
       },
@@ -4019,7 +4025,7 @@
       },
       "roleChangeApproved": {
         "heading": "Your role change request was approved",
-        "body": "Your role has been switched to {role}.",
+        "body": "Your role has been switched to {role}. Your old profile was removed: build your profile again and submit identity verification for the new role. The profile goes public only once verification is done.",
         "cta": "View roles"
       },
       "roleChangeRejected": {
@@ -4286,6 +4292,13 @@
           "title": "The request has expired",
           "message": "The request “{title}” ({code}) expired before the customer chose anyone, so your offer is closed."
         }
+      },
+      "follow": {
+        "new": {
+          "title": "New follower",
+          "message": "{name} started following you."
+        },
+        "someone": "Someone"
       },
       "post": {
         "like": {

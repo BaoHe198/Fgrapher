@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isAtLeast18 } from "@/lib/account/age-gate";
+import { isAtLeast18, isPlausibleBirthDate } from "@/lib/account/age-gate";
 
 const encoder = new TextEncoder();
 
@@ -113,6 +113,10 @@ export const registerSchema = z
     message: "You must be at least 18 years old to create a Fgrapher account",
     path: ["dateOfBirth"],
   })
+  .refine((data) => isPlausibleBirthDate(new Date(data.dateOfBirth)), {
+    message: "Please check your date of birth",
+    path: ["dateOfBirth"],
+  })
   .refine(
     (data) =>
       !data.roles.includes("MODEL") || data.acceptedContentGuidelines === true,
@@ -149,6 +153,10 @@ export const completeProfileSchema = z
   .refine((data) => isAtLeast18(new Date(data.dateOfBirth)), {
     message: "You must be at least 18 years old to use Fgrapher",
     path: ["dateOfBirth"],
+  })
+  .refine((data) => isPlausibleBirthDate(new Date(data.dateOfBirth)), {
+    message: "Please check your date of birth",
+    path: ["dateOfBirth"],
   });
 
 export type CompleteProfileInput = z.infer<typeof completeProfileSchema>;
@@ -171,6 +179,10 @@ export function getCompleteProfileSchema(t: (key: string) => string) {
     })
     .refine((data) => isAtLeast18(new Date(data.dateOfBirth)), {
       message: t("mustBe18"),
+      path: ["dateOfBirth"],
+    })
+    .refine((data) => isPlausibleBirthDate(new Date(data.dateOfBirth)), {
+      message: t("dateOfBirthImplausible"),
       path: ["dateOfBirth"],
     });
 }
@@ -211,6 +223,10 @@ export function getRegisterSchema(t: (key: string) => string) {
     })
     .refine((data) => isAtLeast18(new Date(data.dateOfBirth)), {
       message: t("mustBe18"),
+      path: ["dateOfBirth"],
+    })
+    .refine((data) => isPlausibleBirthDate(new Date(data.dateOfBirth)), {
+      message: t("dateOfBirthImplausible"),
       path: ["dateOfBirth"],
     })
     .refine(

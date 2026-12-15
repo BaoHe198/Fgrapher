@@ -15,6 +15,7 @@ export interface CartItemWithProduct {
       name: string | null;
       firstName: string | null;
       profiles: {
+        displayName: string | null;
         shopName: string | null;
         // null = this shop does not deliver at all, which is different from
         // a 0 fee (free delivery) — see lib/pricing.ts's resolveDeliveryFee.

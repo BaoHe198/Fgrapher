@@ -41,3 +41,28 @@ export function resolvePartyName(
     displayName ?? party.firstName ?? party.name ?? party.username ?? fallback
   );
 }
+
+export interface SellerParty extends Omit<NamedParty, "profiles"> {
+  /** The seller's Chợ F profile (SELLER_ROLES), with the shop-name field. */
+  profiles?:
+    | { displayName: string | null; shopName?: string | null; role?: string }[]
+    | null;
+}
+
+// Chợ F's name for a seller: the same name their profile page and the chat
+// show (displayName — a shop's one name is saved there too), then the
+// shop-name field for a profile saved before that, then the personal name.
+// The product card, product page, cart and orders used to start at the
+// personal name, so "Minh Anh Camera" in a chat was "Anh" on its listings.
+export function resolveSellerName(seller: SellerParty, fallback: string) {
+  return resolvePartyName(
+    {
+      ...seller,
+      profiles: seller.profiles?.map((profile) => ({
+        displayName: profile.displayName ?? profile.shopName ?? null,
+        role: profile.role,
+      })),
+    },
+    fallback,
+  );
+}

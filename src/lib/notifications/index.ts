@@ -278,10 +278,11 @@ export const NOTIFICATION_POLICY: Record<
   PLACE_APPROVED: { feature: "core", inApp: true, email: "none" },
   PLACE_REJECTED: { feature: "core", inApp: true, email: "none" },
   // --- Social feed (out of MVP scope — dormant) ---------------------
+  // In-app only: a new follower is not worth an email (services/follows.ts).
   NEW_FOLLOWER: {
     feature: "social",
     inApp: true,
-    email: "preference",
+    email: "none",
     preferenceKey: "newFollower",
   },
   NEW_LIKE: { feature: "social", inApp: true, email: "none" },

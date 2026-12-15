@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { GearIcon } from "@/components/shop/gear-icon";
+import { resolveSellerName, type SellerParty } from "@/lib/party-name";
 import { normalizeProductCategory } from "@/lib/validations/product";
 import { cn, formatCurrency } from "@/lib/utils";
 
@@ -18,7 +19,7 @@ interface ProductCardProps {
     condition: string;
     stock: number;
     images: { url: string }[];
-    user: { name: string | null; firstName: string | null };
+    user: SellerParty;
   };
 }
 
@@ -37,8 +38,7 @@ export async function ProductCard({ product }: ProductCardProps) {
     FAIR: tCondition("fair"),
     AVERAGE: tCondition("average"),
   };
-  const shopName =
-    product.user.firstName ?? product.user.name ?? t("shopFallback");
+  const shopName = resolveSellerName(product.user, t("shopFallback"));
   const outOfStock = product.type !== "RENT" && product.stock === 0;
   const category = normalizeProductCategory(product.category);
   const typeLabel =
