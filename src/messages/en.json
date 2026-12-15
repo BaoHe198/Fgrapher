@@ -5379,7 +5379,12 @@
         "submit": "Send message",
         "sentTitle": "Message sent",
         "sentBody": "We will get back to you as soon as we can.",
-        "failed": "Something went wrong. Please try again."
+        "failed": "Something went wrong. Please try again.",
+        "nameRequired": "Enter your name",
+        "nameTooLong": "Name can be at most {max} characters",
+        "emailInvalid": "Enter a valid email address",
+        "messageTooShort": "Message must be at least {min} characters",
+        "messageTooLong": "Message can be at most {max} characters"
       }
     },
     "help": {

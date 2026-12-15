@@ -5379,7 +5379,12 @@
         "submit": "Gửi tin nhắn",
         "sentTitle": "Đã gửi tin nhắn",
         "sentBody": "Chúng tôi sẽ phản hồi bạn sớm nhất có thể.",
-        "failed": "Đã xảy ra lỗi. Vui lòng thử lại."
+        "failed": "Đã xảy ra lỗi. Vui lòng thử lại.",
+        "nameRequired": "Vui lòng nhập họ và tên",
+        "nameTooLong": "Họ và tên tối đa {max} ký tự",
+        "emailInvalid": "Vui lòng nhập email hợp lệ",
+        "messageTooShort": "Nội dung cần ít nhất {min} ký tự",
+        "messageTooLong": "Nội dung tối đa {max} ký tự"
       }
     },
     "help": {
