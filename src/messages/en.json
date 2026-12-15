@@ -1947,6 +1947,20 @@
       "invalidInput": "Invalid report",
       "submitted": "Report submitted",
       "submitFailed": "Failed to submit report"
+    },
+    "services": {
+      "invalidInput": "Invalid input",
+      "profileNotOwned": "This profile does not belong to you",
+      "roleNotBookable": "This role does not offer bookable services",
+      "kindNotAllowed": "This role cannot offer that service",
+      "photoNotFound": "Photo not found",
+      "created": "Service created",
+      "createFailed": "Failed to create service",
+      "notFound": "Service not found",
+      "updated": "Service updated",
+      "updateFailed": "Failed to update service",
+      "deleted": "Service deleted",
+      "deleteFailed": "Failed to delete service"
     }
   },
   "dashboardCore": {

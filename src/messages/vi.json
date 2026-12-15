@@ -1947,6 +1947,20 @@
       "invalidInput": "Dữ liệu báo cáo không hợp lệ",
       "submitted": "Đã gửi báo cáo",
       "submitFailed": "Không thể gửi báo cáo, vui lòng thử lại"
+    },
+    "services": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "profileNotOwned": "Hồ sơ này không phải của bạn",
+      "roleNotBookable": "Vai trò này không có gói dịch vụ để đặt lịch",
+      "kindNotAllowed": "Vai trò này không cung cấp loại dịch vụ đó",
+      "photoNotFound": "Không tìm thấy ảnh",
+      "created": "Đã tạo gói dịch vụ",
+      "createFailed": "Không thể tạo gói dịch vụ, vui lòng thử lại",
+      "notFound": "Không tìm thấy gói dịch vụ",
+      "updated": "Đã cập nhật gói dịch vụ",
+      "updateFailed": "Không thể cập nhật gói dịch vụ, vui lòng thử lại",
+      "deleted": "Đã xóa gói dịch vụ",
+      "deleteFailed": "Không thể xóa gói dịch vụ, vui lòng thử lại"
     }
   },
   "dashboardCore": {
