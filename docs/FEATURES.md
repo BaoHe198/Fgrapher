@@ -653,7 +653,7 @@ Hệ thống có hạ tầng cho:
 - lưu dấu thời điểm/IP khi phù hợp;
 - KYC không công khai bằng signed URL sống ngắn;
 - audit mỗi lần admin xem tài liệu nhạy cảm;
-- retention và cron xoá KYC;
+- retention và cron xoá KYC; ảnh giấy tờ tải lên mà không nộp bị xoá sau 7 ngày (cron `purge-unused-uploads`), và đường dẫn lưu trong DB không mang chữ ký mở ảnh;
 - soft delete/yêu cầu xoá dữ liệu;
 - hạn chế dữ liệu cá nhân trong API công khai và áp dụng quy tắc che số điện thoại,
   địa chỉ và điểm chụp của khách trong bản tải dữ liệu booking của nhà cung cấp.

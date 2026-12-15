@@ -351,9 +351,16 @@ export function isOwnKycAsset(
 }
 
 export function generateKycUploadSignature(userId: string) {
-  const timestamp = Math.round(Date.now() / 1000);
-  const folder = `${KYC_FOLDER_PREFIX}/${userId}`;
+  const now = Date.now();
+  const timestamp = Math.floor(now / 1000);
+  // One signature per file, naming the file it is for (same scheme as
+  // generateUploadSignature): the server then knows every KYC upload it
+  // allowed, so the clean-up cron (services/unused-uploads.ts) can delete
+  // a document that was uploaded but never submitted. Signing `overwrite`
+  // false stops a reused signature from replacing a submitted document.
+  const publicId = `${KYC_FOLDER_PREFIX}/${userId}/fg-${now}-${randomUUID()}`;
   const type = "authenticated" as const;
+  const overwrite = "false";
   // `type` must be part of the signed params — Cloudinary requires every
   // non-file param sent to the upload API to be included in the
   // signature, or the upload is rejected. This is what actually forces
@@ -361,7 +368,8 @@ export function generateKycUploadSignature(userId: string) {
   // client being able to request public delivery.
   const paramsToSign = {
     timestamp,
-    folder,
+    public_id: publicId,
+    overwrite,
     type,
     allowed_formats: KYC_ALLOWED_FORMATS,
   };
@@ -376,7 +384,8 @@ export function generateKycUploadSignature(userId: string) {
     signature,
     apiKey: process.env.CLOUDINARY_API_KEY,
     cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    folder,
+    publicId,
+    overwrite,
     type,
     allowedFormats: KYC_ALLOWED_FORMATS,
   };
@@ -418,8 +427,14 @@ export function withoutDeliverySignature(url: string) {
 }
 
 export async function deleteKycAsset(publicId: string) {
-  await cloudinary.uploader.destroy(publicId, {
+  const { result } = await cloudinary.uploader.destroy(publicId, {
     resource_type: "image",
     type: "authenticated",
+    invalidate: true,
   });
+  // "not found" is success here: the file is gone either way. Anything else
+  // must throw so the caller keeps the row and tries again next run.
+  if (result !== "ok" && result !== "not found") {
+    throw new Error("Cloudinary deletion failed");
+  }
 }

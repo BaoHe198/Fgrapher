@@ -23,7 +23,8 @@ interface KycSignature {
   apiKey: string;
   timestamp: number;
   signature: string;
-  folder: string;
+  publicId: string;
+  overwrite: string;
   type: string;
   allowedFormats: string;
 }
@@ -36,7 +37,8 @@ function uploadKycFile(file: File, signature: KycSignature) {
       formData.append("api_key", signature.apiKey);
       formData.append("timestamp", String(signature.timestamp));
       formData.append("signature", signature.signature);
-      formData.append("folder", signature.folder);
+      formData.append("public_id", signature.publicId);
+      formData.append("overwrite", signature.overwrite);
       formData.append("type", signature.type);
       formData.append("allowed_formats", signature.allowedFormats);
 
@@ -318,22 +320,25 @@ export function VerificationForm({
     setError(null);
     setIsSubmitting(true);
     try {
-      const sigRes = await fetch("/api/verification/upload-signature", {
-        method: "POST",
-      });
-      const sigBody = await sigRes.json();
-      if (!sigRes.ok) {
-        setError(sigBody.message ?? t("uploadsUnavailable"));
-        return;
-      }
+      // One signature per document (each names its own file). A refused
+      // signature stops the submission with the server's own message.
+      const signFor = async () => {
+        const sigRes = await fetch("/api/verification/upload-signature", {
+          method: "POST",
+        });
+        const sigBody = await sigRes.json();
+        if (!sigRes.ok) {
+          throw new Error(sigBody.message ?? t("uploadsUnavailable"));
+        }
+        return sigBody.data as KycSignature;
+      };
+      const upload = async (file: File) => uploadKycFile(file, await signFor());
 
       const [front, back, face, businessDocUpload] = await Promise.all([
-        uploadKycFile(idFront, sigBody.data),
-        uploadKycFile(idBack, sigBody.data),
-        uploadKycFile(selfie, sigBody.data),
-        businessDoc
-          ? uploadKycFile(businessDoc, sigBody.data)
-          : Promise.resolve(null),
+        upload(idFront),
+        upload(idBack),
+        upload(selfie),
+        businessDoc ? upload(businessDoc) : Promise.resolve(null),
       ]);
 
       const res = await fetch("/api/verification", {

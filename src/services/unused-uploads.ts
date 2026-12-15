@@ -1,11 +1,31 @@
 import { db } from "@/lib/db";
 import {
   deleteCloudinaryAsset,
+  deleteKycAsset,
   isCloudinaryConfigured,
 } from "@/lib/media/cloudinary";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CLOUDINARY_TYPES = ["image", "video", "raw"] as const;
+
+// An identity document is only ever named by the verification columns of a
+// UserRole row. Kept while any row still points at it; the 90-day KYC purge
+// (services/verification.ts) handles submitted documents on its own clock.
+async function isKycDocumentReferenced(publicId: string) {
+  const segment = `/${publicId}.`;
+  const [result] = await db.$queryRaw<{ referenced: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM "user_roles" WHERE
+        ${publicId} IN (
+          "verificationIdPublicId", "verificationIdBackPublicId",
+          "verificationSelfiePublicId", "verificationBusinessDocPublicId"
+        )
+        OR strpos(concat_ws(' ', "verificationIdUrl", "verificationIdBackUrl",
+          "verificationSelfieUrl", "verificationBusinessDocUrl"), ${segment}) > 0
+    ) AS referenced
+  `;
+  return result.referenced;
+}
 
 // A delete is permanent, so a row counts as using the file if it names it by
 // public ID or anywhere in a stored address: a path that saves only the URL
@@ -50,6 +70,13 @@ export async function purgeUnusedUploads(now = new Date()) {
     const batch = pending.slice(index, index + 10);
     const settled = await Promise.allSettled(
       batch.map(async ({ publicId, resourceType }) => {
+        if (resourceType === "kyc") {
+          if (!(await isKycDocumentReferenced(publicId))) {
+            await deleteKycAsset(publicId);
+          }
+          await db.pendingCloudUpload.deleteMany({ where: { publicId } });
+          return;
+        }
         const referenced = await isReferenced(publicId);
         await Promise.all(
           CLOUDINARY_TYPES.filter(
