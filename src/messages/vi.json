@@ -2595,7 +2595,8 @@
         "viewProfile": "Xem hồ sơ",
         "message": "Nhắn tin",
         "openZalo": "Mở Zalo",
-        "hirer": "{role} thuê ê-kíp"
+        "hirer": "{role} thuê ê-kíp",
+        "inactive": "Tài khoản này không còn hoạt động"
       },
       "fields": {
         "service": "Dịch vụ",

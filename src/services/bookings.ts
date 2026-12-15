@@ -339,6 +339,16 @@ const VERIFIED_ROLE_SELECT = {
   take: 1,
 };
 
+// The account-state columns read only to decide otherPartyInactive.
+function withoutAccountState<
+  T extends { deletedAt: Date | null; isSuspended: boolean },
+>(party: T): Omit<T, "deletedAt" | "isSuspended"> {
+  const copy: Partial<T> = { ...party };
+  delete copy.deletedAt;
+  delete copy.isSuspended;
+  return copy as Omit<T, "deletedAt" | "isSuspended">;
+}
+
 export async function getBookingDetail(bookingId: string, userId: string) {
   const booking = await db.booking.findUnique({
     where: { id: bookingId },
@@ -355,6 +365,10 @@ export async function getBookingDetail(bookingId: string, userId: string) {
           // Model) — show their verified badge too, not just the
           // provider's.
           roles: VERIFIED_ROLE_SELECT,
+          // Read to tell the other side the account is gone; never sent
+          // on (see otherPartyInactive below).
+          deletedAt: true,
+          isSuspended: true,
         },
       },
       provider: {
@@ -370,6 +384,8 @@ export async function getBookingDetail(bookingId: string, userId: string) {
           // rather than trying to resolve which one this booking is for.
           roles: VERIFIED_ROLE_SELECT,
           profiles: { select: { displayName: true, role: true } },
+          deletedAt: true,
+          isSuspended: true,
         },
       },
       service: { select: { name: true, description: true, duration: true } },
@@ -547,8 +563,27 @@ export async function getBookingDetail(bookingId: string, userId: string) {
     }),
   ]);
 
+  // A deleted or suspended account keeps its bookings, but the page must
+  // not offer to message it or vouch for it: "Nhắn tin" led to a dead
+  // conversation and "Đã xác minh" still showed on a closed account. The
+  // flag is all the viewer gets — not which of the two it was, nor when.
+  const otherParty = viewerIsProvider ? booking.customer : booking.provider;
+  const otherPartyInactive =
+    otherParty.deletedAt !== null || otherParty.isSuspended;
+  const customer = withoutAccountState(booking.customer);
+  const provider = withoutAccountState(booking.provider);
+
   return {
     ...booking,
+    customer: {
+      ...customer,
+      roles: !viewerIsProvider || !otherPartyInactive ? customer.roles : [],
+    },
+    provider: {
+      ...provider,
+      roles: viewerIsProvider || !otherPartyInactive ? provider.roles : [],
+    },
+    otherPartyInactive,
     statusHistory: booking.statusHistory.map((entry) => ({
       toStatus: entry.toStatus,
       createdAt: entry.createdAt,
@@ -587,9 +622,10 @@ export async function getBookingDetail(bookingId: string, userId: string) {
     // A booking cancelled after it was confirmed stopped at the shoot, not
     // at the confirmation.
     wasConfirmed,
-    providerZaloUrl: providerContact?.zaloUrl
-      ? normalizeZaloUrl(providerContact.zaloUrl)
-      : null,
+    providerZaloUrl:
+      providerContact?.zaloUrl && !otherPartyInactive
+        ? normalizeZaloUrl(providerContact.zaloUrl)
+        : null,
   };
 }
 

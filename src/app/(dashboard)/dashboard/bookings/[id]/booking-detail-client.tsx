@@ -106,6 +106,8 @@ export type BookingDetail = Booking & {
   isFirstBookingBetweenParties: boolean;
   /** False when the other party is a customer: no public page to open. */
   otherPartyHasPublicPage: boolean;
+  /** The other party's account was deleted or suspended. */
+  otherPartyInactive: boolean;
   providerZaloUrl: string | null;
   /** Crew hire: the provider who hired, and the page they hire under. */
   requester: { role: string; pageName: string | null } | null;
@@ -511,7 +513,8 @@ export function BookingDetailClient({
               <div className="flex min-w-0 flex-col">
                 <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-body-md font-semibold! text-text-primary">
                   {otherName}
-                  {(otherParty.roles?.length ?? 0) > 0 ? (
+                  {(otherParty.roles?.length ?? 0) > 0 &&
+                  !booking.otherPartyInactive ? (
                     <Badge variant="accent">{t("otherParty.verified")}</Badge>
                   ) : null}
                 </span>
@@ -526,6 +529,11 @@ export function BookingDetailClient({
                       ? tRole(booking.providerRole as Role)
                       : t("otherParty.provider")}
                 </span>
+                {booking.otherPartyInactive ? (
+                  <span className="text-body-sm text-text-tertiary">
+                    {t("otherParty.inactive")}
+                  </span>
+                ) : null}
               </div>
             </div>
             <div className="flex gap-2 max-sm:[&>*]:flex-1">
@@ -539,16 +547,18 @@ export function BookingDetailClient({
                   {t("otherParty.viewProfile")}
                 </Button>
               ) : null}
-              <Button
-                size="sm"
-                variant="secondary"
-                nativeButton={false}
-                render={
-                  <Link href={`/dashboard/messages?to=${otherParty.id}`} />
-                }
-              >
-                {t("otherParty.message")}
-              </Button>
+              {booking.otherPartyInactive ? null : (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  nativeButton={false}
+                  render={
+                    <Link href={`/dashboard/messages?to=${otherParty.id}`} />
+                  }
+                >
+                  {t("otherParty.message")}
+                </Button>
+              )}
               {!viewerIsProvider && booking.providerZaloUrl ? (
                 <Button
                   size="sm"
@@ -857,15 +867,17 @@ export function BookingDetailClient({
 
             {booking.status === "CONFIRMED" ? (
               <>
-                <Button
-                  variant="secondary"
-                  nativeButton={false}
-                  render={
-                    <Link href={`/dashboard/messages?to=${otherParty.id}`} />
-                  }
-                >
-                  {t("actions.message")}
-                </Button>
+                {booking.otherPartyInactive ? null : (
+                  <Button
+                    variant="secondary"
+                    nativeButton={false}
+                    render={
+                      <Link href={`/dashboard/messages?to=${otherParty.id}`} />
+                    }
+                  >
+                    {t("actions.message")}
+                  </Button>
+                )}
                 <Button
                   variant="secondary"
                   disabled={busy}

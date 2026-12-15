@@ -2595,7 +2595,8 @@
         "viewProfile": "View profile",
         "message": "Message",
         "openZalo": "Open Zalo",
-        "hirer": "{role} hiring crew"
+        "hirer": "{role} hiring crew",
+        "inactive": "This account is no longer active"
       },
       "fields": {
         "service": "Service",
