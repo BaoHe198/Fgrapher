@@ -59,11 +59,12 @@ export async function PATCH(
     const body = await request.json();
     const parsed = updateBookingStatusSchema.safeParse(body);
     if (!parsed.success) {
+      // No custom messages on this schema: zod's own would be English.
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
+          message: t("invalidInput"),
         },
         { status: 400 },
       );

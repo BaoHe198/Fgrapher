@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
-import { createBookingSchema } from "@/lib/validations/booking";
+import { getCreateBookingSchema } from "@/lib/validations/booking";
 import { isProviderRoleSet } from "@/services/dashboard";
 import {
   BookingActionError,
@@ -74,7 +74,9 @@ export async function POST(request: Request) {
   try {
     const session = await requireAuth();
     const body = await request.json();
-    const parsed = createBookingSchema.safeParse(body);
+    const parsed = getCreateBookingSchema(
+      await getTranslations("libServices.validation.booking"),
+    ).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
