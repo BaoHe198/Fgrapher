@@ -3811,6 +3811,7 @@
         "onlyOneRoleAllowed": "You can only select 1 provider role",
         "consentServiceRequired": "You must agree to data processing to create an account",
         "mustBe18": "You must be at least 18 years old to create a Fgrapher account",
+        "dateOfBirthImplausible": "That date of birth doesn't look right. Please check the year",
         "contentGuidelinesRequired": "You must accept the content guidelines to register as a Model"
       },
       "booking": {

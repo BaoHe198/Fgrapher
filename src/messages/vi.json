@@ -3811,6 +3811,7 @@
         "onlyOneRoleAllowed": "Chỉ được chọn 1 vai trò nhà cung cấp",
         "consentServiceRequired": "Bạn phải đồng ý xử lý dữ liệu cá nhân để tạo tài khoản",
         "mustBe18": "Bạn phải từ 18 tuổi trở lên để tạo tài khoản Fgrapher",
+        "dateOfBirthImplausible": "Ngày sinh không hợp lệ, vui lòng kiểm tra lại năm sinh",
         "contentGuidelinesRequired": "Bạn phải chấp nhận nguyên tắc nội dung để đăng ký với vai trò Người mẫu"
       },
       "booking": {
