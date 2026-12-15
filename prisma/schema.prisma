@@ -1059,6 +1059,11 @@ model ProfileServiceArea {
 // when a search in a province+role combination comes up empty/thin. No
 // availability notification delivery exists yet. Confirmed rows capture
 // demand per province; a null confirmedAt marks an older, unconfirmed row.
+// One row per (lower(email), provinceId, role): a UNIQUE expression index
+// ("waitlist_entries_email_lower_province_role_key", migration
+// 20261215110000_unique_waitlist_entries) that Prisma cannot express, so it
+// lives only in the migration — `prisma migrate diff` proposes dropping it,
+// the same as "profiles_serviceKinds_gin".
 model WaitlistEntry {
   id         String   @id @default(cuid())
   confirmedAt DateTime?
