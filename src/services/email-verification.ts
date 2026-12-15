@@ -3,6 +3,7 @@ import crypto from "crypto";
 
 import { appUrl } from "@/lib/app-url";
 import { db } from "@/lib/db";
+import { isUniqueViolation } from "@/lib/db-lock";
 import { getTranslations } from "next-intl/server";
 
 import { bookingEmailShell, sendEmail, verifyEmailHtml } from "@/lib/email";
@@ -344,37 +345,45 @@ const prismaStore: EmailVerificationStore = {
     verifiedAt,
     tokenHash,
   ) => {
-    const outcome = await db.$transaction(async (tx) => {
-      const { count } = await tx.emailVerificationToken.deleteMany({
-        where: { id: tokenId, tokenHash, expiresAt: { gt: verifiedAt } },
+    // Two accounts confirming the same new address at the same instant both
+    // pass the holder check; the unique index on lower(email) refuses the
+    // second swap, which is the same answer as finding a holder.
+    const outcome = await db
+      .$transaction(async (tx) => {
+        const { count } = await tx.emailVerificationToken.deleteMany({
+          where: { id: tokenId, tokenHash, expiresAt: { gt: verifiedAt } },
+        });
+        if (count !== 1) return "lost" as const;
+        const holder = await tx.user.findFirst({
+          where: { email: { equals: newEmail, mode: "insensitive" } },
+          select: { id: true },
+        });
+        if (holder && holder.id !== userId) return "taken" as const;
+        await tx.verificationToken.deleteMany({
+          where: { identifier: oldEmail },
+        });
+        // Only if the pending address is still the one this link was sent
+        // for: a newer change request issues a new token anyway.
+        const { count: changed } = await tx.user.updateMany({
+          where: {
+            id: userId,
+            email: oldEmail,
+            pendingEmail: newEmail,
+            deletedAt: null,
+          },
+          data: {
+            email: newEmail,
+            sessionVersion: { increment: 1 },
+            pendingEmail: null,
+            emailVerified: verifiedAt,
+          },
+        });
+        return changed === 1 ? ("changed" as const) : ("lost" as const);
+      })
+      .catch((err: unknown) => {
+        if (isUniqueViolation(err)) return "taken" as const;
+        throw err;
       });
-      if (count !== 1) return "lost" as const;
-      const holder = await tx.user.findFirst({
-        where: { email: { equals: newEmail, mode: "insensitive" } },
-        select: { id: true },
-      });
-      if (holder && holder.id !== userId) return "taken" as const;
-      await tx.verificationToken.deleteMany({
-        where: { identifier: oldEmail },
-      });
-      // Only if the pending address is still the one this link was sent
-      // for: a newer change request issues a new token anyway.
-      const { count: changed } = await tx.user.updateMany({
-        where: {
-          id: userId,
-          email: oldEmail,
-          pendingEmail: newEmail,
-          deletedAt: null,
-        },
-        data: {
-          email: newEmail,
-          sessionVersion: { increment: 1 },
-          pendingEmail: null,
-          emailVerified: verifiedAt,
-        },
-      });
-      return changed === 1 ? ("changed" as const) : ("lost" as const);
-    });
     if (outcome === "taken") {
       await db.user.updateMany({
         where: { id: userId, pendingEmail: newEmail },

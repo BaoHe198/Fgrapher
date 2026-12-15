@@ -7,6 +7,7 @@ import {
   requireAuth,
 } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
+import { LOCKED_TRANSACTION, lockInTransaction } from "@/lib/db-lock";
 import { PORTFOLIO_ROLES } from "@/lib/constants";
 import { ROLE_PLANS } from "@/lib/constants/plans";
 import {
@@ -66,24 +67,14 @@ export async function POST(request: Request) {
 
     await requireActiveSubscription(session.user.id, profile.role);
 
-    const [maxOrder, existingCount] = await Promise.all([
-      db.profileMedia.aggregate({
-        where: { profileId: profile.id },
-        _max: { order: true },
-      }),
-      // Prompt G3, VIỆC 3 — "tính trên TỔNG số ảnh của hồ sơ chứ không
-      // phải theo từng album": unchanged by albums (this already counted
-      // across the whole profile, never per-album), just now also
-      // excludes soft-deleted photos so a trashed photo doesn't count
-      // against the limit while it's awaiting purge.
-      db.profileMedia.count({
-        where: { profileId: profile.id, deletedAt: null },
-      }),
-    ]);
-
+    // Prompt G3, VIỆC 3 — "tính trên TỔNG số ảnh của hồ sơ chứ không
+    // phải theo từng album": counted across the whole profile, never
+    // per-album, and excluding soft-deleted photos so a trashed photo
+    // doesn't count against the limit while it's awaiting purge.
+    const activeMedia = { profileId: profile.id, deletedAt: null };
     const limit = ROLE_PLANS[profile.role]?.maxPortfolioImages;
-    if (limit && existingCount >= limit) {
-      return NextResponse.json(
+    const limitReached = (limit: number) =>
+      NextResponse.json(
         {
           data: null,
           error: "limit_reached",
@@ -91,6 +82,14 @@ export async function POST(request: Request) {
         },
         { status: 403 },
       );
+
+    // A quick refusal before the checks below go out to Cloudinary or
+    // Vimeo; the count that decides is taken again under the lock.
+    if (
+      limit &&
+      (await db.profileMedia.count({ where: activeMedia })) >= limit
+    ) {
+      return limitReached(limit);
     }
 
     if (parsed.data.albumId) {
@@ -161,24 +160,39 @@ export async function POST(request: Request) {
       });
     }
 
-    const media = await db.profileMedia.create({
-      data: {
-        profileId: profile.id,
-        albumId: parsed.data.albumId,
-        url,
-        publicId: link ? null : parsed.data.publicId,
-        type: link ? "VIDEO" : parsed.data.type,
-        title: parsed.data.title,
-        // A linked video is laid out at the players' own 16:9.
-        width: link ? 1280 : parsed.data.width,
-        height: link ? 720 : parsed.data.height,
-        order: (maxOrder._max.order ?? -1) + 1,
-        // Server-set, never trusted from the client — the request having
-        // passed createPortfolioMediaSchema's rightsConfirmed refine is
-        // what gets us here at all.
-        rightsConfirmedAt: new Date(),
-      },
-    });
+    // Count and insert under one lock per profile. Counted outside it, a
+    // batch of parallel uploads each saw room for one more and together
+    // went past the plan's limit; the order number raced the same way.
+    const media = await db.$transaction(async (tx) => {
+      await lockInTransaction(tx, `portfolio:${profile.id}`);
+      const existingCount = await tx.profileMedia.count({
+        where: activeMedia,
+      });
+      if (limit && existingCount >= limit) return null;
+      const maxOrder = await tx.profileMedia.aggregate({
+        where: { profileId: profile.id },
+        _max: { order: true },
+      });
+      return tx.profileMedia.create({
+        data: {
+          profileId: profile.id,
+          albumId: parsed.data.albumId,
+          url,
+          publicId: link ? null : parsed.data.publicId,
+          type: link ? "VIDEO" : parsed.data.type,
+          title: parsed.data.title,
+          // A linked video is laid out at the players' own 16:9.
+          width: link ? 1280 : parsed.data.width,
+          height: link ? 720 : parsed.data.height,
+          order: (maxOrder._max.order ?? -1) + 1,
+          // Server-set, never trusted from the client — the request having
+          // passed createPortfolioMediaSchema's rightsConfirmed refine is
+          // what gets us here at all.
+          rightsConfirmedAt: new Date(),
+        },
+      });
+    }, LOCKED_TRANSACTION);
+    if (!media) return limitReached(limit ?? 0);
 
     // Fire-and-forget: MockScanner always defers to the human queue today
     // (see services/moderation.ts), so this never blocks the response —

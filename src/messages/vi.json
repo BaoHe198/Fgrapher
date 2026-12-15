@@ -1626,6 +1626,8 @@
       "moderationUpdateFailed": "Không thể cập nhật kiểm duyệt",
       "reportUpdated": "Đã cập nhật báo cáo",
       "reportUpdateFailed": "Không thể cập nhật báo cáo",
+      "reportAlreadyClosed": "Báo cáo này đã được một quản trị viên khác xử lý. Hãy tải lại danh sách để xem quyết định mới nhất.",
+      "reportNotFound": "Không tìm thấy báo cáo",
       "reportsLoadFailed": "Không thể tải danh sách báo cáo",
       "statsLoadFailed": "Không thể tải thống kê quản trị",
       "userNotFound": "Không tìm thấy người dùng",

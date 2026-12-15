@@ -106,6 +106,11 @@ export function AdminReportsClient({
     if (!res.ok) {
       const body = await res.json().catch(() => null);
       toast.add({ title: body?.message ?? t("actionFailed"), type: "error" });
+      // 409: another admin decided it first; show their decision.
+      if (res.status === 409) {
+        load();
+        router.refresh();
+      }
       return;
     }
     toast.add({ title: t("reportUpdatedToast"), type: "success" });

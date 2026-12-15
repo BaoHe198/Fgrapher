@@ -23,11 +23,28 @@ export async function PATCH(
       );
     }
 
-    const report = await resolveReport({
+    const result = await resolveReport({
       reportId: id,
       adminId: session.user.id,
       ...parsed.data,
     });
+    if (result.outcome === "not_found") {
+      return NextResponse.json(
+        { data: null, error: "not_found", message: t("reportNotFound") },
+        { status: 404 },
+      );
+    }
+    if (result.outcome === "already_closed") {
+      return NextResponse.json(
+        {
+          data: null,
+          error: "report_already_closed",
+          message: t("reportAlreadyClosed"),
+        },
+        { status: 409 },
+      );
+    }
+    const { report } = result;
 
     await logAdminAction({
       adminId: session.user.id,
