@@ -2669,6 +2669,7 @@
           "title": "Decline this booking",
           "reasonLabel": "Reason",
           "messagePlaceholder": "Optional message to the customer...",
+          "messagePlaceholderHirer": "Optional message to the hirer...",
           "back": "Back",
           "confirm": "Decline booking",
           "reasons": {
@@ -2700,6 +2701,7 @@
         }
       },
       "contactAfterAccept": "The customer's street address and phone number appear once you accept.",
+      "contactAfterAcceptHirer": "The hirer's street address and phone number appear once you accept.",
       "answerBy": {
         "provider": "Answer before {time} on {date} ({hours} hours left). After that the request expires on its own.",
         "customer": "{name} has until {time} on {date} to answer ({hours} hours left). After that the request expires and you can book someone else."
@@ -2707,6 +2709,7 @@
       "cancelledBy": {
         "me": "You cancelled",
         "customer": "Client cancelled",
+        "hirer": "The hirer cancelled",
         "provider": "{kind, select, studio {Studio cancelled} model {Model cancelled} other {Artist cancelled}}"
       },
       "fromRequest": {

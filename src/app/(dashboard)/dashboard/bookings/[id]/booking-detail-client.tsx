@@ -287,7 +287,8 @@ export function BookingDetailClient({
       : booking.cancelledBy === session?.user?.id
         ? t("cancelledBy.me")
         : booking.cancelledBy === booking.customer.id
-          ? t("cancelledBy.customer")
+          ? // A provider hiring crew is not a "customer" to the crew member.
+            t(booking.requester ? "cancelledBy.hirer" : "cancelledBy.customer")
           : t("cancelledBy.provider", { kind });
   const providerName = partyName(booking.provider);
   const isPast = new Date(booking.date).getTime() < now;
@@ -683,7 +684,11 @@ export function BookingDetailClient({
             // missing, and accepting is what releases them.
             <p className="flex items-start gap-2 px-1 text-body-sm text-text-secondary">
               <MapPin className="mt-0.5 size-4 shrink-0 text-text-tertiary" />
-              {t("contactAfterAccept")}
+              {t(
+                booking.requester
+                  ? "contactAfterAcceptHirer"
+                  : "contactAfterAccept",
+              )}
             </p>
           ) : null}
 
@@ -1005,7 +1010,11 @@ export function BookingDetailClient({
               options={DECLINE_REASONS}
             />
             <Textarea
-              placeholder={t("dialogs.decline.messagePlaceholder")}
+              placeholder={t(
+                booking.requester
+                  ? "dialogs.decline.messagePlaceholderHirer"
+                  : "dialogs.decline.messagePlaceholder",
+              )}
               value={declineMessage}
               onChange={(e) => setDeclineMessage(e.target.value)}
               rows={3}

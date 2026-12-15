@@ -2669,6 +2669,7 @@
           "title": "Từ chối lịch đặt này",
           "reasonLabel": "Lý do",
           "messagePlaceholder": "Tin nhắn tùy chọn gửi khách hàng...",
+          "messagePlaceholderHirer": "Tin nhắn tùy chọn gửi người thuê...",
           "back": "Quay lại",
           "confirm": "Từ chối lịch đặt",
           "reasons": {
@@ -2700,6 +2701,7 @@
         }
       },
       "contactAfterAccept": "Địa chỉ chi tiết và số điện thoại của khách hiện ra sau khi bạn chấp nhận.",
+      "contactAfterAcceptHirer": "Địa chỉ chi tiết và số điện thoại của người thuê hiện ra sau khi bạn chấp nhận.",
       "answerBy": {
         "provider": "Cần trả lời trước {time} ngày {date} (còn {hours} giờ). Quá hạn, yêu cầu tự hết hiệu lực.",
         "customer": "{name} có đến {time} ngày {date} để trả lời (còn {hours} giờ). Quá hạn, yêu cầu tự hết hiệu lực và bạn có thể đặt người khác."
@@ -2707,6 +2709,7 @@
       "cancelledBy": {
         "me": "Bạn đã hủy",
         "customer": "Khách đã hủy",
+        "hirer": "Người thuê đã hủy",
         "provider": "{kind, select, studio {Studio đã hủy} makeup {Chuyên viên đã hủy} model {Người mẫu đã hủy} other {Nghệ sĩ đã hủy}}"
       },
       "fromRequest": {
