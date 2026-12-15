@@ -1,5 +1,9 @@
 import { db } from "@/lib/db";
-import { isUniqueViolation } from "@/lib/db-lock";
+import {
+  isUniqueViolation,
+  LOCKED_TRANSACTION,
+  lockInTransaction,
+} from "@/lib/db-lock";
 import { publicPhotoWhere } from "@/services/search";
 
 // "Bảng ý tưởng" (owner, 16/11/2026): single photos a signed-in visitor
@@ -29,15 +33,21 @@ export async function pinPhoto(userId: string, mediaId: string) {
   });
   if (existing) return existing;
 
-  const count = await db.savedMedia.count({ where: { userId } });
-  if (count >= MOODBOARD_LIMIT) {
-    throw new MoodboardFullError("Board is full");
-  }
-  return db.savedMedia
-    .create({
-      data: { userId, mediaId },
-      select: { id: true },
-    })
+  // Counted and inserted under one lock per board: counted outside it,
+  // parallel pins each saw room for one more and together went past the
+  // limit.
+  return db
+    .$transaction(async (tx) => {
+      await lockInTransaction(tx, `moodboard:${userId}`);
+      const count = await tx.savedMedia.count({ where: { userId } });
+      if (count >= MOODBOARD_LIMIT) {
+        throw new MoodboardFullError("Board is full");
+      }
+      return tx.savedMedia.create({
+        data: { userId, mediaId },
+        select: { id: true },
+      });
+    }, LOCKED_TRANSACTION)
     .catch(async (error: unknown) => {
       // Pinned twice at once: the other request got there first, so the pin
       // exists — return it as the look-up above would have.
