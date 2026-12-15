@@ -21,7 +21,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { startTransition, useEffect, useState } from "react";
@@ -573,6 +573,7 @@ function PostCard({
   onRequestChanged: (request: FeedRequest) => void;
 }) {
   const t = useTranslations("publicPages.community");
+  const locale = useLocale();
   const [reportOpen, setReportOpen] = useState(false);
   const isOwnPost = viewerId === post.user.id;
 
@@ -613,7 +614,7 @@ function PostCard({
               href={`/community/${post.id}`}
               className="hover:text-text-secondary hover:underline"
             >
-              {formatRelativeTime(new Date(post.createdAt))}
+              {formatRelativeTime(new Date(post.createdAt), locale)}
             </Link>
             <span>·</span>
             {t(`postKind.${post.kind}`)}
@@ -904,6 +905,7 @@ function RequestPostPanel({
   onChanged: (request: FeedRequest) => void;
 }) {
   const t = useTranslations("publicPages.community");
+  const locale = useLocale();
   const roleT = useTranslations("role");
   const categoryT = useTranslations("profileCategory");
   const isOwner = viewerId === ownerId;
@@ -1083,12 +1085,12 @@ function RequestPostPanel({
           {request.isDateFlexible
             ? request.dateRangeStart && request.dateRangeEnd
               ? t("flexibleDate", {
-                  start: formatDate(request.dateRangeStart),
-                  end: formatDate(request.dateRangeEnd),
+                  start: formatDate(request.dateRangeStart, locale),
+                  end: formatDate(request.dateRangeEnd, locale),
                 })
               : t("flexibleNoRange")
             : request.shootDate
-              ? formatDate(request.shootDate)
+              ? formatDate(request.shootDate, locale)
               : t("notSet")}
         </SheetRow>
         <SheetRow label={t("whereLabel")}>

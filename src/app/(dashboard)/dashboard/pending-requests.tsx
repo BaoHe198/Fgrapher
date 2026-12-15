@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPin } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -49,6 +49,7 @@ export function PendingRequests({
   now: number;
 }) {
   const t = useTranslations("dashboardCore.home.v2.pending");
+  const locale = useLocale();
   const router = useRouter();
   const [active, setActive] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -155,7 +156,7 @@ export function PendingRequests({
               <span className="text-body-sm text-text-secondary">
                 {[
                   request.customer,
-                  `${formatDate(request.date)} · ${request.startTime}`,
+                  `${formatDate(request.date, locale)} · ${request.startTime}`,
                   request.totalPrice
                     ? formatCurrency(request.totalPrice)
                     : t("quoteLater"),

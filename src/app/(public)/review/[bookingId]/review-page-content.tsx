@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle, Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -42,6 +42,7 @@ export function ReviewPageContent({
   reason: string | null;
 }) {
   const t = useTranslations("publicPages.review");
+  const locale = useLocale();
   const formT = useTranslations("sharedComponents.reviewModal");
   const [submitted, setSubmitted] = useState(false);
   const [rating, setRating] = useState(0);
@@ -153,7 +154,7 @@ export function ReviewPageContent({
             </span>
           ) : null}
           <span className="text-body-sm text-text-secondary">
-            {t("shootOn", { date: formatDate(shootDate) })}
+            {t("shootOn", { date: formatDate(shootDate, locale) })}
           </span>
         </div>
       </aside>

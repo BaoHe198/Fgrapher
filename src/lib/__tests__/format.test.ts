@@ -7,6 +7,7 @@ import {
   formatDurationHours,
   formatWeekdayShort,
 } from "@/lib/format";
+import { formatRelativeTime } from "@/lib/utils";
 
 // A Sunday (13/09/2026) at 17:00 UTC. In Asia/Ho_Chi_Minh (UTC+7) that is
 // already 00:00 on Monday 14/09 — the cases below rely on that, because the
@@ -63,5 +64,41 @@ describe("formatDurationHours", () => {
 
   it("never shows a trailing ,0 on a whole number of hours", () => {
     assert.equal(formatDurationHours(60), "1");
+  });
+});
+
+describe("English dates", () => {
+  it("reads day-first with a spelled month, in Vietnam's time zone", () => {
+    assert.equal(formatDate(SUNDAY_HCM, "en"), "13 Sep 2026");
+    // 17:00 UTC on the 13th is already the 14th in Ho Chi Minh City.
+    assert.equal(formatDate(SUNDAY_UTC_BUT_MONDAY_HCM, "en"), "14 Sep 2026");
+  });
+
+  it("gives English weekdays and keeps the year on the long form", () => {
+    assert.equal(formatDateLong(SUNDAY_HCM, "en"), "Sunday, 13 Sep 2026");
+    assert.equal(formatWeekdayShort(SUNDAY_HCM, "en"), "Sun");
+  });
+
+  it("leaves Vietnamese untouched when no language is passed", () => {
+    assert.equal(formatDate(SUNDAY_HCM), formatDate(SUNDAY_HCM, "vi"));
+    assert.equal(formatDate(SUNDAY_HCM), "13/09/2026");
+  });
+});
+
+describe("formatRelativeTime", () => {
+  const minutesAgo = (n: number) => new Date(Date.now() - n * 60_000);
+
+  it("keeps the Vietnamese wording by default", () => {
+    assert.equal(formatRelativeTime(minutesAgo(5)), "5 phút trước");
+    assert.equal(formatRelativeTime(minutesAgo(180)), "3 giờ trước");
+  });
+
+  it("speaks English when the interface is English", () => {
+    assert.equal(formatRelativeTime(minutesAgo(5), "en"), "5 minutes ago");
+    assert.equal(formatRelativeTime(minutesAgo(180), "en"), "3 hours ago");
+    assert.doesNotMatch(
+      formatRelativeTime(minutesAgo(60 * 24 * 10), "en"),
+      /\//,
+    );
   });
 });
