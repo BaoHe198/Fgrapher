@@ -1974,6 +1974,14 @@
       "invalidInput": "Invalid input",
       "updated": "Preference updated",
       "updateFailed": "Failed to update preference"
+    },
+    "serviceAreas": {
+      "unknownRole": "Unknown role",
+      "noRole": "You don't have this role",
+      "invalidInput": "Invalid list of provinces",
+      "profileMissing": "Save your profile details before setting service areas",
+      "updated": "Service areas updated",
+      "updateFailed": "Failed to update service areas"
     }
   },
   "dashboardCore": {

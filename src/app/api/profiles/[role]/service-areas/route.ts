@@ -1,5 +1,6 @@
 import { Role } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { revalidatePublicProfile } from "@/lib/cache";
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
@@ -16,19 +17,20 @@ export async function PUT(
   request: Request,
   { params }: { params: Promise<{ role: string }> },
 ) {
+  const t = await getTranslations("apiMessages.serviceAreas");
   try {
     const session = await requireAuth();
     const { role } = await params;
 
     if (!(Object.values(Role) as string[]).includes(role)) {
       return NextResponse.json(
-        { data: null, error: "invalid_role", message: "Unknown role" },
+        { data: null, error: "invalid_role", message: t("unknownRole") },
         { status: 400 },
       );
     }
     if (!session.user.roles.includes(role as Role)) {
       return NextResponse.json(
-        { data: null, error: "forbidden", message: "You don't have this role" },
+        { data: null, error: "forbidden", message: t("noRole") },
         { status: 403 },
       );
     }
@@ -40,7 +42,7 @@ export async function PUT(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: t("invalidInput"),
         },
         { status: 400 },
       );
@@ -55,7 +57,7 @@ export async function PUT(
         {
           data: null,
           error: "not_found",
-          message: "Save your profile details before setting service areas",
+          message: t("profileMissing"),
         },
         { status: 404 },
       );
@@ -98,7 +100,7 @@ export async function PUT(
     await revalidatePublicProfile(session.user.id);
 
     return NextResponse.json(
-      { data: { provinceIds }, error: null, message: "Service areas updated" },
+      { data: { provinceIds }, error: null, message: t("updated") },
       { status: 200 },
     );
   } catch (err) {
@@ -113,7 +115,7 @@ export async function PUT(
       {
         data: null,
         error: "server_error",
-        message: "Failed to update service areas",
+        message: t("updateFailed"),
       },
       { status: 500 },
     );

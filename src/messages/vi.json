@@ -1974,6 +1974,14 @@
       "invalidInput": "Dữ liệu không hợp lệ",
       "updated": "Đã cập nhật lựa chọn",
       "updateFailed": "Không thể cập nhật lựa chọn, vui lòng thử lại"
+    },
+    "serviceAreas": {
+      "unknownRole": "Vai trò không xác định",
+      "noRole": "Bạn không có vai trò này",
+      "invalidInput": "Danh sách tỉnh/thành không hợp lệ",
+      "profileMissing": "Hãy lưu thông tin hồ sơ trước khi chọn khu vực phục vụ",
+      "updated": "Đã cập nhật khu vực phục vụ",
+      "updateFailed": "Không thể cập nhật khu vực phục vụ, vui lòng thử lại"
     }
   },
   "dashboardCore": {
