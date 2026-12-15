@@ -1488,7 +1488,20 @@
       "emailChangePending": "Đã gửi link xác nhận tới {email}. Email đăng nhập chỉ đổi sau khi bạn bấm link đó.",
       "deletionAlreadyPending": "Bạn đã có một yêu cầu xóa tài khoản đang chờ xử lý",
       "deletionSubmitted": "Đã gửi yêu cầu xóa tài khoản",
-      "deletionFailed": "Không gửi được yêu cầu xóa tài khoản, vui lòng thử lại"
+      "deletionFailed": "Không gửi được yêu cầu xóa tài khoản, vui lòng thử lại",
+      "loadFailed": "Không thể tải thông tin tài khoản",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "wardNotFound": "Phường/xã này không tồn tại",
+      "accountUpdated": "Đã cập nhật tài khoản",
+      "mediaUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại",
+      "usernameTaken": "Tên người dùng này đã có người dùng",
+      "phoneTaken": "Số điện thoại này đã được một tài khoản khác sử dụng.",
+      "valueTaken": "Thông tin này đã được một tài khoản khác sử dụng.",
+      "updateFailed": "Không thể cập nhật tài khoản, vui lòng thử lại",
+      "accountDeleted": "Đã xóa tài khoản",
+      "deleteFailed": "Không thể xóa tài khoản, vui lòng thử lại",
+      "usernameCheckFailed": "Không kiểm tra được tên người dùng, vui lòng thử lại",
+      "exportFailed": "Không thể xuất dữ liệu, vui lòng thử lại"
     },
     "profiles": {
       "unknownRole": "Vai trò không xác định",
@@ -1983,6 +1996,11 @@
       "profileMissing": "Hãy lưu thông tin hồ sơ trước khi chọn khu vực phục vụ",
       "updated": "Đã cập nhật khu vực phục vụ",
       "updateFailed": "Không thể cập nhật khu vực phục vụ, vui lòng thử lại"
+    },
+    "verification": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "submitted": "Đã gửi yêu cầu xác minh",
+      "submitFailed": "Không thể gửi yêu cầu xác minh, vui lòng thử lại"
     }
   },
   "dashboardCore": {
@@ -3973,7 +3991,8 @@
       "verification": {
         "fullNameRequired": "Vui lòng nhập họ tên đầy đủ theo giấy tờ",
         "idNumberInvalid": "Vui lòng nhập số CCCD/CMND hợp lệ (9 hoặc 12 chữ số)",
-        "consentRequired": "Bạn phải đồng ý xử lý giấy tờ tùy thân để gửi yêu cầu xác minh"
+        "consentRequired": "Bạn phải đồng ý xử lý giấy tờ tùy thân để gửi yêu cầu xác minh",
+        "businessDocRequired": "Hộ kinh doanh hoặc công ty cần tải lên giấy chứng nhận đăng ký kinh doanh"
       },
       "costume": {
         "nameRequired": "Vui lòng nhập tên trang phục",

@@ -1488,7 +1488,20 @@
       "emailChangePending": "We sent a confirmation link to {email}. Your sign-in email changes only after you click it.",
       "deletionAlreadyPending": "A deletion request is already pending",
       "deletionSubmitted": "Deletion request submitted",
-      "deletionFailed": "Couldn't submit the deletion request, please try again"
+      "deletionFailed": "Couldn't submit the deletion request, please try again",
+      "loadFailed": "Failed to load account",
+      "invalidInput": "Invalid input",
+      "wardNotFound": "That ward does not exist",
+      "accountUpdated": "Account updated",
+      "mediaUnverified": "Uploaded account media could not be verified",
+      "usernameTaken": "This username is already taken",
+      "phoneTaken": "This phone number is already used by another account.",
+      "valueTaken": "This value is already used by another account.",
+      "updateFailed": "Failed to update account",
+      "accountDeleted": "Account deleted",
+      "deleteFailed": "Failed to delete account",
+      "usernameCheckFailed": "Failed to check username",
+      "exportFailed": "Failed to export data"
     },
     "profiles": {
       "unknownRole": "Unknown role",
@@ -1983,6 +1996,11 @@
       "profileMissing": "Save your profile details before setting service areas",
       "updated": "Service areas updated",
       "updateFailed": "Failed to update service areas"
+    },
+    "verification": {
+      "invalidInput": "Invalid input",
+      "submitted": "Verification submitted",
+      "submitFailed": "Failed to submit verification"
     }
   },
   "dashboardCore": {
@@ -3973,7 +3991,8 @@
       "verification": {
         "fullNameRequired": "Enter your full legal name",
         "idNumberInvalid": "Enter a valid 9 or 12-digit ID number",
-        "consentRequired": "You must agree to identity document processing to submit verification"
+        "consentRequired": "You must agree to identity document processing to submit verification",
+        "businessDocRequired": "A household business or company must upload its registration certificate"
       },
       "costume": {
         "nameRequired": "Enter an outfit name",

@@ -1,22 +1,27 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { getRequestMeta } from "@/lib/request-meta";
-import { submitVerificationSchema } from "@/lib/validations/verification";
+import { getSubmitVerificationSchema } from "@/lib/validations/verification";
+import { serviceErrorMessage } from "@/services/service-error-message";
 import { submitVerification, VerificationError } from "@/services/verification";
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.verification");
   try {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = submitVerificationSchema.safeParse(body);
+    const parsed = getSubmitVerificationSchema(
+      await getTranslations("libServices.validation.verification"),
+    ).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -55,7 +60,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { data: userRole, error: null, message: "Verification submitted" },
+      { data: userRole, error: null, message: t("submitted") },
       { status: 201 },
     );
   } catch (err) {
@@ -67,7 +72,11 @@ export async function POST(request: Request) {
     }
     if (err instanceof VerificationError) {
       return NextResponse.json(
-        { data: null, error: "invalid_state", message: err.message },
+        {
+          data: null,
+          error: "invalid_state",
+          message: await serviceErrorMessage(err),
+        },
         { status: 400 },
       );
     }
@@ -76,7 +85,7 @@ export async function POST(request: Request) {
       {
         data: null,
         error: "server_error",
-        message: "Failed to submit verification",
+        message: t("submitFailed"),
       },
       { status: 500 },
     );
