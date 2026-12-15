@@ -3,6 +3,7 @@ import type {
   ConsentPurpose,
   DataRequestStatus,
   DataRequestType,
+  Report,
   Role,
 } from "@prisma/client";
 import * as Sentry from "@sentry/nextjs";
@@ -769,9 +770,17 @@ export async function resolveReport({
   adminId: string;
   status: "RESOLVED" | "DISMISSED" | "REVIEWING";
   note?: string;
-}) {
-  return db.report.update({
-    where: { id: reportId },
+}): Promise<
+  | { outcome: "updated"; report: Report }
+  | { outcome: "not_found" }
+  | { outcome: "already_closed" }
+> {
+  // Conditional on the report still being open. Two admins deciding the
+  // same report at once used to both succeed, the later decision silently
+  // overwriting the earlier one; now only the first moves it on and the
+  // other is told it was already handled.
+  const { count } = await db.report.updateMany({
+    where: { id: reportId, status: { in: ["PENDING", "REVIEWING"] } },
     data: {
       status,
       reviewedBy: adminId,
@@ -780,6 +789,11 @@ export async function resolveReport({
         status === "RESOLVED" || status === "DISMISSED" ? new Date() : null,
     },
   });
+  const report = await db.report.findUnique({ where: { id: reportId } });
+  if (!report) return { outcome: "not_found" };
+  return count === 1
+    ? { outcome: "updated", report }
+    : { outcome: "already_closed" };
 }
 
 // Compliance (Prompt B2, docs/guides/fgrapher-danh-gia-va-prompt-sua-doi.md).
@@ -1062,7 +1076,7 @@ export async function moderateProductImages({
 }) {
   const status = action === "approve" ? "APPROVED" : "REJECTED";
 
-  const rows = await db.productImage.findMany({
+  const requested = await db.productImage.findMany({
     where: { id: { in: imageIds } },
     select: {
       id: true,
@@ -1070,15 +1084,27 @@ export async function moderateProductImages({
     },
   });
 
-  await db.productImage.updateMany({
-    where: { id: { in: imageIds } },
-    data: {
-      moderationStatus: status,
-      moderationNote: action === "reject" ? reason : null,
-      moderatedBy: adminId,
-      moderatedAt: new Date(),
-    },
-  });
+  // Only photos this decision actually changes, one conditional UPDATE each,
+  // as in moderateMedia: two admins approving the same Chợ F photo at once
+  // told the shop twice.
+  const moderatedAt = new Date();
+  const changedIds = new Set<string>();
+  await Promise.all(
+    requested.map(async (row) => {
+      const result = await db.productImage.updateMany({
+        where: { id: row.id, moderationStatus: { not: status } },
+        data: {
+          moderationStatus: status,
+          moderationNote: action === "reject" ? reason : null,
+          moderatedBy: adminId,
+          moderatedAt,
+        },
+      });
+      if (result.count === 1) changedIds.add(row.id);
+    }),
+  );
+  const rows = requested.filter((row) => changedIds.has(row.id));
+  if (rows.length === 0) return 0;
 
   await Promise.all(
     rows.map((row) =>
@@ -1139,7 +1165,7 @@ export async function moderateProductImages({
     ),
   );
 
-  return imageIds.length;
+  return rows.length;
 }
 
 /**
@@ -1221,20 +1247,32 @@ export async function moderatePostMedia({
 }) {
   const status = action === "approve" ? "APPROVED" : "REJECTED";
 
-  const rows = await db.postMedia.findMany({
+  const requested = await db.postMedia.findMany({
     where: { id: { in: mediaIds } },
     select: { id: true, post: { select: { id: true, userId: true } } },
   });
 
-  await db.postMedia.updateMany({
-    where: { id: { in: mediaIds } },
-    data: {
-      moderationStatus: status,
-      moderationNote: action === "reject" ? reason : null,
-      moderatedBy: adminId,
-      moderatedAt: new Date(),
-    },
-  });
+  // Only photos this decision actually changes, one conditional UPDATE each,
+  // as in moderateMedia: two admins approving the same post photo at once
+  // told its author twice.
+  const moderatedAt = new Date();
+  const changedIds = new Set<string>();
+  await Promise.all(
+    requested.map(async (row) => {
+      const result = await db.postMedia.updateMany({
+        where: { id: row.id, moderationStatus: { not: status } },
+        data: {
+          moderationStatus: status,
+          moderationNote: action === "reject" ? reason : null,
+          moderatedBy: adminId,
+          moderatedAt,
+        },
+      });
+      if (result.count === 1) changedIds.add(row.id);
+    }),
+  );
+  const rows = requested.filter((row) => changedIds.has(row.id));
+  if (rows.length === 0) return 0;
 
   await Promise.all(
     rows.map((row) =>
@@ -1267,7 +1305,7 @@ export async function moderatePostMedia({
     ),
   );
 
-  return mediaIds.length;
+  return rows.length;
 }
 
 // The 3-strikes threshold published on /guidelines.

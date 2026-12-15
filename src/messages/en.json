@@ -1626,6 +1626,8 @@
       "moderationUpdateFailed": "Failed to update moderation",
       "reportUpdated": "Report updated",
       "reportUpdateFailed": "Failed to update report",
+      "reportAlreadyClosed": "Another admin has already handled this report. Reload the list to see the latest decision.",
+      "reportNotFound": "Report not found",
       "reportsLoadFailed": "Failed to load reports",
       "statsLoadFailed": "Failed to load admin stats",
       "userNotFound": "User not found",
