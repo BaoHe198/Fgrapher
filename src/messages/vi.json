@@ -4276,6 +4276,13 @@
           "message": "Yêu cầu “{title}” ({code}) đã hết hạn mà khách chưa chọn ai, nên đề nghị của bạn đã đóng."
         }
       },
+      "follow": {
+        "new": {
+          "title": "Người theo dõi mới",
+          "message": "{name} đã bắt đầu theo dõi bạn."
+        },
+        "someone": "Một người dùng"
+      },
       "post": {
         "like": {
           "title": "Có người thích bài viết của bạn",

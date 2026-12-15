@@ -4276,6 +4276,13 @@
           "message": "The request “{title}” ({code}) expired before the customer chose anyone, so your offer is closed."
         }
       },
+      "follow": {
+        "new": {
+          "title": "New follower",
+          "message": "{name} started following you."
+        },
+        "someone": "Someone"
+      },
       "post": {
         "like": {
           "title": "Someone liked your post",
