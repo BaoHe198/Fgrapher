@@ -7,6 +7,45 @@
 
 const HCM_TIME_ZONE = "Asia/Ho_Chi_Minh";
 
+// The date formatters below take the visitor's interface language. Vietnamese
+// ("vi", the default, so a caller that passes nothing reads exactly as before)
+// keeps CLAUDE.md rule 10's dd/MM/yyyy; English reads "15 Dec 2026", which no
+// reader can mistake for a US month-first date. The time zone never follows
+// the language: every date is the Vietnam calendar day whichever is chosen.
+// Server code gets the language from getLocale() (next-intl/server), client
+// code from useLocale().
+export type DateLocale = string;
+
+function isEnglish(locale: DateLocale) {
+  return locale.toLowerCase().startsWith("en");
+}
+
+function intlLocale(locale: DateLocale) {
+  return isEnglish(locale) ? "en-US" : "vi-VN";
+}
+
+// English dates are assembled day-first from en-US pieces ("13 Sep 2026")
+// rather than taken whole from en-GB, whose short month is "Sept" in current
+// ICU builds but "Sep" in older ones — a server and a browser on different
+// builds would then print the same date two ways.
+function englishParts(value: Date | string | number) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: HCM_TIME_ZONE,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).formatToParts(toDate(value));
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return {
+    weekday: get("weekday"),
+    day: get("day"),
+    month: get("month"),
+    year: get("year"),
+  };
+}
+
 function toDate(value: Date | string | number) {
   return value instanceof Date ? value : new Date(value);
 }
@@ -62,8 +101,15 @@ export function vietnamDateKey(offsetDays = 0) {
   }).format(shifted);
 }
 
-// "05/03/2026"
-export function formatDate(value: Date | string | number) {
+// "05/03/2026" (vi) / "5 Mar 2026" (en)
+export function formatDate(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
+  if (isEnglish(locale)) {
+    const { day, month, year } = englishParts(value);
+    return `${day} ${month} ${year}`;
+  }
   return new Intl.DateTimeFormat("vi-VN", {
     timeZone: HCM_TIME_ZONE,
     day: "2-digit",
@@ -72,21 +118,26 @@ export function formatDate(value: Date | string | number) {
   }).format(toDate(value));
 }
 
-// "14:30 05/03/2026"
-export function formatDateTime(value: Date | string | number) {
+// "14:30 05/03/2026" (vi) / "14:30, 5 Mar 2026" (en)
+export function formatDateTime(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
   const date = toDate(value);
-  const time = new Intl.DateTimeFormat("vi-VN", {
-    timeZone: HCM_TIME_ZONE,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date);
-  return `${time} ${formatDate(date)}`;
+  const time = formatTime(date, locale);
+  return isEnglish(locale)
+    ? `${time}, ${formatDate(date, locale)}`
+    : `${time} ${formatDate(date, locale)}`;
 }
 
-// "14:30"
-export function formatTime(value: Date | string | number) {
-  return new Intl.DateTimeFormat("vi-VN", {
+// "14:30" — 24-hour in both languages.
+export function formatTime(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
+  // en-GB, not en-US: en-US with hour12:false prints midnight as "24:00" in
+  // some engines.
+  return new Intl.DateTimeFormat(isEnglish(locale) ? "en-GB" : "vi-VN", {
     timeZone: HCM_TIME_ZONE,
     hour: "2-digit",
     minute: "2-digit",
@@ -94,22 +145,27 @@ export function formatTime(value: Date | string | number) {
   }).format(toDate(value));
 }
 
-// "Tháng 9 năm 2026" — calendar-header granularity, not a full date.
+// "Tháng 9 năm 2026" (vi) / "September 2026" (en) — calendar-header
+// granularity, not a full date.
 //
 // Capitalised by hand: Intl gives "tháng 9 năm 2026", correct mid-sentence
 // but this is only ever used as a standalone label — a calendar header or
 // the date line under a review — where a lowercase first word reads as a
 // typo.
-export function formatMonthYear(value: Date | string | number) {
-  const label = new Intl.DateTimeFormat("vi-VN", {
+export function formatMonthYear(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
+  const label = new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: HCM_TIME_ZONE,
     month: "long",
     year: "numeric",
   }).format(toDate(value));
-  return label.charAt(0).toLocaleUpperCase("vi-VN") + label.slice(1);
+  return label.charAt(0).toLocaleUpperCase(intlLocale(locale)) + label.slice(1);
 }
 
-// "CN" / "T2" / "T3"... — day-of-week abbreviation for a calendar grid.
+// "CN" / "T2" / "T3"... (vi) / "Sun" / "Mon"... (en) — day-of-week
+// abbreviation for a calendar grid.
 //
 // NOT Intl's "vi-VN" short weekday: that returns "Thứ 2".."Thứ 7" for Monday
 // through Saturday but a bare "CN" for Sunday. In a grid-cols-7 day strip the
@@ -125,18 +181,22 @@ export function formatMonthYear(value: Date | string | number) {
 const WEEKDAY_SHORT_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as const;
 const WEEKDAY_EN_ORDER = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export function formatWeekdayShort(value: Date | string | number) {
+export function formatWeekdayShort(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
   // Resolve which weekday it is in Asia/Ho_Chi_Minh rather than trusting the
   // runtime's own zone — same reason every other formatter here pins it.
   const weekday = new Intl.DateTimeFormat("en-US", {
     timeZone: HCM_TIME_ZONE,
     weekday: "short",
   }).format(toDate(value));
+  if (isEnglish(locale)) return weekday;
   return WEEKDAY_SHORT_VI[WEEKDAY_EN_ORDER.indexOf(weekday)] ?? weekday;
 }
 
-// "Chủ Nhật, 13/09/2026" — the weekday, then the same dd/MM/yyyy every other
-// date in the app uses.
+// "Chủ Nhật, 13/09/2026" (vi) / "Sunday, 13 Sep 2026" (en) — the weekday,
+// then the same date formatDate gives.
 //
 // This used to read "Chủ Nhật, 13 tháng 9": long-form and deliberately without
 // a year, on the reasoning that an upcoming booking date reads more naturally
@@ -145,27 +205,46 @@ export function formatWeekdayShort(value: Date | string | number) {
 // confirmation screen — where you are about to commit money and time — a date
 // with no year is exactly the wrong place to be breezy. The weekday stays,
 // because "is that a Sunday?" is the thing people actually check.
-export function formatDateLong(value: Date | string | number) {
+export function formatDateLong(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
   const date = toDate(value);
-  const weekday = new Intl.DateTimeFormat("vi-VN", {
+  const weekday = new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: HCM_TIME_ZONE,
     weekday: "long",
   }).format(date);
-  return `${weekday}, ${formatDate(date)}`;
+  return `${weekday}, ${formatDate(date, locale)}`;
 }
 
-// "13 thg 9" — compact day+month, no year/weekday (dropdown option labels).
-export function formatDayMonth(value: Date | string | number) {
-  return new Intl.DateTimeFormat("vi-VN", {
+// "13 thg 9" (vi) / "13 Sep" (en) — compact day+month, no year/weekday
+// (dropdown option labels).
+export function formatDayMonth(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
+  if (isEnglish(locale)) {
+    const { day, month } = englishParts(value);
+    return `${day} ${month}`;
+  }
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: HCM_TIME_ZONE,
     day: "numeric",
     month: "short",
   }).format(toDate(value));
 }
 
-// "CN, 13 thg 9" — compact weekday+day+month, no year (list-row labels).
-export function formatWeekdayDayMonth(value: Date | string | number) {
-  return new Intl.DateTimeFormat("vi-VN", {
+// "CN, 13 thg 9" (vi) / "Sun, 13 Sep" (en) — compact weekday+day+month, no
+// year (list-row labels).
+export function formatWeekdayDayMonth(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
+  if (isEnglish(locale)) {
+    const { weekday, day, month } = englishParts(value);
+    return `${weekday}, ${day} ${month}`;
+  }
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: HCM_TIME_ZONE,
     weekday: "short",
     day: "numeric",
@@ -173,9 +252,21 @@ export function formatWeekdayDayMonth(value: Date | string | number) {
   }).format(toDate(value));
 }
 
-// "13 tháng 9" — day + full month, no year/weekday (chat date separators).
-export function formatDayMonthLong(value: Date | string | number) {
-  return new Intl.DateTimeFormat("vi-VN", {
+// "13 tháng 9" (vi) / "13 September" (en) — day + full month, no
+// year/weekday (chat date separators).
+export function formatDayMonthLong(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
+  if (isEnglish(locale)) {
+    const { day } = englishParts(value);
+    const month = new Intl.DateTimeFormat("en-US", {
+      timeZone: HCM_TIME_ZONE,
+      month: "long",
+    }).format(toDate(value));
+    return `${day} ${month}`;
+  }
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: HCM_TIME_ZONE,
     day: "numeric",
     month: "long",

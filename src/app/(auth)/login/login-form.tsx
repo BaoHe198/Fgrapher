@@ -180,9 +180,10 @@ export function LoginForm({
 
         <div className="flex items-center justify-between">
           <Checkbox label={t("rememberMe")} defaultChecked />
+          {/* 44px tall to tap; the negative margin keeps the row as it was. */}
           <Link
             href="/forgot-password"
-            className="text-body-sm font-semibold! text-text-link hover:underline"
+            className="-my-3 inline-flex min-h-11 items-center text-body-sm font-semibold! text-text-link hover:underline"
           >
             {t("forgotPassword")}
           </Link>

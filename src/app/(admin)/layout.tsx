@@ -81,7 +81,7 @@ export default async function AdminLayout({
           </span>
           <Link
             href="/dashboard"
-            className="ml-auto whitespace-nowrap text-green-200 hover:text-gold-50"
+            className="ml-auto inline-flex h-full items-center whitespace-nowrap text-green-200 hover:text-gold-50"
           >
             {t("exitAdmin")}
           </Link>

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,6 +31,7 @@ export default async function PostPage({ params }: PostPageProps) {
   if (!features.socialFeedEnabled) notFound();
 
   const t = await getTranslations("publicPages.community");
+  const locale = await getLocale();
   const { postId } = await params;
   const session = await auth();
   const post = await getPost(postId, session?.user?.id ?? null);
@@ -70,7 +71,7 @@ export default async function PostPage({ params }: PostPageProps) {
               </span>
             )}
             <span className="text-body-sm text-text-tertiary">
-              {formatRelativeTime(post.createdAt)}
+              {formatRelativeTime(post.createdAt, locale)}
             </span>
           </div>
         </div>

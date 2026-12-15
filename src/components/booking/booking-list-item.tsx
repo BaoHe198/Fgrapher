@@ -2,7 +2,7 @@
 
 import type { BookingStatus } from "@prisma/client";
 import { Star } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
@@ -61,13 +61,14 @@ export function BookingListItem({
   overdue = false,
 }: BookingListItemProps) {
   const t = useTranslations("dashboardCore.bookings");
+  const locale = useLocale();
   const placeT = useTranslations("publicPages.booking.stepDetails");
 
   const dateKey =
     typeof booking.date === "string"
       ? booking.date.slice(0, 10)
       : booking.date.toISOString().slice(0, 10);
-  const when = `${formatDateLong(`${dateKey}T00:00:00.000Z`)} · ${booking.startTime}${
+  const when = `${formatDateLong(`${dateKey}T00:00:00.000Z`, locale)} · ${booking.startTime}${
     booking.endTime ? ` – ${booking.endTime}` : ""
   }`;
   const placeLabel: Record<string, string> = {
@@ -150,7 +151,7 @@ export function BookingListItem({
                     : "card.respondByCustomer",
                   {
                     time: VN_TIME.format(expires),
-                    date: formatDate(expires),
+                    date: formatDate(expires, locale),
                     hours: hoursLeft,
                   },
                 )

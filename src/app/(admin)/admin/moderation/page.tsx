@@ -2,7 +2,7 @@
 
 import type { Role } from "@prisma/client";
 import { Check, Expand, ImageOff, Loader2, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
@@ -63,6 +63,7 @@ function isOverdue(createdAt: string) {
 
 export default function AdminModerationPage() {
   const t = useTranslations("accountFlows.admin.moderation");
+  const locale = useLocale();
   const router = useRouter();
   const roleT = useTranslations("role");
   const [media, setMedia] = useState<MediaRow[]>([]);
@@ -369,7 +370,10 @@ export default function AdminModerationPage() {
                       ) : null}
                       <span className="text-body-sm text-text-tertiary">
                         {t("waitingSince", {
-                          time: formatRelativeTime(new Date(item.createdAt)),
+                          time: formatRelativeTime(
+                            new Date(item.createdAt),
+                            locale,
+                          ),
                         })}
                       </span>
                       {item.type === "VIDEO" &&

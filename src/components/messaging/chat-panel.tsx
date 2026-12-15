@@ -14,7 +14,7 @@ import {
   MoreVertical,
   Send,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -101,7 +101,7 @@ const BOOKING_STATUS_VARIANT: Record<
 
 function dateSeparatorLabel(
   date: Date,
-  labels: { today: string; yesterday: string },
+  labels: { today: string; yesterday: string; locale: string },
 ) {
   const today = new Date();
   const yesterday = new Date();
@@ -113,7 +113,7 @@ function dateSeparatorLabel(
 
   if (isSameDay(date, today)) return labels.today;
   if (isSameDay(date, yesterday)) return labels.yesterday;
-  return formatDayMonthLong(date);
+  return formatDayMonthLong(date, labels.locale);
 }
 
 async function uploadImage(
@@ -157,6 +157,7 @@ export function ChatPanel({
   alwaysShowBack?: boolean;
 }) {
   const t = useTranslations("sharedComponents.chatPanel");
+  const locale = useLocale();
   const statusT = useTranslations("dashboardCore.bookings.status");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -550,6 +551,7 @@ export function ChatPanel({
                     {dateSeparatorLabel(date, {
                       today: t("today"),
                       yesterday: t("yesterday"),
+                      locale,
                     })}
                     <div className="h-px flex-1 bg-border-subtle" />
                   </div>
@@ -573,7 +575,7 @@ export function ChatPanel({
                         </span>
                       </div>
                       <span className="text-body-sm text-text-secondary">
-                        {formatDate(message.booking.date)} ·{" "}
+                        {formatDate(message.booking.date, locale)} ·{" "}
                         {message.booking.startTime}
                       </span>
                       <Badge
@@ -620,7 +622,7 @@ export function ChatPanel({
                   )}
 
                   <div className="mt-1 flex items-center gap-1 text-caption text-text-tertiary">
-                    <span>{formatTime(date)}</span>
+                    <span>{formatTime(date, locale)}</span>
                     {isOwn ? (
                       message.readAt ? (
                         <CheckCheck className="size-3.5 text-gold-400" />

@@ -18,7 +18,7 @@ import {
   Phone,
   MessageCircle,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useParams } from "next/navigation";
@@ -149,6 +149,7 @@ export function BookingDetailClient({
   initialBooking,
 }: BookingDetailClientProps) {
   const t = useTranslations("dashboardCore.bookingDetail");
+  const locale = useLocale();
   const tBookings = useTranslations("dashboardCore.bookings");
   const tRole = useTranslations("role");
   const params = useParams<{ id: string }>();
@@ -324,7 +325,7 @@ export function BookingDetailClient({
     <div className="flex flex-col gap-5">
       <Link
         href={backHref}
-        className="flex w-fit items-center gap-1.5 text-body-sm font-semibold! text-text-secondary"
+        className="-my-[11px] flex min-h-11 w-fit items-center gap-1.5 text-body-sm font-semibold! text-text-secondary"
       >
         <ArrowLeft className="size-4" />
         {t("backToBookings")}
@@ -336,7 +337,7 @@ export function BookingDetailClient({
         <span className="text-body-sm text-text-tertiary">
           {t("idRequested", {
             id: booking.id.slice(-8),
-            date: formatDate(booking.createdAt),
+            date: formatDate(booking.createdAt, locale),
           })}
         </span>
       </div>
@@ -359,8 +360,8 @@ export function BookingDetailClient({
           <span className="text-body-sm text-text-primary">
             {t(viewerIsProvider ? "answerBy.provider" : "answerBy.customer", {
               name: otherName,
-              time: formatTime(answerBy),
-              date: formatDate(answerBy),
+              time: formatTime(answerBy, locale),
+              date: formatDate(answerBy, locale),
               hours: hoursToAnswer,
             })}
           </span>
@@ -391,7 +392,7 @@ export function BookingDetailClient({
                 {booking.parentBooking.service?.name ??
                   t("crewHire.unnamedClientBooking")}{" "}
                 {t("crewHire.onDate", {
-                  date: formatDate(booking.parentBooking.date),
+                  date: formatDate(booking.parentBooking.date, locale),
                 })}
               </span>
             ) : (
@@ -402,7 +403,7 @@ export function BookingDetailClient({
                 {booking.parentBooking.service?.name ??
                   t("crewHire.unnamedClientBooking")}{" "}
                 {t("crewHire.onDate", {
-                  date: formatDate(booking.parentBooking.date),
+                  date: formatDate(booking.parentBooking.date, locale),
                 })}
               </Link>
             )}
@@ -450,8 +451,8 @@ export function BookingDetailClient({
               : t("reschedule.newTimeProposed")}
           </span>
           <span className="text-body-sm text-text-secondary">
-            {formatDate(booking.rescheduleProposedDate!)} {t("reschedule.at")}{" "}
-            {booking.rescheduleProposedStartTime}
+            {formatDate(booking.rescheduleProposedDate!, locale)}{" "}
+            {t("reschedule.at")} {booking.rescheduleProposedStartTime}
           </span>
           {!proposedByMe ? (
             <div className="flex flex-wrap justify-end gap-2">
@@ -582,7 +583,7 @@ export function BookingDetailClient({
                       })
                     : t("fields.customRequest")),
               ],
-              [t("fields.date"), formatDate(booking.date)],
+              [t("fields.date"), formatDate(booking.date, locale)],
               [
                 t("fields.time"),
                 booking.endTime
@@ -776,10 +777,12 @@ export function BookingDetailClient({
                           fromTime: entry.reschedule.from.startTime,
                           fromDate: formatDate(
                             `${entry.reschedule.from.date}T00:00:00+07:00`,
+                            locale,
                           ),
                           toTime: entry.reschedule.to.startTime,
                           toDate: formatDate(
                             `${entry.reschedule.to.date}T00:00:00+07:00`,
+                            locale,
                           ),
                         })
                       : entry.toStatus === "CANCELLED" ||
@@ -972,7 +975,7 @@ export function BookingDetailClient({
           <p className="text-body-md text-text-secondary">
             {t("dialogs.accept.body", {
               name: partyName(booking.customer),
-              date: formatDate(booking.date),
+              date: formatDate(booking.date, locale),
               time: booking.startTime,
             })}
           </p>
@@ -1157,13 +1160,14 @@ function TimelineRow({
   date: string | Date;
   detail?: string | null;
 }) {
+  const locale = useLocale();
   return (
     <div className="flex flex-col gap-0.5 border-l-2 border-border-subtle pl-3">
       <span className="text-body-sm font-semibold! text-text-primary">
         {label}
       </span>
       <span className="text-body-sm text-text-tertiary">
-        {formatDateTime(date)}
+        {formatDateTime(date, locale)}
       </span>
       {detail ? (
         <span className="text-body-sm text-text-secondary">{detail}</span>
@@ -1186,6 +1190,7 @@ function RescheduleDialog({
   onProposed: () => void;
 }) {
   const t = useTranslations("dashboardCore.bookingDetail");
+  const locale = useLocale();
   const params = useParams<{ id: string }>();
   const [days, setDays] = useState<DayAvailability[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -1269,7 +1274,7 @@ function RescheduleDialog({
               </button>
               <span className="text-body-sm font-semibold! text-text-primary">
                 {days.length
-                  ? `${formatDate(days[0].date)} – ${formatDate(days[days.length - 1].date)}`
+                  ? `${formatDate(days[0].date, locale)} – ${formatDate(days[days.length - 1].date, locale)}`
                   : null}
               </span>
               <button
@@ -1302,7 +1307,7 @@ function RescheduleDialog({
                     }`}
                   >
                     <span className="text-text-tertiary">
-                      {formatWeekdayShort(d)}
+                      {formatWeekdayShort(d, locale)}
                     </span>
                     <span className="font-semibold">{d.getUTCDate()}</span>
                   </button>
