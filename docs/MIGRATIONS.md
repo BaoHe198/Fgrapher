@@ -38,6 +38,13 @@ Prisma Client ở cuối lệnh bị treo khi dev server đang giữ file engine
 có dữ liệu (không đổi schema) có thể áp vào dev bằng `pnpm exec prisma migrate deploy`
 sau khi chạy `node scripts/check-db-safety.mjs`.
 
+**Index Prisma không diễn tả được.** Ba index chỉ có trong migration, không có trong
+`schema.prisma`: `profiles_serviceKinds_gin` (GIN), `users_email_lower_key` (duy
+nhất theo `lower(email)`) và `waitlist_entries_email_lower_province_role_key` (duy
+nhất theo `lower(email)`, tỉnh, vai trò). `prisma migrate dev`/`migrate diff` luôn đề
+xuất `DROP INDEX` cho ba index này: xoá các dòng đó khỏi migration mới trước khi
+commit, nếu không database sẽ mất ràng buộc chống trùng.
+
 ## 3. Kiểu thay đổi và mức rủi ro
 
 | Thay đổi                 | Cách làm an toàn                                                   |
