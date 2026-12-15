@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { auth } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -16,11 +17,12 @@ import { findAvailableProvidersOnMap } from "@/services/fmap";
 const FMAP_RATE_LIMIT = { max: 200, windowMs: 60 * 1000 };
 
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.search");
   const ip = getClientIp(request);
   const rateLimit = checkRateLimit(`fmap:${ip}`, FMAP_RATE_LIMIT);
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { data: null, error: "too_many_requests", message: "Too many requests" },
+      { data: null, error: "too_many_requests", message: t("tooManyRequests") },
       {
         status: 429,
         headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
@@ -51,7 +53,7 @@ export async function GET(request: Request) {
       {
         data: null,
         error: "invalid_query",
-        message: "Invalid map search filters",
+        message: t("invalidMapFilters"),
         issues: parsed.error.flatten().fieldErrors,
       },
       { status: 400 },
@@ -76,7 +78,7 @@ export async function GET(request: Request) {
     );
   } catch {
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Map search failed" },
+      { data: null, error: "server_error", message: t("mapSearchFailed") },
       { status: 500 },
     );
   }

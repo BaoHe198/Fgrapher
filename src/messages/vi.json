@@ -2001,6 +2001,25 @@
       "invalidInput": "Dữ liệu không hợp lệ",
       "submitted": "Đã gửi yêu cầu xác minh",
       "submitFailed": "Không thể gửi yêu cầu xác minh, vui lòng thử lại"
+    },
+    "search": {
+      "tooManyRequests": "Bạn thao tác quá nhanh, vui lòng thử lại sau giây lát",
+      "invalidMapFilters": "Bộ lọc bản đồ không hợp lệ",
+      "mapSearchFailed": "Không tìm được trên bản đồ, vui lòng thử lại",
+      "invalidProvider": "Nghệ sĩ không hợp lệ",
+      "providerNotFound": "Không tìm thấy nghệ sĩ",
+      "previewFailed": "Không tải được thông tin xem trước",
+      "invalidProvince": "Tỉnh/thành không hợp lệ",
+      "provinceLookupFailed": "Không tải được thông tin tỉnh/thành",
+      "wardLookupFailed": "Không tải được danh sách phường/xã",
+      "invalidPlace": "Địa điểm không hợp lệ",
+      "addressNotLocated": "Không tìm được vị trí của địa chỉ này",
+      "lookupFailed": "Không tra cứu được địa chỉ, vui lòng thử lại",
+      "invalidQuery": "Từ khóa không hợp lệ",
+      "suggestFailed": "Không lấy được gợi ý địa chỉ",
+      "suggestUnavailable": "Gợi ý địa chỉ tạm thời không khả dụng — bạn có thể nhập địa chỉ thủ công",
+      "cardsFailed": "Không tải được danh sách, vui lòng thử lại",
+      "searchFailed": "Tìm kiếm không thành công, vui lòng thử lại"
     }
   },
   "dashboardCore": {

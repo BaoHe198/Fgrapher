@@ -2001,6 +2001,25 @@
       "invalidInput": "Invalid input",
       "submitted": "Verification submitted",
       "submitFailed": "Failed to submit verification"
+    },
+    "search": {
+      "tooManyRequests": "Too many requests, please try again in a moment",
+      "invalidMapFilters": "Invalid map search filters",
+      "mapSearchFailed": "Map search failed",
+      "invalidProvider": "Invalid provider",
+      "providerNotFound": "Provider not found",
+      "previewFailed": "Preview failed",
+      "invalidProvince": "Invalid province",
+      "provinceLookupFailed": "Province lookup failed",
+      "wardLookupFailed": "Ward lookup failed",
+      "invalidPlace": "Invalid place",
+      "addressNotLocated": "Could not locate that address",
+      "lookupFailed": "Lookup failed",
+      "invalidQuery": "Invalid query",
+      "suggestFailed": "Suggestion failed",
+      "suggestUnavailable": "Address suggestions are unavailable — you can type the address yourself",
+      "cardsFailed": "Failed to load cards",
+      "searchFailed": "Search failed"
     }
   },
   "dashboardCore": {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { toArtistCardData } from "@/lib/artist-card-data";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -16,13 +17,14 @@ import { getProviderCards } from "@/services/search";
 const RATE_LIMIT = { max: 60, windowMs: 60 * 1000 };
 
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.search");
   const rateLimit = checkRateLimit(
     `search-cards:${getClientIp(request)}`,
     RATE_LIMIT,
   );
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { data: null, error: "too_many_requests", message: "Too many requests" },
+      { data: null, error: "too_many_requests", message: t("tooManyRequests") },
       {
         status: 429,
         headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
@@ -52,7 +54,7 @@ export async function GET(request: Request) {
     );
   } catch {
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to load cards" },
+      { data: null, error: "server_error", message: t("cardsFailed") },
       { status: 500 },
     );
   }
