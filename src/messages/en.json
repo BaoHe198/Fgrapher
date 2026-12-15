@@ -1889,6 +1889,64 @@
       "updateFailed": "Failed to update outfit",
       "removed": "Outfit removed",
       "removeFailed": "Failed to remove outfit"
+    },
+    "serviceErrors": {
+      "alreadyReviewed": "You've already reviewed this booking",
+      "reviewNotCompleted": "You can only review a completed booking",
+      "reviewWindowClosed": "The review window for this booking has closed",
+      "bookingNotFound": "Booking not found",
+      "reviewNotFound": "Review not found",
+      "reviewEditWindow": "Reviews can only be edited within 7 days of posting",
+      "alreadyResponded": "This review already has a response — use edit instead",
+      "noResponseYet": "No response to edit yet",
+      "responseEditWindow": "Responses can only be edited within 24 hours",
+      "messageSelf": "You can't message yourself",
+      "userNotFound": "User not found",
+      "cannotMessageUser": "You can't message this user",
+      "notInConversation": "You are not part of this conversation",
+      "conversationNotFound": "Conversation not found",
+      "conversationEmpty": "Conversation has no other participant",
+      "bookingLinkMissing": "Booking link is missing a booking",
+      "bookingNotInConversation": "Booking is not part of this conversation",
+      "mediaUnverified": "Uploaded media could not be verified",
+      "blockSelf": "You can't block yourself",
+      "postRateLimit": "You have posted a lot in the last hour — try again later",
+      "commentRateLimit": "You have commented a lot in the last hour — try again later",
+      "postEmpty": "A post needs a caption or a photo",
+      "postNotFound": "Post not found",
+      "commentNotFound": "Comment not found",
+      "notYourComment": "Not your comment",
+      "notYourPost": "Not your post",
+      "postManagedElsewhere": "Manage this post from its original item",
+      "orderNotFound": "Order not found",
+      "notYourOrder": "This is not your order",
+      "itemNotInOrder": "That item is not in this order",
+      "rentalNotReturned": "You can review a rental once it has been returned",
+      "itemNotDelivered": "You can review an item once it has been delivered",
+      "itemAlreadyReviewed": "You already reviewed this item",
+      "productNotFound": "Product not found",
+      "ownListing": "You can't follow your own listing",
+      "roleNotHeld": "You don't hold this role",
+      "alreadyVerified": "This role is already verified or under review",
+      "documentsUnverified": "Uploaded documents could not be verified",
+      "unknown": "Couldn't complete that, please try again."
+    },
+    "reviews": {
+      "invalidInput": "Invalid input",
+      "posted": "Review posted",
+      "postFailed": "Failed to post review",
+      "updated": "Review updated",
+      "updateFailed": "Failed to update review",
+      "responseRequired": "A response is required (up to 500 characters)",
+      "responsePosted": "Response posted",
+      "responsePostFailed": "Failed to post response",
+      "responseUpdated": "Response updated",
+      "responseUpdateFailed": "Failed to update response"
+    },
+    "reports": {
+      "invalidInput": "Invalid report",
+      "submitted": "Report submitted",
+      "submitFailed": "Failed to submit report"
     }
   },
   "dashboardCore": {
@@ -3850,7 +3908,9 @@
         "zaloUrlInvalid": "The link must come from Zalo: zalo.me, chat.zalo.me, qr.zalo.me or zaloapp.com/qr/..."
       },
       "review": {
-        "contentTooShort": "Share a bit more detail (at least 20 characters)"
+        "contentTooShort": "Share a bit more detail (at least 20 characters)",
+        "ratingRequired": "Choose a rating from 1 to 5 stars",
+        "contentTooLong": "Keep it to 1000 characters or fewer"
       },
       "service": {
         "amountTooHigh": "That amount is too large — at most 10,000,000,000₫",

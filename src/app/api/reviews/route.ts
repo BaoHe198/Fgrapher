@@ -1,20 +1,24 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
-import { createReviewSchema } from "@/lib/validations/review";
+import { getCreateReviewSchema } from "@/lib/validations/review";
 import { createReview, ReviewError } from "@/services/reviews";
+import { serviceErrorMessage } from "@/services/service-error-message";
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.reviews");
+  const tv = await getTranslations("libServices.validation.review");
   try {
     const session = await requireAuth();
     const body = await request.json();
-    const parsed = createReviewSchema.safeParse(body);
+    const parsed = getCreateReviewSchema(tv).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -26,7 +30,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { data: review, error: null, message: "Review posted" },
+      { data: review, error: null, message: t("posted") },
       { status: 201 },
     );
   } catch (err) {
@@ -38,13 +42,17 @@ export async function POST(request: Request) {
     }
     if (err instanceof ReviewError) {
       return NextResponse.json(
-        { data: null, error: "review_error", message: err.message },
+        {
+          data: null,
+          error: "review_error",
+          message: await serviceErrorMessage(err),
+        },
         { status: err.status },
       );
     }
 
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to post review" },
+      { data: null, error: "server_error", message: t("postFailed") },
       { status: 500 },
     );
   }

@@ -1889,6 +1889,64 @@
       "updateFailed": "Không thể cập nhật trang phục, vui lòng thử lại",
       "removed": "Đã xóa trang phục",
       "removeFailed": "Không thể xóa trang phục, vui lòng thử lại"
+    },
+    "serviceErrors": {
+      "alreadyReviewed": "Bạn đã đánh giá lịch đặt này rồi",
+      "reviewNotCompleted": "Bạn chỉ có thể đánh giá lịch đặt đã hoàn thành",
+      "reviewWindowClosed": "Đã hết thời hạn đánh giá lịch đặt này",
+      "bookingNotFound": "Không tìm thấy lịch đặt",
+      "reviewNotFound": "Không tìm thấy đánh giá",
+      "reviewEditWindow": "Bạn chỉ có thể sửa đánh giá trong vòng 7 ngày sau khi đăng",
+      "alreadyResponded": "Đánh giá này đã có phản hồi — hãy sửa phản hồi hiện có",
+      "noResponseYet": "Chưa có phản hồi nào để sửa",
+      "responseEditWindow": "Bạn chỉ có thể sửa phản hồi trong vòng 24 giờ",
+      "messageSelf": "Bạn không thể nhắn tin cho chính mình",
+      "userNotFound": "Không tìm thấy người dùng",
+      "cannotMessageUser": "Không gửi được tin nhắn cho người này.",
+      "notInConversation": "Bạn không tham gia cuộc trò chuyện này",
+      "conversationNotFound": "Không tìm thấy cuộc trò chuyện",
+      "conversationEmpty": "Cuộc trò chuyện này không còn người nhận",
+      "bookingLinkMissing": "Thiếu lịch đặt để đính kèm",
+      "bookingNotInConversation": "Lịch đặt này không thuộc cuộc trò chuyện",
+      "mediaUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại",
+      "blockSelf": "Bạn không thể chặn chính mình",
+      "postRateLimit": "Bạn đã đăng khá nhiều bài trong một giờ qua — vui lòng thử lại sau",
+      "commentRateLimit": "Bạn đã bình luận khá nhiều trong một giờ qua — vui lòng thử lại sau",
+      "postEmpty": "Bài viết cần có nội dung hoặc ảnh",
+      "postNotFound": "Không tìm thấy bài viết",
+      "commentNotFound": "Bình luận không còn tồn tại",
+      "notYourComment": "Đây không phải bình luận của bạn",
+      "notYourPost": "Đây không phải bài viết của bạn",
+      "postManagedElsewhere": "Hãy quản lý bài viết này từ nội dung gốc của nó",
+      "orderNotFound": "Không tìm thấy đơn hàng",
+      "notYourOrder": "Đây không phải đơn hàng của bạn",
+      "itemNotInOrder": "Sản phẩm này không có trong đơn hàng",
+      "rentalNotReturned": "Bạn có thể đánh giá sau khi đã trả thiết bị thuê",
+      "itemNotDelivered": "Bạn có thể đánh giá sau khi đã nhận hàng",
+      "itemAlreadyReviewed": "Bạn đã đánh giá sản phẩm này rồi",
+      "productNotFound": "Không tìm thấy sản phẩm",
+      "ownListing": "Bạn không thể theo dõi sản phẩm của chính mình",
+      "roleNotHeld": "Bạn chưa có vai trò này",
+      "alreadyVerified": "Vai trò này đã được xác minh hoặc đang chờ duyệt",
+      "documentsUnverified": "Không xác minh được ảnh giấy tờ đã tải lên, vui lòng tải lại",
+      "unknown": "Không thực hiện được, vui lòng thử lại."
+    },
+    "reviews": {
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "posted": "Đã đăng đánh giá",
+      "postFailed": "Không thể đăng đánh giá, vui lòng thử lại",
+      "updated": "Đã cập nhật đánh giá",
+      "updateFailed": "Không thể cập nhật đánh giá, vui lòng thử lại",
+      "responseRequired": "Vui lòng nhập phản hồi (tối đa 500 ký tự)",
+      "responsePosted": "Đã đăng phản hồi",
+      "responsePostFailed": "Không thể đăng phản hồi, vui lòng thử lại",
+      "responseUpdated": "Đã cập nhật phản hồi",
+      "responseUpdateFailed": "Không thể cập nhật phản hồi, vui lòng thử lại"
+    },
+    "reports": {
+      "invalidInput": "Dữ liệu báo cáo không hợp lệ",
+      "submitted": "Đã gửi báo cáo",
+      "submitFailed": "Không thể gửi báo cáo, vui lòng thử lại"
     }
   },
   "dashboardCore": {
@@ -3850,7 +3908,9 @@
         "zaloUrlInvalid": "Liên kết phải từ Zalo: zalo.me, chat.zalo.me, qr.zalo.me hoặc zaloapp.com/qr/..."
       },
       "review": {
-        "contentTooShort": "Vui lòng chia sẻ chi tiết hơn (tối thiểu 20 ký tự)"
+        "contentTooShort": "Vui lòng chia sẻ chi tiết hơn (tối thiểu 20 ký tự)",
+        "ratingRequired": "Vui lòng chọn số sao từ 1 đến 5",
+        "contentTooLong": "Nội dung tối đa 1000 ký tự"
       },
       "service": {
         "amountTooHigh": "Số tiền quá lớn — tối đa 10.000.000.000₫",
