@@ -15,13 +15,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = getChangePasswordSchema(
       await getTranslations("libServices.validation.user"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );

@@ -62,7 +62,9 @@ export async function PUT(request: Request) {
     }
 
     const body = await request.json();
-    const parsed = weeklyAvailabilitySchema.safeParse(body);
+    const parsed = weeklyAvailabilitySchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

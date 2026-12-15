@@ -4,29 +4,6 @@ import { z } from "zod";
 
 import { PAID_ROLE_VALUES } from "@/lib/validations/auth";
 
-// PAID_ROLE_VALUES, not the raw Prisma Role enum — this schema gates a
-// self-service endpoint (POST /api/users/roles) that lets a user grant
-// themselves whatever roles pass validation here. The full Role enum
-// includes ADMIN and CUSTOMER; CUSTOMER is force-added server-side
-// regardless of input (see the route), and ADMIN must never be
-// self-assignable — only PAID_ROLE_VALUES' six provider roles are.
-export const updateRolesSchema = z.object({
-  // MVP scope decision — one provider role per account. The route handler
-  // additionally checks the caller's existing active roles in the DB,
-  // since this only bounds what's in THIS request (relevant for the
-  // self-service "add a role" flow, which sends just the one new role and
-  // relies on an existing active role already being in the database).
-  roles: z
-    .array(z.enum(PAID_ROLE_VALUES))
-    .min(1, "Select at least one role")
-    .max(1, "Select only one role"),
-  // Required for MODEL, as it is at sign-up (registerSchema): the route
-  // refuses the role without it. See /api/users/roles.
-  acceptedContentGuidelines: z.boolean().optional(),
-});
-
-export type UpdateRolesInput = z.infer<typeof updateRolesSchema>;
-
 // A verified role can't be self-removed (see UserRole.verificationStatus),
 // so switching roles instead goes through this admin-approved request —
 // see services/role-change-requests.ts.
@@ -132,9 +109,32 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 // Namespace "libServices.validation.user".
 export function getUpdateRolesSchema(t: (key: string) => string) {
   return z.object({
-    roles: z.array(z.enum(PAID_ROLE_VALUES)).min(1, t("roleRequired")),
+    // MVP scope decision — one provider role per account. The route handler
+    // additionally checks the caller's existing active roles in the DB,
+    // since this only bounds what's in THIS request (relevant for the
+    // self-service "add a role" flow, which sends just the one new role and
+    // relies on an existing active role already being in the database).
+    roles: z
+      .array(z.enum(PAID_ROLE_VALUES))
+      .min(1, t("roleRequired"))
+      .max(1, t("onlyOneRole")),
+    // Required for MODEL, as it is at sign-up (registerSchema): the route
+    // refuses the role without it. See /api/users/roles.
+    acceptedContentGuidelines: z.boolean().optional(),
   });
 }
+
+// PAID_ROLE_VALUES, not the raw Prisma Role enum — this schema gates a
+// self-service endpoint (POST /api/users/roles) that lets a user grant
+// themselves whatever roles pass validation here. The full Role enum
+// includes ADMIN and CUSTOMER; CUSTOMER is force-added server-side
+// regardless of input (see the route), and ADMIN must never be
+// self-assignable — only PAID_ROLE_VALUES' six provider roles are.
+export const updateRolesSchema = getUpdateRolesSchema((key) =>
+  key === "onlyOneRole" ? "Select only one role" : "Select at least one role",
+);
+
+export type UpdateRolesInput = z.infer<typeof updateRolesSchema>;
 
 export function getUpdateMeSchema(t: (key: string) => string) {
   return z.object({

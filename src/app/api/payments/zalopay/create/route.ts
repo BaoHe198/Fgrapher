@@ -15,14 +15,14 @@ import {
 const CREATE_RATE_LIMIT = { max: 10, windowMs: 60 * 60 * 1000 };
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.payments");
   if (!features.zalopayEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notAvailable") },
       { status: 404 },
     );
   }
 
-  const t = await getTranslations("apiMessages.payments");
   try {
     const session = await requireAuth();
 
@@ -52,7 +52,9 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const parsed = createPaymentIntentSchema.safeParse(body);
+    const parsed = createPaymentIntentSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

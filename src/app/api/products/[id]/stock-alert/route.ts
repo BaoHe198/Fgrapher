@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { features } from "@/lib/features";
+import { serviceErrorMessage } from "@/services/service-error-message";
 import { StockAlertError, setStockAlert } from "@/services/stock-alerts";
 
 const bodySchema = z.object({ on: z.boolean() });
@@ -13,9 +15,10 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }
@@ -24,7 +27,7 @@ export async function POST(
     const parsed = bodySchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
-        { data: null, error: "validation_error", message: "Invalid input" },
+        { data: null, error: "validation_error", message: t("invalidInput") },
         { status: 400 },
       );
     }
@@ -40,12 +43,16 @@ export async function POST(
     }
     if (err instanceof StockAlertError) {
       return NextResponse.json(
-        { data: null, error: "stock_alert_error", message: err.message },
+        {
+          data: null,
+          error: "stock_alert_error",
+          message: await serviceErrorMessage(err),
+        },
         { status: err.status },
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Something went wrong" },
+      { data: null, error: "server_error", message: t("genericFailed") },
       { status: 500 },
     );
   }

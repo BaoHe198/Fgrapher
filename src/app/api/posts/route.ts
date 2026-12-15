@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { auth } from "@/lib/auth";
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
@@ -12,11 +13,13 @@ import {
   listFeed,
   PostError,
 } from "@/services/posts";
+import { serviceErrorMessage } from "@/services/service-error-message";
 
 // Dormant while SOCIAL_FEED_ENABLED=false — see CLAUDE.md.
-function socialOff() {
+async function socialOff() {
+  const t = await getTranslations("apiMessages.posts");
   return NextResponse.json(
-    { data: null, error: "not_found", message: "Not found" },
+    { data: null, error: "not_found", message: t("notFound") },
     { status: 404 },
   );
 }
@@ -59,6 +62,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.posts");
   if (!features.socialFeedEnabled) return socialOff();
 
   try {
@@ -70,7 +74,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: t("invalidInput"),
         },
         { status: 400 },
       );
@@ -83,7 +87,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { data: post, error: null, message: "Post published" },
+      { data: post, error: null, message: t("published") },
       { status: 201 },
     );
   } catch (err) {
@@ -92,7 +96,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "invalid_upload",
-          message: "Uploaded media could not be verified",
+          message: t("mediaUnverified"),
         },
         { status: 400 },
       );
@@ -106,12 +110,16 @@ export async function POST(request: Request) {
     }
     if (err instanceof PostError) {
       return NextResponse.json(
-        { data: null, error: "post_error", message: err.message },
+        {
+          data: null,
+          error: "post_error",
+          message: await serviceErrorMessage(err),
+        },
         { status: err.status },
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to publish" },
+      { data: null, error: "server_error", message: t("publishFailed") },
       { status: 500 },
     );
   }

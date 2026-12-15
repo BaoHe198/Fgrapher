@@ -28,7 +28,9 @@ export async function POST(request: Request) {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = getCreatePortfolioMediaSchema(tValidation).safeParse(body);
+    const parsed = getCreatePortfolioMediaSchema(tValidation).safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -59,7 +61,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "forbidden",
-          message: "This role uses product listings instead of a portfolio",
+          message: t("roleHasNoPortfolio"),
         },
         { status: 403 },
       );

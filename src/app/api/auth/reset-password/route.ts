@@ -11,10 +11,10 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = z
     .object({
-      token: z.string().min(1).max(256),
+      token: z.string().min(1, t("resetLinkMissing")).max(256),
       password: getNewPasswordSchema(validation),
     })
-    .safeParse(body);
+    .safeParse(body, { error: () => t("invalidInput") });
 
   if (!parsed.success) {
     return NextResponse.json(

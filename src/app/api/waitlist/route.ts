@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { db } from "@/lib/db";
 import { checkSharedRateLimit, getClientIp } from "@/lib/rate-limit";
-import { createWaitlistEntrySchema } from "@/lib/validations/waitlist";
+import { getCreateWaitlistEntrySchema } from "@/lib/validations/waitlist";
 import { requestWaitlistConfirmation } from "@/services/waitlist";
 
 export async function POST(request: Request) {
@@ -11,12 +11,17 @@ export async function POST(request: Request) {
     getTranslations("apiMessages.waitlist"),
     getTranslations("apiMessages.auth"),
   ]);
-  const parsed = createWaitlistEntrySchema.safeParse(
+  const parsed = getCreateWaitlistEntrySchema(t).safeParse(
     await request.json().catch(() => null),
+    { error: () => t("invalidInput") },
   );
   if (!parsed.success) {
     return NextResponse.json(
-      { data: null, error: "validation_error", message: t("invalidInput") },
+      {
+        data: null,
+        error: "validation_error",
+        message: parsed.error.issues[0]?.message ?? t("invalidInput"),
+      },
       { status: 400 },
     );
   }

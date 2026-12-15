@@ -18,6 +18,24 @@ export const createPostSchema = z.object({
     .default([]),
 });
 
-export const createCommentSchema = z.object({
-  content: z.string().trim().min(1, "Write something").max(1000),
-});
+// Translated variant — see validations/auth.ts's getLoginSchema comment.
+// Namespace "libServices.validation.post".
+export function getCreateCommentSchema(t: (key: string) => string) {
+  return z.object({
+    content: z
+      .string()
+      .trim()
+      .min(1, t("commentRequired"))
+      .max(1000, t("commentTooLong")),
+  });
+}
+
+// English messages for server logs and any caller without a translator.
+const POST_MESSAGES_EN: Record<string, string> = {
+  commentRequired: "Write something",
+  commentTooLong: "Comments are at most 1000 characters",
+};
+
+export const createCommentSchema = getCreateCommentSchema(
+  (key) => POST_MESSAGES_EN[key] ?? key,
+);

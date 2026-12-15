@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
@@ -7,6 +8,7 @@ import { HIGH_PRIORITY_REPORT_REASONS } from "@/lib/constants";
 import { reportSchema } from "@/lib/validations/review";
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.reports");
   try {
     const session = await requireAuth();
     const body = await request.json();
@@ -16,7 +18,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: t("invalidInput"),
         },
         { status: 400 },
       );
@@ -68,7 +70,7 @@ export async function POST(request: Request) {
     }, LOCKED_TRANSACTION);
 
     return NextResponse.json(
-      { data: report, error: null, message: "Report submitted" },
+      { data: report, error: null, message: t("submitted") },
       { status: existing ? 200 : 201 },
     );
   } catch (err) {
@@ -80,7 +82,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to submit report" },
+      { data: null, error: "server_error", message: t("submitFailed") },
       { status: 500 },
     );
   }

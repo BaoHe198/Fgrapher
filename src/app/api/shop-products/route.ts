@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import type { ProductCondition } from "@prisma/client";
 import { features } from "@/lib/features";
@@ -6,9 +7,10 @@ import { searchProducts } from "@/services/marketplace";
 
 // Dormant while MARKETPLACE_ENABLED=false — see CLAUDE.md.
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }

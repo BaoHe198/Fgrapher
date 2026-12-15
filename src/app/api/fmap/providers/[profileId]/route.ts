@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getFmapProviderPreview } from "@/services/fmap";
@@ -13,11 +14,12 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ profileId: string }> },
 ) {
+  const t = await getTranslations("apiMessages.search");
   const ip = getClientIp(request);
   const rateLimit = checkRateLimit(`fmap-preview:${ip}`, PREVIEW_RATE_LIMIT);
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { data: null, error: "too_many_requests", message: "Too many requests" },
+      { data: null, error: "too_many_requests", message: t("tooManyRequests") },
       {
         status: 429,
         headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
@@ -28,7 +30,7 @@ export async function GET(
   const { profileId } = await params;
   if (!profileId || profileId.length > 64) {
     return NextResponse.json(
-      { data: null, error: "invalid_profile", message: "Invalid provider" },
+      { data: null, error: "invalid_profile", message: t("invalidProvider") },
       { status: 400 },
     );
   }
@@ -37,7 +39,7 @@ export async function GET(
     const preview = await getFmapProviderPreview(profileId);
     if (!preview) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Provider not found" },
+        { data: null, error: "not_found", message: t("providerNotFound") },
         { status: 404 },
       );
     }
@@ -53,7 +55,7 @@ export async function GET(
     );
   } catch {
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Preview failed" },
+      { data: null, error: "server_error", message: t("previewFailed") },
       { status: 500 },
     );
   }

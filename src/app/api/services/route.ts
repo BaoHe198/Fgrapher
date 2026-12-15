@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { revalidatePublicProfile } from "@/lib/cache";
 import {
@@ -9,22 +10,26 @@ import {
 import { db } from "@/lib/db";
 import { PROVIDER_ROLES } from "@/lib/constants";
 import { serviceKindAllowedForRole } from "@/lib/constants/service-matrix";
-import { createServiceSchema } from "@/lib/validations/service";
+import { getCreateServiceSchema } from "@/lib/validations/service";
 import { ownPhotoIds } from "@/services/own-media";
 import { syncProfileServiceKinds } from "@/services/profile-service-kinds";
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.services");
+  const tv = await getTranslations("libServices.validation.service");
   try {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = createServiceSchema.safeParse(body);
+    const parsed = getCreateServiceSchema(tv).safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -38,7 +43,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "forbidden",
-          message: "This profile does not belong to you",
+          message: t("profileNotOwned"),
         },
         { status: 403 },
       );
@@ -49,7 +54,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "forbidden",
-          message: "This role does not offer bookable services",
+          message: t("roleNotBookable"),
         },
         { status: 403 },
       );
@@ -64,7 +69,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "forbidden",
-          message: "This role cannot offer that service",
+          message: t("kindNotAllowed"),
         },
         { status: 403 },
       );
@@ -79,7 +84,7 @@ export async function POST(request: Request) {
       )
     ) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Photo not found" },
+        { data: null, error: "not_found", message: t("photoNotFound") },
         { status: 404 },
       );
     }
@@ -94,7 +99,7 @@ export async function POST(request: Request) {
     await revalidatePublicProfile(session.user.id);
 
     return NextResponse.json(
-      { data: service, error: null, message: "Service created" },
+      { data: service, error: null, message: t("created") },
       { status: 201 },
     );
   } catch (err) {
@@ -109,7 +114,7 @@ export async function POST(request: Request) {
       {
         data: null,
         error: "server_error",
-        message: "Failed to create service",
+        message: t("createFailed"),
       },
       { status: 500 },
     );

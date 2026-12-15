@@ -7,9 +7,9 @@ import { db } from "@/lib/db";
 import { checkSharedRateLimit, getClientIp } from "@/lib/rate-limit";
 import { sendPasswordResetEmail } from "@/services/password-reset";
 
-const forgotPasswordSchema = z.object({
-  email: z.string().email("Enter a valid email address"),
-});
+function getForgotPasswordSchema(tv: (key: string) => string) {
+  return z.object({ email: z.string().email(tv("emailInvalid")) });
+}
 
 // Keyed by IP, not email — the endpoint always reports success regardless
 // of whether the account exists (see below), so this can't be used to
@@ -44,7 +44,9 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const parsed = forgotPasswordSchema.safeParse(body);
+  const parsed = getForgotPasswordSchema(
+    await getTranslations("libServices.validation.auth"),
+  ).safeParse(body, { error: () => t("invalidInput") });
 
   if (!parsed.success) {
     return NextResponse.json(

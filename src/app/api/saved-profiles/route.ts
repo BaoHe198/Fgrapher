@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
@@ -9,6 +10,7 @@ import { omitPrivateProfileFields } from "@/lib/privacy/profile-privacy";
 const saveSchema = z.object({ profileId: z.string().min(1) });
 
 export async function GET() {
+  const t = await getTranslations("apiMessages.savedProfiles");
   try {
     const session = await requireAuth();
 
@@ -61,7 +63,7 @@ export async function GET() {
       {
         data: null,
         error: "server_error",
-        message: "Failed to load saved profiles",
+        message: t("loadFailed"),
       },
       { status: 500 },
     );
@@ -69,13 +71,14 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.savedProfiles");
   try {
     const session = await requireAuth();
     const body = await request.json();
     const parsed = saveSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { data: null, error: "validation_error", message: "Invalid input" },
+        { data: null, error: "validation_error", message: t("invalidInput") },
         { status: 400 },
       );
     }
@@ -98,7 +101,7 @@ export async function POST(request: Request) {
       });
 
     return NextResponse.json(
-      { data: null, error: null, message: "Saved" },
+      { data: null, error: null, message: t("saved") },
       { status: 201 },
     );
   } catch (err) {
@@ -109,20 +112,21 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to save profile" },
+      { data: null, error: "server_error", message: t("saveFailed") },
       { status: 500 },
     );
   }
 }
 
 export async function DELETE(request: Request) {
+  const t = await getTranslations("apiMessages.savedProfiles");
   try {
     const session = await requireAuth();
     const { searchParams } = new URL(request.url);
     const profileId = searchParams.get("profileId");
     if (!profileId) {
       return NextResponse.json(
-        { data: null, error: "validation_error", message: "Missing profileId" },
+        { data: null, error: "validation_error", message: t("invalidInput") },
         { status: 400 },
       );
     }
@@ -132,7 +136,7 @@ export async function DELETE(request: Request) {
     });
 
     return NextResponse.json(
-      { data: null, error: null, message: "Removed" },
+      { data: null, error: null, message: t("removed") },
       { status: 200 },
     );
   } catch (err) {
@@ -146,7 +150,7 @@ export async function DELETE(request: Request) {
       {
         data: null,
         error: "server_error",
-        message: "Failed to remove saved profile",
+        message: t("removeFailed"),
       },
       { status: 500 },
     );

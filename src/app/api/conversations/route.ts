@@ -8,6 +8,7 @@ import {
   listConversations,
   MessagingError,
 } from "@/services/messaging";
+import { serviceErrorMessage } from "@/services/service-error-message";
 
 export async function GET(request: Request) {
   const t = await getTranslations("apiMessages.conversations");
@@ -71,10 +72,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "messaging_error",
-          message:
-            err.code === "blocked"
-              ? (await getTranslations("apiMessages.blocks"))("cannotMessage")
-              : err.message,
+          message: await serviceErrorMessage(err),
         },
         { status: err.status },
       );

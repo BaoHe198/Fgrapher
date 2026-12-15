@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -18,6 +19,7 @@ const WARD_COUNTS_RATE_LIMIT = { max: 300, windowMs: 60 * 1000 };
 // that can actually return someone. Counts ignore availability (that
 // depends on the chosen time) — they answer "is anyone based here at all".
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.search");
   const ip = getClientIp(request);
   const rateLimit = checkRateLimit(
     `fmap-ward-counts:${ip}`,
@@ -25,7 +27,7 @@ export async function GET(request: Request) {
   );
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { data: null, error: "too_many_requests", message: "Too many requests" },
+      { data: null, error: "too_many_requests", message: t("tooManyRequests") },
       {
         status: 429,
         headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
@@ -46,7 +48,7 @@ export async function GET(request: Request) {
     });
   if (!parsed.success) {
     return NextResponse.json(
-      { data: null, error: "invalid_query", message: "Invalid province" },
+      { data: null, error: "invalid_query", message: t("invalidProvince") },
       { status: 400 },
     );
   }
@@ -67,7 +69,7 @@ export async function GET(request: Request) {
     );
   } catch {
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Ward lookup failed" },
+      { data: null, error: "server_error", message: t("wardLookupFailed") },
       { status: 500 },
     );
   }

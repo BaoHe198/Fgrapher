@@ -29,7 +29,9 @@ export async function POST(request: Request) {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = blockDateRangeSchema.safeParse(body);
+    const parsed = blockDateRangeSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {
