@@ -18,36 +18,55 @@
 // deliberately NOT added below: db:reset / db:push must never run against
 // it. Migrations reach prod only via `prisma migrate deploy` in CI on
 // merge to master — see docs/MIGRATIONS.md.
-const SAFE_DB_REFS = [
-  "oikhakndcpezqaxpakzv", // fgrapher-dev — the only ref these destructive commands may touch
-];
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-// The Prisma CLI that runs right after this reads `.env` on its own, but a
-// plain `node` process does not — so `pnpm db:migrate:dev` was refused with
-// "could not parse" on every machine that keeps the URL in `.env` (the
-// documented setup), not just on unsafe ones. Load the same file Prisma
-// will use. Variables already set in the environment win, as with Prisma.
-if (!process.env.DATABASE_URL && !process.env.DIRECT_URL) {
+const SAFE_DB_REFS = new Set(["oikhakndcpezqaxpakzv"]);
+
+export function requireSafeDatabase() {
   try {
     process.loadEnvFile(".env");
-  } catch {
-    // No .env: fall through to the refusal below, which says what's missing.
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+
+  if (
+    process.env.APP_ENV === "production" ||
+    process.env.VERCEL_ENV === "production"
+  ) {
+    throw new Error("This database command is disabled in production.");
+  }
+  const urls = [process.env.DATABASE_URL, process.env.DIRECT_URL].filter(
+    Boolean,
+  );
+  if (
+    !process.env.DATABASE_URL ||
+    !urls.every((url) => {
+      try {
+        const parsed = new URL(url);
+        if (
+          parsed.protocol !== "postgresql:" &&
+          parsed.protocol !== "postgres:"
+        )
+          return false;
+        const ref = parsed.hostname.endsWith(".pooler.supabase.com")
+          ? /^postgres\.([a-z0-9]+)$/.exec(parsed.username)?.[1]
+          : /^db\.([a-z0-9]+)\.supabase\.co$/.exec(parsed.hostname)?.[1];
+        return SAFE_DB_REFS.has(ref);
+      } catch {
+        return false;
+      }
+    })
+  ) {
+    throw new Error(
+      "Both database connections must point to the allow-listed development database.",
+    );
   }
 }
 
-const url = process.env.DATABASE_URL ?? process.env.DIRECT_URL ?? "";
-const ref = url.match(/postgres\.([a-z0-9]+):/)?.[1];
-
-if (!ref || !SAFE_DB_REFS.includes(ref)) {
-  console.error("\n🚫 Refused: DATABASE_URL does not point at a known-safe database.");
-  console.error(`   Project ref found: ${ref ?? "(could not parse from DATABASE_URL)"}`);
-  console.error(`   Safe refs: ${SAFE_DB_REFS.join(", ")}`);
-  console.error(
-    "   This command runs prisma migrate reset / db push, which can wipe data.\n" +
-      "   If you really mean to run this against a database that isn't in\n" +
-      "   SAFE_DB_REFS, add its ref there deliberately — don't bypass this check.\n",
-  );
-  process.exit(1);
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  requireSafeDatabase();
 }
-
-console.log(`✓ DATABASE_URL points at a known-safe database (${ref}) — proceeding.`);

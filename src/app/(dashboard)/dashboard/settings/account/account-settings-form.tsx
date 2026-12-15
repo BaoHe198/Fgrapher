@@ -143,6 +143,7 @@ export function AccountSettingsForm({
     setNewPassword("");
     setConfirmPassword("");
     toast.add({ title: t("toastPasswordUpdated"), type: "success" });
+    await signOut({ redirectTo: "/login" });
   };
 
   const deleteAccount = async () => {

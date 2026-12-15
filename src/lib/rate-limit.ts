@@ -45,13 +45,14 @@ export interface RateLimitResult {
 export function checkRateLimit(
   key: string,
   { max, windowMs }: { max: number; windowMs: number },
+  consume = true,
 ): RateLimitResult {
   const now = Date.now();
   sweepExpired(now);
 
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    if (consume) buckets.set(key, { count: 1, resetAt: now + windowMs });
     return { allowed: true, retryAfterSeconds: 0 };
   }
 
@@ -62,7 +63,7 @@ export function checkRateLimit(
     };
   }
 
-  bucket.count += 1;
+  if (consume) bucket.count += 1;
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
@@ -74,7 +75,10 @@ export function getClientIp(request: Request): string {
 
 // INCR, then set the expiry on the window's first hit; one EVAL is one
 // Upstash command. Returns [count, milliseconds left in the window].
-const WINDOW_SCRIPT = `local c = redis.call('INCR', KEYS[1])
+const WINDOW_SCRIPT = `if ARGV[2] == "peek" then
+  return {tonumber(redis.call('GET', KEYS[1])) or 0, redis.call('PTTL', KEYS[1])}
+end
+local c = redis.call('INCR', KEYS[1])
 if c == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end
 local ttl = redis.call('PTTL', KEYS[1])
 if ttl < 0 then redis.call('PEXPIRE', KEYS[1], ARGV[1]); ttl = tonumber(ARGV[1]) end
@@ -100,10 +104,11 @@ function reportSharedFailure(error: unknown) {
 export async function checkSharedRateLimit(
   key: string,
   limit: { max: number; windowMs: number },
+  consume = true,
 ): Promise<RateLimitResult> {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return checkRateLimit(key, limit);
+  if (!url || !token) return checkRateLimit(key, limit, consume);
 
   try {
     const res = await fetch(url, {
@@ -118,6 +123,7 @@ export async function checkSharedRateLimit(
         "1",
         `rl:${process.env.APP_ENV ?? "development"}:${key}`,
         String(limit.windowMs),
+        consume ? "count" : "peek",
       ]),
       signal: AbortSignal.timeout(SHARED_TIMEOUT_MS),
       cache: "no-store",
@@ -132,7 +138,7 @@ export async function checkSharedRateLimit(
       throw new Error(body.error ?? `HTTP ${res.status}`);
     }
     const [count, ttlMs] = body.result as [number, number];
-    if (count > limit.max) {
+    if (count > limit.max || (!consume && count === limit.max)) {
       return {
         allowed: false,
         retryAfterSeconds: Math.max(1, Math.ceil(ttlMs / 1000)),
@@ -141,6 +147,6 @@ export async function checkSharedRateLimit(
     return { allowed: true, retryAfterSeconds: 0 };
   } catch (error) {
     reportSharedFailure(error);
-    return checkRateLimit(key, limit);
+    return checkRateLimit(key, limit, consume);
   }
 }

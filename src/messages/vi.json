@@ -1404,7 +1404,13 @@
       "changedBody": "Từ giờ bạn đăng nhập bằng địa chỉ email mới. Mật khẩu giữ nguyên.",
       "changedCta": "Về cài đặt tài khoản",
       "takenTitle": "Không đổi được email",
-      "takenBody": "Trong lúc chờ xác nhận, địa chỉ này đã được một tài khoản khác sử dụng. Email đăng nhập của bạn vẫn như cũ."
+      "takenBody": "Trong lúc chờ xác nhận, địa chỉ này đã được một tài khoản khác sử dụng. Email đăng nhập của bạn vẫn như cũ.",
+      "setPasswordTitle": "Đặt mật khẩu để xác minh tài khoản",
+      "newPassword": "Mật khẩu mới",
+      "confirmPassword": "Nhập lại mật khẩu",
+      "confirmAccount": "Xác minh tài khoản",
+      "passwordMismatch": "Hai mật khẩu không khớp.",
+      "passwordTryAgain": "Không thể xác minh tài khoản. Vui lòng thử lại."
     }
   },
   "apiMessages": {
@@ -1731,7 +1737,14 @@
     },
     "waitlist": {
       "invalidInput": "Dữ liệu không hợp lệ",
-      "added": "Đã ghi nhận — chúng tôi sẽ báo khi có nhà cung cấp phù hợp"
+      "added": "Kiểm tra hộp thư và xác nhận đăng ký nhận thông báo.",
+      "confirmTitle": "Đăng ký nhận thông báo",
+      "confirmSubmit": "Xác nhận đăng ký",
+      "confirmed": "Đã xác nhận. Fgrapher sẽ báo khi có nhà cung cấp phù hợp.",
+      "invalid": "Liên kết này không hợp lệ hoặc đã hết hạn.",
+      "limited": "Bạn thao tác quá nhanh. Vui lòng thử lại sau.",
+      "retry": "Chưa xác nhận được. Hãy mở lại liên kết trong email để thử lại.",
+      "browse": "Quay lại trang tìm kiếm"
     },
     "conversations": {
       "messagesLoadFailed": "Không thể tải tin nhắn",
@@ -3808,7 +3821,8 @@
         "onlyOneRoleAllowed": "Chỉ được chọn 1 vai trò nhà cung cấp",
         "consentServiceRequired": "Bạn phải đồng ý xử lý dữ liệu cá nhân để tạo tài khoản",
         "mustBe18": "Bạn phải từ 18 tuổi trở lên để tạo tài khoản Fgrapher",
-        "contentGuidelinesRequired": "Bạn phải chấp nhận nguyên tắc nội dung để đăng ký với vai trò Người mẫu"
+        "contentGuidelinesRequired": "Bạn phải chấp nhận nguyên tắc nội dung để đăng ký với vai trò Người mẫu",
+        "passwordMaxBytes": "Mật khẩu tối đa 72 byte. Ký tự có dấu có thể chiếm nhiều byte."
       },
       "booking": {
         "invalidDate": "Ngày không hợp lệ",
@@ -3857,7 +3871,8 @@
         "passwordNumber": "Mật khẩu phải chứa ít nhất một chữ số",
         "confirmPasswordRequired": "Vui lòng xác nhận mật khẩu mới",
         "passwordsDoNotMatch": "Mật khẩu xác nhận không khớp",
-        "usernameReserved": "Tên người dùng này không dùng được. Hãy chọn tên khác."
+        "usernameReserved": "Tên người dùng này không dùng được. Hãy chọn tên khác.",
+        "passwordMaxBytes": "Mật khẩu tối đa 72 byte. Ký tự có dấu có thể chiếm nhiều byte."
       },
       "verification": {
         "fullNameRequired": "Vui lòng nhập họ tên đầy đủ theo giấy tờ",

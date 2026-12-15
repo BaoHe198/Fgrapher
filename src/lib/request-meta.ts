@@ -1,13 +1,22 @@
+import { isIP } from "node:net";
+
 /**
  * Who sent a request, as far as the proxy headers say — for rate-limit
  * buckets and for the IP / user agent stored with consent and audit
  * records. Best-effort only: never use it to authorize anything.
  */
 
-// x-forwarded-for is a comma-separated list when the request passed
-// through multiple proxies — the first entry is the original client.
+// A self-hosted ingress must overwrite its dedicated client-IP header.
 export function getRequestIp(request: Request): string | undefined {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const header =
+    process.env.VERCEL === "1"
+      ? "x-vercel-forwarded-for"
+      : process.env.TRUSTED_CLIENT_IP_HEADER?.trim() ||
+        (process.env.NODE_ENV === "production" ? undefined : "x-forwarded-for");
+  if (!header || !/^[a-z0-9-]+$/i.test(header)) return undefined;
+
+  const value = request.headers.get(header)?.split(",")[0]?.trim();
+  return value && isIP(value) ? value : undefined;
 }
 
 export function getRequestMeta(request: Request): {

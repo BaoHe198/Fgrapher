@@ -65,6 +65,11 @@ test("provider registers, activates a role, builds a profile, and appears in sea
   const user = await db.user.findUniqueOrThrow({ where: { email } });
   const { rawToken } = await createEmailVerificationToken(user.id);
   await page.goto(`/verify-email?token=${rawToken}`);
+  await page.getByLabel("New password", { exact: true }).fill(TEST_PASSWORD);
+  await page
+    .getByLabel("Confirm password", { exact: true })
+    .fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Verify account" }).click();
   await expect(
     page.getByRole("heading", { name: "Email verified" }),
   ).toBeVisible({ timeout: 15_000 });
@@ -142,7 +147,12 @@ test("provider registers, activates a role, builds a profile, and appears in sea
           signature: "fake",
           apiKey: "fake",
           cloudName: "fake",
-          folder: `fgrapher/portfolio/${user.id}`,
+          publicId: `fgrapher/portfolio/${user.id}/fake-e2e-upload`,
+          transformation: "fl_strip_profile",
+          allowedFormats: "jpg,jpeg,png,webp,gif",
+          overwrite: "false",
+          deliveryType: "upload",
+          resourceType: "image",
         },
         error: null,
         message: null,

@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+import { checkSharedRateLimit, getClientIp } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -89,6 +91,20 @@ export async function POST(request: Request) {
     if (session?.user?.id === profile.userId) {
       return result(false);
     }
+
+    // Short-lived abuse control also applies when no analytics cookie is set.
+    const source = session?.user.id ?? getClientIp(request);
+    const sourceKey = createHmac("sha256", process.env.NEXTAUTH_SECRET!)
+      .update(source)
+      .digest("hex");
+    const limit = await checkSharedRateLimit(
+      `profile-view:${profileId}:${sourceKey}`,
+      {
+        max: 1,
+        windowMs: 10 * 60 * 1000,
+      },
+    );
+    if (!limit.allowed) return result(false);
 
     incrementProfileView(profileId);
 

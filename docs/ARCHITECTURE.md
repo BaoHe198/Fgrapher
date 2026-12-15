@@ -157,8 +157,9 @@ NextAuth dùng hai cách đăng nhập:
 - Credentials: email và mật khẩu hash bằng bcrypt.
 - Google OAuth: Google xác nhận danh tính; Fgrapher không thấy mật khẩu Google.
 
-Session dùng JWT. Callback session đọc vai trò hiện tại để thay đổi quyền được phản
-ánh mà không cần ghi vai trò cố định mãi trong token.
+Session dùng JWT. Phiên mang `User.sessionVersion`; máy chủ đối chiếu với DB.
+Đổi mật khẩu, đặt lại mật khẩu hoặc xác nhận email đăng nhập mới tăng phiên bản
+để thu hồi phiên cũ. Vai trò và tên hiển thị trong JWT được làm mới định kỳ.
 
 Hai tầng bảo vệ:
 

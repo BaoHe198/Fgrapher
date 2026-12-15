@@ -2,8 +2,10 @@
 
 ## Hiểu nhanh
 
-Người đăng ký bằng email và mật khẩu phải bấm liên kết trong email để chứng minh
-họ sở hữu địa chỉ đó, rồi mới được đăng nhập. Người đăng ký bằng Google OAuth
+Người đăng ký bằng email và mật khẩu phải mở liên kết trong email và đặt mật khẩu
+đăng nhập để kích hoạt tài khoản. Mật khẩu đặt ở bước này thay thế mật khẩu lúc
+đăng ký, nên việc mở thư được gửi do người khác đăng ký hộ không mở quyền truy cập
+cho người đã gửi form đăng ký. Người đăng ký bằng Google OAuth
 không cần bước này vì Google đã xác minh email; Prisma adapter sẽ điền
 `users.emailVerified` khi liên kết tài khoản.
 
@@ -35,7 +37,9 @@ chặn tài khoản chưa xác minh.
 3. Giao diện yêu cầu người dùng kiểm tra hộp thư thay vì tự đăng nhập.
 4. Người dùng mở `/verify-email?token=…`; trang gọi
    `POST /api/auth/verify-email`.
-5. `verifyEmailToken()` tiêu thụ token và điền `emailVerified`.
+5. Trang yêu cầu đặt mật khẩu. `verifyEmailToken()` chỉ tiêu thụ token sau khi
+   chủ hộp thư gửi mật khẩu mới hợp lệ. Hệ thống lưu hash và xác minh email trong
+   cùng giao dịch. Đổi email của một tài khoản đã kích hoạt đi theo luồng riêng.
 6. Nếu cần, `POST /api/auth/resend-verification` tạo liên kết mới.
 
 Gửi email lỗi không làm đăng ký thất bại. `sendVerificationEmail()` tự xử lý lỗi
@@ -178,7 +182,9 @@ khoản vẫn đăng nhập và nhận thư bằng email cũ, nên gõ nhầm em
 ngoài.
 
 - Dùng chung bảng token với xác minh lúc đăng ký (mỗi tài khoản một link còn hiệu lực,
-  24 giờ); link mới thay link cũ.
+  24 giờ). Liên kết xác minh được gắn với địa chỉ nhận. Yêu cầu đổi email đang chờ
+  từ trước migration cần lưu lại địa chỉ mới để nhận liên kết được gắn địa chỉ.
+- Sau khi xác nhận địa chỉ mới, đăng nhập lại để nhận phiên mới.
 - Email mới đã thuộc tài khoản khác: báo ngay khi lưu (409), và kiểm tra lại lúc bấm
   link; nếu khi đó đã bị lấy thì không đổi, xoá `pendingEmail`, trang báo "Không đổi
   được email".

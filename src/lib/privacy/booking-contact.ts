@@ -34,3 +34,27 @@ export function providerMaySeeContact(
   if (status === "CANCELLED") return wasConfirmed === true;
   return false;
 }
+
+export function redactContactInfo<
+  T extends {
+    providerId: string;
+    status: string;
+    contactPhone: string | null;
+    locationAddress: string | null;
+    locationPlaceId: string | null;
+  },
+>(booking: T, viewerId: string): T {
+  const viewerIsProvider = booking.providerId === viewerId;
+  // A list does not load the status history, so a cancelled booking is
+  // treated as never confirmed here; its own page knows better.
+  const contactInfoVisible =
+    !viewerIsProvider || providerMaySeeContact(booking.status);
+  if (contactInfoVisible) return booking;
+  // The spot is where the customer will be: it goes with the address.
+  return {
+    ...booking,
+    contactPhone: null,
+    locationAddress: null,
+    locationPlaceId: null,
+  };
+}

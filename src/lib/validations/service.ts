@@ -8,7 +8,7 @@ export const createServiceSchema = z.object({
   // WHAT this package is, as opposed to what the provider is called. The
   // route checks it against the role's allowed set — see service-matrix.ts.
   kind: z.enum(SERVICE_KINDS),
-  name: z.string().min(2, "Enter a service name"),
+  name: z.string().min(2, "Enter a service name").max(100),
   description: z.string().max(500).optional(),
   // One booking holds this many minutes of the provider's calendar. The
   // form offers three lengths (SERVICE_HOLD_MINUTES in service-matrix.ts);
@@ -42,7 +42,7 @@ function getCreateServiceSchema(t: (key: string) => string) {
   return z.object({
     profileId: z.string().min(1),
     kind: z.enum(SERVICE_KINDS),
-    name: z.string().min(2, t("nameRequired")),
+    name: z.string().min(2, t("nameRequired")).max(100),
     description: z.string().max(500).optional(),
     // See createServiceSchema above: the form offers three hold lengths.
     duration: z.number().int().positive().default(60),

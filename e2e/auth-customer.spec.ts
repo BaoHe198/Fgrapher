@@ -53,6 +53,11 @@ test("customer registers, verifies their email, signs in, and views a profile", 
   // registration used, then click the link it would have emailed.
   const { rawToken } = await createEmailVerificationToken(user.id);
   await page.goto(`/verify-email?token=${rawToken}`);
+  await page.getByLabel("New password", { exact: true }).fill(TEST_PASSWORD);
+  await page
+    .getByLabel("Confirm password", { exact: true })
+    .fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Verify account" }).click();
   await expect(
     page.getByRole("heading", { name: "Email verified" }),
   ).toBeVisible({ timeout: 15_000 });

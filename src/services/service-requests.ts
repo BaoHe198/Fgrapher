@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin";
 import type {
   Prisma,
   ProfileCategory,
@@ -728,6 +729,7 @@ export async function listBrowsableRequests(
 // requests that still have no offers. OPEN (not HAS_OFFERS) already means
 // zero offers because the first offer moves a request to HAS_OFFERS.
 export async function listServiceRequestsForAdmin() {
+  await requireAdmin();
   const include = {
     customer: {
       select: {

@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { CSP_NONCE_HEADER } from "@/lib/content-security-policy";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
@@ -89,6 +91,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     CLIENT_MESSAGE_SCOPES.root,
   );
   const session = await auth();
+  const nonce = (await headers()).get(CSP_NONCE_HEADER) ?? undefined;
   // auth() already reads the request's cookies, so reading one more keeps
   // no page static that was static before — and deciding here means the
   // banner is in the first HTML instead of popping in after hydration.
@@ -110,7 +113,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {skipLabel}
         </a>
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            nonce={nonce}
+          >
             <AuthProvider session={session}>
               {/* Before the page, not after it (27/11/2026). On a phone this
                   notice is the largest thing on a first-time visitor's

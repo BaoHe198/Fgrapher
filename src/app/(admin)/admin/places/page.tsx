@@ -1,3 +1,4 @@
+import { adminSessionForPage } from "@/lib/admin";
 import type { ModerationStatus } from "@prisma/client";
 import { ChevronRight, Flag, Image as ImageIcon, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -46,6 +47,8 @@ export default async function AdminPlacesPage({
     tinh?: string;
   }>;
 }) {
+  if (!(await adminSessionForPage())) return null;
+
   const params = await searchParams;
   const tab = TABS.find((value) => value === params.status) ?? "PENDING";
   const q = params.q?.trim() || undefined;

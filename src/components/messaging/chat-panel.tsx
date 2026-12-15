@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareSignedUpload } from "@/lib/media/signed-upload";
+
 import type { BookingStatus } from "@prisma/client";
 import {
   ArrowLeft,
@@ -117,44 +119,17 @@ function dateSeparatorLabel(
 async function uploadImage(
   file: File,
 ): Promise<{ url: string; publicId: string } | null> {
-  const sigRes = await fetch("/api/upload/signature", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ purpose: "chat" }),
-  });
-  const sigBody = await sigRes.json();
-  if (!sigRes.ok) return null;
-
-  const {
-    cloudName,
-    apiKey,
-    timestamp,
-    signature,
-    folder,
-    transformation,
-    allowedFormats,
-  } = sigBody.data;
   const compressed = await compressImageFile(file, {
     maxBytes: CHAT_UPLOAD_MAX_BYTES,
     maxDimension: CHAT_UPLOAD_MAX_DIMENSION,
   });
 
-  const formData = new FormData();
-  formData.append("file", compressed);
-  formData.append("api_key", apiKey);
-  formData.append("timestamp", timestamp);
-  formData.append("signature", signature);
-  formData.append("folder", folder);
-  formData.append("transformation", transformation);
-  formData.append("allowed_formats", allowedFormats);
-
-  const uploadRes = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
-    {
-      method: "POST",
-      body: formData,
-    },
+  const { form, url } = await prepareSignedUpload(
+    compressed,
+    "chat",
+    "upload_unavailable",
   );
+  const uploadRes = await fetch(url, { method: "POST", body: form });
   const uploadBody = await uploadRes.json();
   return uploadRes.ok
     ? { url: uploadBody.secure_url, publicId: uploadBody.public_id }

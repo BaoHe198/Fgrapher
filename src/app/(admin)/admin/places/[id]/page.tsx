@@ -1,3 +1,4 @@
+import { adminSessionForPage } from "@/lib/admin";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -52,6 +53,8 @@ export default async function AdminPlacePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  if (!(await adminSessionForPage())) return null;
+
   const { id } = await params;
   const found = await getPlaceForAdmin(id);
   if (!found) notFound();

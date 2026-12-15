@@ -3,6 +3,10 @@
   "git": { "deploymentEnabled": { "master": false } },
   "crons": [
     {
+      "path": "/api/cron/purge-unused-uploads",
+      "schedule": "30 5 * * *"
+    },
+    {
       "path": "/api/cron/email-retry",
       "schedule": "0 1 * * *"
     },

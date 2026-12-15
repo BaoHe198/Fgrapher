@@ -73,3 +73,12 @@ describe("checkSharedRateLimit", () => {
     assert.equal((await checkSharedRateLimit(key, LIMIT)).allowed, true);
   });
 });
+
+it("checks the failure window without counting successful attempts", async () => {
+  const key = `t-peek-${Math.random()}`;
+  assert.equal((await checkSharedRateLimit(key, LIMIT, false)).allowed, true);
+  assert.equal((await checkSharedRateLimit(key, LIMIT, false)).allowed, true);
+  assert.equal((await checkSharedRateLimit(key, LIMIT)).allowed, true);
+  assert.equal((await checkSharedRateLimit(key, LIMIT)).allowed, true);
+  assert.equal((await checkSharedRateLimit(key, LIMIT, false)).allowed, false);
+});

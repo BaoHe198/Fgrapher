@@ -29,7 +29,7 @@ async function respond(
         error: null,
         message: null,
       },
-      { status },
+      { status, headers: { "Cache-Control": "no-store" } },
     );
   } catch (err) {
     if (err instanceof AuthError) {

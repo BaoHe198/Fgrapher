@@ -1,3 +1,4 @@
+import { currentPasswordLimit } from "@/lib/account/current-password-limit";
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
@@ -224,6 +225,9 @@ export async function PATCH(request: Request) {
             { status: 400 },
           );
         }
+        const limited = await currentPasswordLimit(session.user.id);
+        if (limited) return limited;
+
         const isValid =
           currentPassword &&
           (await bcrypt.compare(currentPassword, current.passwordHash));
@@ -315,7 +319,10 @@ export async function PATCH(request: Request) {
     });
 
     const user = await db.user.update({
-      where: { id: session.user.id },
+      where: {
+        id: session.user.id,
+        sessionVersion: session.user.sessionVersion,
+      },
       data: {
         ...fields,
         ...pendingEmailUpdate,
@@ -401,6 +408,20 @@ export async function PATCH(request: Request) {
 
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return NextResponse.json(
+        {
+          data: null,
+          error: "unauthorized",
+          message: (await getTranslations("libServices.auth"))("unauthorized"),
+        },
+        { status: 401 },
+      );
+    }
+
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2002"
     ) {
       const field = (err.meta?.target as string[] | undefined)?.[0] ?? "value";
@@ -441,6 +462,9 @@ export async function DELETE(request: Request) {
       select: { passwordHash: true, username: true },
     });
     if (user?.passwordHash) {
+      const limited = await currentPasswordLimit(session.user.id);
+      if (limited) return limited;
+
       const isValid =
         typeof body.currentPassword === "string" &&
         (await bcrypt.compare(body.currentPassword, user.passwordHash));

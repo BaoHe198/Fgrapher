@@ -34,11 +34,12 @@ diện không đủ bảo vệ.
 Người dùng có thể:
 
 - đăng ký bằng email/mật khẩu;
-- xác minh email bằng link dùng một lần;
+- xác minh email bằng link dùng một lần và đặt mật khẩu để kích hoạt tài khoản;
 - đăng nhập Google OAuth;
 - yêu cầu đặt lại mật khẩu;
 - đổi email credential và xác minh địa chỉ mới;
-- đăng xuất và quản lý thiết lập tài khoản.
+- đăng xuất và quản lý thiết lập tài khoản. Các phiên cũ hết hiệu lực sau khi đổi
+  hoặc đặt lại mật khẩu hay xác nhận địa chỉ email mới.
 
 Mật khẩu được hash bằng bcrypt. Token xác minh/reset có thời hạn, dùng một lần và
 được lưu dạng hash khi luồng hỗ trợ. API gửi lại link không tiết lộ email có tồn tại
@@ -654,7 +655,8 @@ Hệ thống có hạ tầng cho:
 - audit mỗi lần admin xem tài liệu nhạy cảm;
 - retention và cron xoá KYC;
 - soft delete/yêu cầu xoá dữ liệu;
-- hạn chế dữ liệu cá nhân trong API công khai.
+- hạn chế dữ liệu cá nhân trong API công khai và áp dụng quy tắc che số điện thoại,
+  địa chỉ và điểm chụp của khách trong bản tải dữ liệu booking của nhà cung cấp.
 
 Code chỉ thực thi quy tắc đã mô tả; luật sư vẫn phải xác nhận căn cứ, thời hạn và
 nội dung chính sách trước khi ra mắt.

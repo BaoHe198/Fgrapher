@@ -170,7 +170,11 @@ export const prismaPasswordResetCompletionStore: PasswordResetCompletionStore =
         await tx.verificationToken.deleteMany({ where: { identifier } });
         await tx.user.update({
           where: { email: identifier },
-          data: { passwordHash },
+          data: {
+            passwordHash,
+            pendingEmail: null,
+            sessionVersion: { increment: 1 },
+          },
         });
         return true;
       }),

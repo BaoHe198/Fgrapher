@@ -105,6 +105,10 @@ export default defineConfig({
         // minute; if the port is taken, Playwright now stops and says so.
         reuseExistingServer: false,
         timeout: 180_000,
-        env: { NODE_ENV: "production", PORT: localPort },
+        env: {
+          NODE_ENV: "production",
+          PORT: localPort,
+          TRUSTED_CLIENT_IP_HEADER: "x-forwarded-for",
+        },
       },
 });

@@ -82,3 +82,61 @@ Mỗi mục được kiểm chứng lại trong code sau khi trợ lý báo. Ri�
 - **Biến môi trường production:** đã đặt Upstash và `CRON_SECRET` chưa. Máy này không truy cập được Vercel.
 - **Các API không đổi từ 16/11:** `/api/opportunities/*`, `/api/availability/*`.
 - **Mạng xã hội sau feature flag:** đọc bài và bình luận chưa được rà sâu.
+
+## Xử lý trong workspace
+
+| Mục       | Thay đổi                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1–2       | Kiểm tra quyền tại năm trang quản trị và các truy vấn nhạy cảm liên quan. Bản tải dữ liệu dùng quy tắc ẩn thông tin liên hệ và địa điểm booking chung với luồng đọc.                                                                                                                                                                                                                                         |
+| 3–4, 7–10 | Thu hồi phiên cũ khi đổi thông tin đăng nhập. Dùng chung giới hạn thử mật khẩu hiện tại. Chủ hộp thư đặt mật khẩu khi kích hoạt. Mật khẩu mới dùng chung quy tắc và trần 72 byte. Đăng nhập thực hiện bcrypt kể cả khi thiếu tài khoản và chỉ tính lần sai vào giới hạn theo cặp email và IP.                                                                                                                |
+| 5         | Chữ ký theo từng tệp và loại nội dung. Giới hạn số chữ ký theo tài khoản, kiểm tra kích thước khai báo khi cấp và kiểm tra dữ liệu thực trước khi gắn. Cron dọn tài sản phát sinh từ chữ ký mới quá bảy ngày và chưa được gắn. Chữ ký Cloudinary không cam kết kích thước nhận vào, nên hạn mức của tài khoản Cloudinary vẫn là trần tại điểm nhận tệp. Kho tệp bỏ dở đã có trước bản sửa cần kiểm kê riêng. |
+| 6         | Chặn seed demo trực tiếp và qua pnpm ngoài database dev cho phép.                                                                                                                                                                                                                                                                                                                                            |
+| 11–13     | Kiểm tra lại vai trò và gói tại PATCH dịch vụ. Giới hạn độ dài tên và chỉ nhận URL HTTP(S) cho website hồ sơ. Waitlist xác nhận qua email và có giới hạn tần suất. Chỉ tính các dòng có `confirmedAt` là đã đồng ý nhận thông báo.                                                                                                                                                                           |
+| 14–17     | Chặn tập kết quả SQL tìm kiếm theo chữ ở 2.500 ứng viên. Chống đếm lặp lượt xem ở máy chủ, thêm giới hạn đường dẫn ảnh Cloudinary, và dùng điểm công khai để xếp thứ tự nghệ sĩ gần điểm chụp.                                                                                                                                                                                                               |
+| 18        | CSP cấp nonce cho script trên trang Next.js. Cron so bí mật bằng hàm thời gian cố định. Mã lịch được mã hoá, tra cứu bằng hash, và nâng cấp dần tại lượt đọc hoặc tối đa 100 dòng mỗi lần chạy cron. Ưu tiên header IP do Vercel cấp. Khi tự host, ingress phải ghi đè header riêng được cấu hình bằng `TRUSTED_CLIENT_IP_HEADER`.                                                                           |
+
+Triển khai các migration qua dev và preview trước production. Cần kiểm tra
+`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` và `CRON_SECRET` ở Vercel để
+giới hạn lượt dùng chung và cron dọn tệp chạy đúng. Giữ `NEXTAUTH_SECRET` ổn định
+giữa các lần deploy để tiếp tục giải mã liên kết lịch hiện có. Khi đổi khoá hoặc
+quay lại code đọc token cũ, cần chuyển dữ liệu lịch bằng khoá cũ trước, hoặc cấp
+lại liên kết lịch. Các mục khảo sát mở rộng ở phần “Chưa kiểm” cần một lượt audit
+riêng nếu mở rộng phạm vi.
+
+## Rà lại và kiểm thử, 15/12
+
+Bản sửa trên được rà lại từng tệp, chạy thử bằng bản build production trên máy
+nối với database dev, và chỉnh thêm bốn chỗ:
+
+- **Đăng nhập:** thêm trần 50 lần sai mỗi giờ cho một email, tính từ mọi IP.
+  Giới hạn theo cặp email và IP một mình không chặn được việc đoán mật khẩu một
+  tài khoản từ nhiều IP.
+- **Chữ ký tải tệp:** portfolio được 200 chữ ký mỗi 15 phút, các mục khác vẫn 30. Hộp tải album không giới hạn số tệp, nên mức 30 làm hỏng lượt tải 50 ảnh
+  từ ảnh thứ 31.
+- **Cron dọn tệp:** coi một tệp là đang dùng nếu bất kỳ cột địa chỉ ảnh nào
+  chứa nó, không chỉ cột `publicId`. Có test buộc mọi bảng lưu ảnh mới phải được
+  khai trong `services/unused-uploads.ts`. Tệp chưa gắn bị xoá sau 7 ngày, không
+  phải 48 giờ như đề xuất ban đầu.
+- **Lịch đồng bộ:** liên kết không giải mã được (dev và preview dùng chung
+  database nhưng có thể khác `NEXTAUTH_SECRET`) hiện là "chưa có liên kết" thay
+  vì lỗi trang.
+
+Đã chạy thử trên máy:
+
+- 10 trang công khai, 3 trang dashboard và 3 trang admin: một header CSP có nonce,
+  React chạy, không lỗi trang. Khách thường vào `/admin` nhận 404.
+- Đổi mật khẩu: cả hai phiên đang mở nhận 401, mật khẩu cũ không đăng nhập được.
+- Sai mật khẩu hiện tại lần thứ 6 nhận 429.
+- Một ảnh thử tải thật lên Cloudinary bằng chữ ký mới. Dùng lại chữ ký không ghi
+  đè được. Cron dọn tệp đã xoá đúng ảnh đó.
+- Xác minh email: chưa xác minh thì không đăng nhập được. Mật khẩu lúc đăng ký
+  mất hiệu lực, chỉ mật khẩu đặt ở bước xác minh dùng được.
+
+Còn tồn tại từ trước, không do bản sửa này: CSP báo chặn `eval` ở `/login`,
+`/fmap` và `/shop`. Đây là thư viện thử `eval` rồi tự chuyển cách khác, trang
+vẫn chạy. Có một bài trên `/community` lưu link YouTube làm ảnh.
+
+`next.config.ts` chỉ cho ảnh Cloudinary của đúng cloud trong
+`NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, đọc lúc build. Biến này phải có trên Vercel
+khi build, nếu không mọi ảnh Cloudinary qua `next/image` sẽ hỏng. Kiểm tra trên
+bản preview trước khi lên production.

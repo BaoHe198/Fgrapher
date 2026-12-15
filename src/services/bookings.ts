@@ -35,7 +35,10 @@ import { formatDate } from "@/lib/format";
 import { resolvePartyName, type NamedParty } from "@/lib/party-name";
 import { placeHref } from "@/lib/places";
 import { PUBLIC_PAGE_PROFILES } from "@/lib/public-page";
-import { providerMaySeeContact } from "@/lib/privacy/booking-contact";
+import {
+  providerMaySeeContact,
+  redactContactInfo,
+} from "@/lib/privacy/booking-contact";
 import { PUBLIC_PLACE } from "@/services/places";
 import { normalizeZaloUrl } from "@/lib/zalo";
 import { isSlotBookable, timeToMinutes } from "@/services/availability";
@@ -128,39 +131,6 @@ const BOOKING_INCLUDE = {
 // (BOOKING_INCLUDE), so a customer is still called by their own name.
 function partyName(party: NamedParty) {
   return resolvePartyName({ ...party, username: null }, "there");
-}
-
-// Anti-spam/safety (Prompt B7, VIỆC 4) — same rule getBookingDetail applies:
-// a provider only sees the customer's contactPhone/locationAddress once
-// they've accepted the request. BOOKING_INCLUDE has no top-level `select`
-// on Booking, so it returns those two columns unfiltered regardless of
-// status — every list-shaped read (listBookings, listBookingsForRange)
-// must run its rows through this before returning, the same way
-// getBookingDetail already does for the single-booking read, or a provider
-// can see a PENDING booking's contact info through the list/calendar view
-// even though the detail page for that exact booking would redact it.
-function redactContactInfo<
-  T extends {
-    providerId: string;
-    status: BookingStatus;
-    contactPhone: string | null;
-    locationAddress: string | null;
-    locationPlaceId: string | null;
-  },
->(booking: T, viewerId: string): T {
-  const viewerIsProvider = booking.providerId === viewerId;
-  // A list does not load the status history, so a cancelled booking is
-  // treated as never confirmed here; its own page knows better.
-  const contactInfoVisible =
-    !viewerIsProvider || providerMaySeeContact(booking.status);
-  if (contactInfoVisible) return booking;
-  // The spot is where the customer will be: it goes with the address.
-  return {
-    ...booking,
-    contactPhone: null,
-    locationAddress: null,
-    locationPlaceId: null,
-  };
 }
 
 function dateLabel(date: Date) {

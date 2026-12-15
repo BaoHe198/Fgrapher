@@ -56,10 +56,14 @@ export async function searchProducts(params: ShopSearchParams) {
     // flash" (see lib/vietnam/fold.ts).
     const pattern = `%${escapeLike(foldVietnamese(q))}%`;
     const rows = await db.$queryRaw<{ id: string }[]>`
-      SELECT id FROM products
+      SELECT p.id FROM products p JOIN users u ON u.id = p."userId"
       WHERE lower(translate(
-        concat_ws(' ', name, description), ${SQL_FOLD_FROM}, ${SQL_FOLD_TO}
+        concat_ws(' ', p.name, p.description), ${SQL_FOLD_FROM}, ${SQL_FOLD_TO}
       )) LIKE ${pattern}
+        AND p."isActive" AND p."deletedAt" IS NULL AND u."deletedAt" IS NULL AND NOT u."isSuspended"
+        AND (${params.sellerId ?? null}::text IS NULL OR p."userId" = ${params.sellerId ?? null})
+      ORDER BY p.id
+      LIMIT 2500
     `;
     where.id = { in: rows.map((row) => row.id) };
   }
@@ -80,6 +84,7 @@ export async function searchProducts(params: ShopSearchParams) {
   }
   if (params.provinceId || params.wardId) {
     where.user = {
+      ...ACTIVE_ACCOUNT,
       profiles: {
         some: {
           role: { in: SELLER_ROLES },

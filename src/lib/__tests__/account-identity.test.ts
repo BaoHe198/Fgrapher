@@ -45,10 +45,15 @@ describe("one inbox, one account", () => {
     ]) {
       assert.match(readFileSync(path, "utf8"), /findUserIdByEmail\(/, path);
     }
+    // Both failure counters key on the lower-cased address, so varying the
+    // capitalisation cannot buy more guesses.
+    const authSource = readFileSync("src/lib/auth.ts", "utf8");
     assert.match(
-      readFileSync("src/lib/auth.ts", "utf8"),
-      /login-email:\$\{parsed\.data\.email\.trim\(\)\.toLowerCase\(\)\}/,
+      authSource,
+      /const loginEmail = parsed\.data\.email\.trim\(\)\.toLowerCase\(\);/,
     );
+    assert.match(authSource, /login-failure:\$\{ip\}:\$\{loginEmail\}/);
+    assert.match(authSource, /login-failure-account:\$\{loginEmail\}/);
   });
 });
 

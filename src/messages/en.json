@@ -1404,7 +1404,13 @@
       "changedBody": "From now on, sign in with your new email address. Your password stays the same.",
       "changedCta": "Back to account settings",
       "takenTitle": "Email not changed",
-      "takenBody": "While waiting for confirmation, this address was taken by another account. Your sign-in email is unchanged."
+      "takenBody": "While waiting for confirmation, this address was taken by another account. Your sign-in email is unchanged.",
+      "setPasswordTitle": "Set a password to verify your account",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "confirmAccount": "Verify account",
+      "passwordMismatch": "Passwords do not match.",
+      "passwordTryAgain": "Could not verify the account. Please try again."
     }
   },
   "apiMessages": {
@@ -1731,7 +1737,14 @@
     },
     "waitlist": {
       "invalidInput": "Invalid input",
-      "added": "Got it — we'll let you know when a provider is available here"
+      "added": "Check your inbox to confirm your notification request.",
+      "confirmTitle": "Notification sign-up",
+      "confirmSubmit": "Confirm sign-up",
+      "confirmed": "Confirmed. Fgrapher will let you know when a matching provider is available.",
+      "invalid": "This link is invalid or has expired.",
+      "limited": "Too many requests. Please try again later.",
+      "retry": "Could not confirm. Open the email link again to retry.",
+      "browse": "Back to search"
     },
     "conversations": {
       "messagesLoadFailed": "Failed to load messages",
@@ -3808,7 +3821,8 @@
         "onlyOneRoleAllowed": "You can only select 1 provider role",
         "consentServiceRequired": "You must agree to data processing to create an account",
         "mustBe18": "You must be at least 18 years old to create a Fgrapher account",
-        "contentGuidelinesRequired": "You must accept the content guidelines to register as a Model"
+        "contentGuidelinesRequired": "You must accept the content guidelines to register as a Model",
+        "passwordMaxBytes": "Password must be at most 72 bytes."
       },
       "booking": {
         "invalidDate": "Invalid date",
@@ -3857,7 +3871,8 @@
         "passwordNumber": "Password must contain at least one number",
         "confirmPasswordRequired": "Please confirm your new password",
         "passwordsDoNotMatch": "Passwords do not match",
-        "usernameReserved": "That username is not available. Please choose another."
+        "usernameReserved": "That username is not available. Please choose another.",
+        "passwordMaxBytes": "Password must be at most 72 bytes."
       },
       "verification": {
         "fullNameRequired": "Enter your full legal name",

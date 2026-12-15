@@ -41,9 +41,12 @@ const addressPointSchema = z
   .optional();
 
 export const updateProfileSchema = z.object({
-  displayName: z.string().min(2, "Enter a display name").optional(),
+  displayName: z.string().min(2, "Enter a display name").max(100).optional(),
   description: z.string().max(1000).optional(),
-  website: z.string().url().optional().or(z.literal("")),
+  website: z
+    .url({ protocol: /^https?$/ })
+    .optional()
+    .or(z.literal("")),
   instagram: z.string().max(60).optional(),
   facebook: z.string().max(60).optional(),
   tiktok: z.string().max(60).optional(),
@@ -99,9 +102,16 @@ export const updateServiceAreasSchema = z.object({
 // Namespace "libServices.validation.profile".
 export function getUpdateProfileSchema(t: (key: string) => string) {
   return z.object({
-    displayName: z.string().min(2, t("displayNameRequired")).optional(),
+    displayName: z
+      .string()
+      .min(2, t("displayNameRequired"))
+      .max(100)
+      .optional(),
     description: z.string().max(1000).optional(),
-    website: z.string().url().optional().or(z.literal("")),
+    website: z
+      .url({ protocol: /^https?$/ })
+      .optional()
+      .or(z.literal("")),
     instagram: z.string().max(60).optional(),
     facebook: z.string().max(60).optional(),
     tiktok: z.string().max(60).optional(),

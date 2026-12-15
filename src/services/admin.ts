@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin";
 import type {
   ConsentPurpose,
   DataRequestStatus,
@@ -59,6 +60,7 @@ const MODERATION_PAGE_SIZE = 60;
 const PAGE_SIZE = 50;
 
 export async function getAdminStats() {
+  await requireAdmin();
   // Vietnam months: the server's clock is UTC on Vercel, which put the first
   // seven hours of every month into the one before.
   const monthStart = vietnamMonthStart();
@@ -152,6 +154,7 @@ type ActivityT = (
 ) => string;
 
 export async function getRecentActivity(t: ActivityT, limit = 15) {
+  await requireAdmin();
   // A report stores codes ("place", "Wrong information"); these are the
   // words for them. Loaded here so every caller gets the same line.
   const [targetT, reasonT] = await Promise.all([
@@ -1570,6 +1573,7 @@ export async function moderateMedia({
 // Per request: the admin layout (sidebar badges) and the overview page both
 // read these, and nine counts should run once, not twice.
 export const getAdminQueueCounts = cache(async function getAdminQueueCounts() {
+  await requireAdmin();
   const [
     reports,
     verifications,

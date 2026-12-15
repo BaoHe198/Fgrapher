@@ -36,14 +36,13 @@ model User {
   // mistyped the new address. Not unique: uniqueness is checked when the
   // swap happens (services/email-verification.ts).
   pendingEmail            String?
-  // The secret part of this provider's calendar-subscription address
-  // (/api/calendar/feed/<token>), which a phone's calendar app polls with no
-  // session. Null until they switch the sync on; replaced when they ask for
-  // a new address, which is how the old one is revoked. Stored as it is,
-  // not hashed: it has to be shown again when they add a second device, and
-  // it guards nothing that this same database does not already hold.
+  // Encrypted bearer token for calendar sync. The SHA-256 digest enables
+  // lookup without decrypting on public feed requests. Legacy plaintext
+  // rows are upgraded on use or by the scheduled backfill.
   calendarFeedToken       String?   @unique
+  calendarFeedTokenHash   String?   @unique
   passwordHash            String?
+  sessionVersion          Int       @default(0)
   firstName               String?
   lastName                String?
   username                String?   @unique
@@ -1051,11 +1050,11 @@ model ProfileServiceArea {
 
 // Prompt B4 VIỆC 4 — "báo tôi khi có nhà cung cấp ở khu vực này": captured
 // when a search in a province+role combination comes up empty/thin. No
-// notification delivery exists yet (Resend is no-op — see CLAUDE.md's
-// "Current phase" section); rows just accumulate for now as a signal of
-// unmet demand per province, to review manually via `pnpm db:studio`.
+// availability notification delivery exists yet. Confirmed rows capture
+// demand per province; a null confirmedAt marks an older, unconfirmed row.
 model WaitlistEntry {
   id         String   @id @default(cuid())
+  confirmedAt DateTime?
   email      String
   provinceId String
   role       Role
@@ -2190,6 +2189,7 @@ model EmailOutbox {
 
 model EmailVerificationToken {
   id String @id @default(cuid())
+  targetEmail String?
 
   // Unique, not merely indexed: a user has at most ONE outstanding
   // verification token. Two concurrent "resend" requests would otherwise
@@ -2433,4 +2433,13 @@ model PlaceMedia {
   @@index([moderationStatus, createdAt])
   @@index([uploaderId])
   @@map("place_media")
+}
+
+model PendingCloudUpload {
+  publicId     String   @id
+  resourceType String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("pending_cloud_uploads")
 }

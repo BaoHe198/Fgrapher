@@ -1,3 +1,4 @@
+import { adminSessionForPage } from "@/lib/admin";
 import { getTranslations } from "next-intl/server";
 
 import { EMPTY_PLACE_FORM, PlaceForm } from "@/components/places/place-form";
@@ -18,6 +19,8 @@ export async function generateMetadata() {
  * and approved from its own page — publishing stays one deliberate step.
  */
 export default async function AdminNewPlacePage() {
+  if (!(await adminSessionForPage())) return null;
+
   const [provinces, t] = await Promise.all([
     listProvinces(),
     getTranslations("places.form"),

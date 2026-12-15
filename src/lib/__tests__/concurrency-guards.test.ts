@@ -116,7 +116,10 @@ describe("one winner when two requests arrive together", () => {
       ["src/services/role-change-requests.ts", "`role-change:${userId}`"],
       ["src/services/service-requests.ts", '"service-request-code"'],
       ["src/app/api/reports/route.ts", "`report:${reporterId}:"],
-      ["src/app/api/waitlist/route.ts", "`waitlist:${email.toLowerCase()}:"],
+      [
+        "src/services/waitlist.ts",
+        "await lockInTransaction(tx, record.identifier)",
+      ],
     ] as const) {
       assert.ok(read(path).includes(key), `${path} no longer locks ${key}`);
     }

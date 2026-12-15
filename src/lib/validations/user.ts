@@ -1,3 +1,4 @@
+import { getNewPasswordSchema } from "@/lib/validations/auth";
 import { isReservedUsername } from "@/lib/account/username";
 import { z } from "zod";
 
@@ -117,11 +118,7 @@ export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Enter your current password"),
-    newPassword: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-      .regex(/[0-9]/, "Password must contain at least one number"),
+    newPassword: getNewPasswordSchema(),
     confirmPassword: z.string().min(1, "Please confirm your new password"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -170,11 +167,7 @@ export function getChangePasswordSchema(t: (key: string) => string) {
   return z
     .object({
       currentPassword: z.string().min(1, t("currentPasswordRequired")),
-      newPassword: z
-        .string()
-        .min(8, t("passwordMinLength"))
-        .regex(/[A-Z]/, t("passwordUppercase"))
-        .regex(/[0-9]/, t("passwordNumber")),
+      newPassword: getNewPasswordSchema(t),
       confirmPassword: z.string().min(1, t("confirmPasswordRequired")),
     })
     .refine((data) => data.newPassword === data.confirmPassword, {

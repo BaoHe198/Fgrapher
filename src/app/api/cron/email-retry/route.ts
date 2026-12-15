@@ -1,3 +1,4 @@
+import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 import { AuthError, requireCronSecret } from "@/lib/auth-helpers";
@@ -20,6 +21,12 @@ export const maxDuration = 60;
 export async function GET(request: Request) {
   try {
     requireCronSecret(request);
+    await db.verificationToken.deleteMany({
+      where: {
+        identifier: { startsWith: "waitlist:" },
+        expires: { lte: new Date() },
+      },
+    });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json(

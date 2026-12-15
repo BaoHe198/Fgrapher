@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareSignedUpload } from "@/lib/media/signed-upload";
+
 import { Loader2, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
@@ -29,7 +31,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_DIMENSION = 2400;
 
 function upload(
-  cloudName: string,
+  url: string,
   form: FormData,
   onProgress: (percent: number) => void,
 ): Promise<{
@@ -40,10 +42,7 @@ function upload(
 }> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open(
-      "POST",
-      `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-    );
+    xhr.open("POST", url);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
         onProgress(Math.round((event.loaded / event.total) * 100));
@@ -112,29 +111,6 @@ export function PlacePhotoField({
     setErrors(nextErrors);
     if (accepted.length === 0) return;
 
-    let sig: {
-      cloudName: string;
-      apiKey: string;
-      timestamp: number;
-      signature: string;
-      folder: string;
-      transformation: string;
-      allowedFormats: string;
-    };
-    try {
-      const res = await fetch("/api/upload/signature", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ purpose: "place" }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.message ?? "signature");
-      sig = body.data;
-    } catch {
-      setErrors((prev) => [...prev, t("uploadUnavailable")]);
-      return;
-    }
-
     const results = await Promise.all(
       accepted.map(async (file) => {
         const id = `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`;
@@ -144,15 +120,12 @@ export function PlacePhotoField({
             maxBytes: MAX_BYTES,
             maxDimension: MAX_DIMENSION,
           });
-          const form = new FormData();
-          form.append("file", payload);
-          form.append("api_key", sig.apiKey);
-          form.append("timestamp", String(sig.timestamp));
-          form.append("signature", sig.signature);
-          form.append("folder", sig.folder);
-          form.append("transformation", sig.transformation);
-          form.append("allowed_formats", sig.allowedFormats);
-          const uploaded = await upload(sig.cloudName, form, (percent) =>
+          const { form, url } = await prepareSignedUpload(
+            payload,
+            "place",
+            t("errorUnavailable"),
+          );
+          const uploaded = await upload(url, form, (percent) =>
             setUploading((prev) =>
               prev.map((u) => (u.id === id ? { ...u, percent } : u)),
             ),

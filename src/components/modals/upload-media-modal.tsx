@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareSignedUpload } from "@/lib/media/signed-upload";
+
 import type { Role } from "@prisma/client";
 import { Film, Loader2, UploadCloud, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -98,16 +100,8 @@ interface AlbumOption {
 }
 
 function uploadToCloudinary(
-  file: File,
-  signature: {
-    cloudName: string;
-    apiKey: string;
-    timestamp: number;
-    signature: string;
-    folder: string;
-    transformation: string;
-    allowedFormats: string;
-  },
+  url: string,
+  formData: FormData,
   onProgress: (percent: number) => void,
 ) {
   return new Promise<{
@@ -117,20 +111,8 @@ function uploadToCloudinary(
     height?: number;
     resource_type: string;
   }>((resolve, reject) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("api_key", signature.apiKey);
-    formData.append("timestamp", String(signature.timestamp));
-    formData.append("signature", signature.signature);
-    formData.append("folder", signature.folder);
-    formData.append("transformation", signature.transformation);
-    formData.append("allowed_formats", signature.allowedFormats);
-
     const xhr = new XMLHttpRequest();
-    xhr.open(
-      "POST",
-      `https://api.cloudinary.com/v1_1/${signature.cloudName}/auto/upload`,
-    );
+    xhr.open("POST", url);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
         onProgress(Math.round((event.loaded / event.total) * 100));
@@ -396,23 +378,6 @@ export function UploadMediaModal({
       return;
     }
 
-    const sigRes = await fetch("/api/upload/signature", { method: "POST" });
-    const sigBody = await sigRes.json();
-
-    if (!sigRes.ok) {
-      setFiles((prev) =>
-        prev.map((f) => ({
-          ...f,
-          status: "error",
-          error: sigBody.message ?? t("uploadUnavailable"),
-        })),
-      );
-      setIsSubmitting(false);
-      // The links that went in are in the album; show them.
-      if (linkedMedia.length > 0) onUploaded(linkedMedia);
-      return;
-    }
-
     const markFile = (index: number, next: Partial<PendingFile>) =>
       setFiles((prev) =>
         prev.map((cur, idx) => (idx === index ? { ...cur, ...next } : cur)),
@@ -428,7 +393,14 @@ export function UploadMediaModal({
                 maxDimension: UPLOAD_IMAGE_MAX_DIMENSION,
               })
             : f.file;
-          return await uploadToCloudinary(uploadFile, sigBody.data, (percent) =>
+          const kind = f.file.type.startsWith("video/") ? "VIDEO" : "IMAGE";
+          const { form, url } = await prepareSignedUpload(
+            uploadFile,
+            "portfolio",
+            t("uploadUnavailable"),
+            kind,
+          );
+          return await uploadToCloudinary(url, form, (percent) =>
             markFile(i, { progress: percent }),
           );
         } catch {

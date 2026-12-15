@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { checkSharedRateLimit } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
 
@@ -5,6 +8,7 @@ import { AuthError, requireAuth, requirePaidRole } from "@/lib/auth-helpers";
 import {
   generateUploadSignature,
   isCloudinaryConfigured,
+  uploadPolicyFor,
 } from "@/lib/media/cloudinary";
 import { canProposePlaces } from "@/services/places";
 
@@ -12,37 +16,67 @@ export async function POST(request: Request) {
   try {
     const session = await requireAuth();
 
-    // This route is shared across portfolio media, product images,
-    // provider profile photos, chat image attachments, (Prompt G7)
-    // ServiceRequest reference photos, and account avatar/cover photos.
-    // Portfolio/products/provider-profile photos are paid-role-only (the
-    // route that actually persists the reference does the precise
-    // per-role subscription check) since that's sellable content; chat
-    // images, request references, a basic account avatar/cover, and a
-    // bank-transfer payment receipt are just account functionality, not
-    // something being sold, so they stay open to every authenticated
-    // user — including CUSTOMER-only accounts, who have no paid role at
-    // all (a bank-transfer submission is specifically how someone WITHOUT
-    // a paid role yet gets one — requiring one first would be circular).
-    const body = await request.json().catch(() => ({}));
-    // "booking" = reference photos/videos a customer attaches when booking
-    // a provider. Same reasoning as "request": it's the customer describing
-    // what they want, not content being sold, so any signed-in account may
-    // upload — most bookers are CUSTOMER-only and hold no paid role.
-    const openPurposes = new Set([
-      "chat",
-      "request",
-      "booking",
-      "account",
-      "payment",
-    ]);
-    // "place" = photos of a photo spot someone proposes (services/
-    // places.ts): the same people who may propose one — an admin or a
-    // provider whose identity is verified.
-    const purpose =
-      openPurposes.has(body?.purpose) || body?.purpose === "place"
-        ? body.purpose
-        : "portfolio";
+    const t = await getTranslations("apiMessages.uploads");
+    const parsed = z
+      .object({
+        purpose: z.enum([
+          "portfolio",
+          "chat",
+          "request",
+          "booking",
+          "account",
+          "payment",
+          "place",
+        ]),
+        kind: z.enum(["IMAGE", "VIDEO"]),
+        bytes: z.number().int().positive(),
+      })
+      .safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { data: null, error: "invalid_upload", message: t("signatureFailed") },
+        { status: 400 },
+      );
+    }
+    const { purpose, kind, bytes } = parsed.data;
+    const policy = uploadPolicyFor(purpose, kind);
+    if (
+      bytes > policy.maxBytes ||
+      (kind === "VIDEO" && policy.resourceType !== "video")
+    ) {
+      return NextResponse.json(
+        { data: null, error: "invalid_upload", message: t("signatureFailed") },
+        { status: 400 },
+      );
+    }
+    // One signature per file. The portfolio modal takes a whole album in one
+    // go and has no file cap, so 30 would fail a 50-photo shoot from photo 31
+    // on; portfolio is paid-role only (checked below), so it gets more room
+    // and a counter of its own. Chat, receipts and references stay tight.
+    const portfolio = purpose === "portfolio";
+    const limit = await checkSharedRateLimit(
+      `upload-signature:${portfolio ? "portfolio" : "other"}:${session.user.id}`,
+      {
+        max: portfolio ? 200 : 30,
+        windowMs: 15 * 60 * 1000,
+      },
+    );
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          data: null,
+          error: "too_many_requests",
+          message: (await getTranslations("apiMessages.auth"))(
+            "tooManyRequests",
+          ),
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(limit.retryAfterSeconds) },
+        },
+      );
+    }
+
     if (purpose === "place") {
       if (!(await canProposePlaces(session.user.id))) {
         return NextResponse.json(
@@ -56,7 +90,7 @@ export async function POST(request: Request) {
           { status: 403 },
         );
       }
-    } else if (!openPurposes.has(purpose)) {
+    } else if (purpose === "portfolio") {
       await requirePaidRole(session.user.id);
     }
 
@@ -73,9 +107,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const data = generateUploadSignature(
-      `fgrapher/${purpose}/${session.user.id}`,
-    );
+    const data = generateUploadSignature(purpose, session.user.id, kind);
+    await db.pendingCloudUpload.create({
+      data: { publicId: data.publicId, resourceType: data.resourceType },
+    });
 
     return NextResponse.json(
       { data, error: null, message: null },

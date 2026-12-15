@@ -1,3 +1,4 @@
+import { redactContactInfo } from "@/lib/privacy/booking-contact";
 import type { ConsentPurpose } from "@prisma/client";
 
 import {
@@ -265,7 +266,9 @@ export async function exportUserData(userId: string) {
     roles,
     profiles,
     bookingsAsCustomer,
-    bookingsAsProvider,
+    bookingsAsProvider: bookingsAsProvider.map((booking) =>
+      redactContactInfo(booking, userId),
+    ),
     reviewsWritten,
     reviewsReceived,
     consentHistory: consentRecords,
@@ -483,6 +486,13 @@ export async function processDeletion(userId: string, requestId?: string) {
     ...(before?.email
       ? [
           db.emailOutbox.deleteMany({ where: { to: before.email } }),
+          db.verificationToken.deleteMany({
+            where: {
+              identifier: {
+                startsWith: `waitlist:${before.email.toLowerCase()}\n`,
+              },
+            },
+          }),
           db.waitlistEntry.deleteMany({
             where: { email: { equals: before.email, mode: "insensitive" } },
           }),
@@ -509,6 +519,7 @@ export async function processDeletion(userId: string, requestId?: string) {
         dateOfBirth: null,
         passwordHash: null,
         calendarFeedToken: null,
+        calendarFeedTokenHash: null,
         deletedAt: new Date(),
       },
     }),

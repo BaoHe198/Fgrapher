@@ -1,3 +1,4 @@
+import { requireSafeDatabase } from "../scripts/check-db-safety.mjs";
 import {
   PrismaClient,
   type ExperienceLevel,
@@ -12,6 +13,10 @@ import { replaceWeeklyRules } from "../src/services/resource-calendar";
 
 import { seedGeography } from "./seed-geography";
 
+if (process.env.NODE_ENV === "production") {
+  throw new Error("Seeding is disabled in production.");
+}
+requireSafeDatabase();
 const db = new PrismaClient();
 
 const SEED_PASSWORD = "Test1234!";

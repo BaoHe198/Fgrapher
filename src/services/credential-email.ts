@@ -51,6 +51,7 @@ export type CredentialTokenWrite =
   | {
       type: "email-verification";
       userId: string;
+      targetEmail?: string;
       tokenHash: string;
       expiresAt: Date;
     }
@@ -337,10 +338,12 @@ export const prismaCredentialStore: CredentialStore = {
               create: {
                 userId: write.userId,
                 tokenHash: write.tokenHash,
+                targetEmail: write.targetEmail ?? null,
                 expiresAt: write.expiresAt,
               },
               update: {
                 tokenHash: write.tokenHash,
+                targetEmail: write.targetEmail ?? null,
                 expiresAt: write.expiresAt,
                 createdAt: new Date(),
               },

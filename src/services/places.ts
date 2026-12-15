@@ -1,3 +1,5 @@
+import { obfuscateCoordinates } from "@/services/fmap";
+import { requireAdmin } from "@/lib/admin";
 import type {
   ModerationStatus,
   PlaceKind,
@@ -469,6 +471,7 @@ export async function listPlacesForAdmin({
   attention?: boolean;
   page?: number;
 }) {
+  await requireAdmin();
   const PAGE = 30;
   const ids = q ? await placeIdsMatching(q, { includeUnapproved: true }) : null;
   const reported = await openPlaceReports();
@@ -545,6 +548,7 @@ async function openPlaceReports() {
 
 /** How many spots sit in each review state, and how many need a look. */
 export async function placeAdminCounts() {
+  await requireAdmin();
   const reportedIds = [...(await openPlaceReports()).keys()];
   const [byStatus, reported, notOpen, attention] = await Promise.all([
     db.place.groupBy({
@@ -581,6 +585,7 @@ export async function placeAdminCounts() {
 }
 
 export async function getPlaceForAdmin(placeId: string) {
+  await requireAdmin();
   const place = await db.place.findFirst({
     where: { id: placeId, deletedAt: null },
     include: {
@@ -1471,7 +1476,8 @@ export async function placePreviewPhotos(
  * provider's private base is never shown (services/fmap.ts blurs it).
  */
 async function providersNear(point: { latitude: number; longitude: number }) {
-  const box = boxAround(point, NEARBY_PROVIDER_RADIUS_KM * 1000);
+  const radius = NEARBY_PROVIDER_RADIUS_KM * 1000;
+  const box = boxAround(point, radius + 700);
   const rows = await db.profile.findMany({
     where: {
       isPublished: true,
@@ -1480,11 +1486,13 @@ async function providersNear(point: { latitude: number; longitude: number }) {
       latitude: { gte: box.south, lte: box.north },
       longitude: { gte: box.west, lte: box.east },
     },
-    take: 30,
+    orderBy: { id: "asc" },
+    take: 600,
     select: {
       id: true,
       role: true,
       displayName: true,
+      hideExactLocation: true,
       latitude: true,
       longitude: true,
       priceMin: true,
@@ -1493,13 +1501,14 @@ async function providersNear(point: { latitude: number; longitude: number }) {
     },
   });
   return rows
-    .map((row) => ({
-      row,
-      distance: distanceMeters(point, {
-        latitude: row.latitude ?? point.latitude,
-        longitude: row.longitude ?? point.longitude,
-      }),
-    }))
+    .flatMap((row) => {
+      if (row.latitude === null || row.longitude === null) return [];
+      const publicPoint = row.hideExactLocation
+        ? obfuscateCoordinates(row.id, row.latitude, row.longitude)
+        : { latitude: row.latitude, longitude: row.longitude };
+      const distance = distanceMeters(point, publicPoint);
+      return distance <= radius ? [{ row, distance }] : [];
+    })
     .sort((a, b) => a.distance - b.distance)
     .slice(0, 6)
     .map(({ row }) => ({

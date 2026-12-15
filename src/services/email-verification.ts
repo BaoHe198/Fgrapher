@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import crypto from "crypto";
 
 import { appUrl } from "@/lib/app-url";
@@ -48,12 +49,18 @@ export function hashVerificationToken(rawToken: string): string {
 export async function createEmailVerificationToken(
   userId: string,
   store: EmailVerificationStore = prismaStore,
+  targetEmail?: string,
 ) {
   const rawToken = crypto.randomBytes(32).toString("hex");
   const tokenHash = hashVerificationToken(rawToken);
   const expiresAt = new Date(Date.now() + VERIFICATION_TOKEN_TTL_MS);
 
-  const record = await store.issue({ userId, tokenHash, expiresAt });
+  const record = await store.issue({
+    userId,
+    tokenHash,
+    expiresAt,
+    targetEmail,
+  });
 
   // tokenHash, not record.id, is what identifies an *issuance*. Because
   // the write above is an upsert keyed on userId, the row id is stable for
@@ -144,7 +151,11 @@ export async function sendVerificationEmail({
   interval?: BillingInterval;
 }): Promise<{ sent: boolean; queued: boolean }> {
   try {
-    const { rawToken, tokenHash } = await createEmailVerificationToken(userId);
+    const { rawToken, tokenHash } = await createEmailVerificationToken(
+      userId,
+      prismaStore,
+      email,
+    );
 
     const result = await sendEmail({
       to: email,
@@ -191,6 +202,7 @@ export type VerifyEmailResult =
   | { status: "email_changed"; email: string; userId: string }
   // The new address was taken by another account before the link was used.
   | { status: "email_taken" }
+  | { status: "password_required" }
   | { status: "invalid" }
   | { status: "expired" };
 
@@ -198,6 +210,7 @@ interface TokenRecord {
   id: string;
   userId: string;
   expiresAt: Date;
+  targetEmail?: string | null;
   user: {
     email: string;
     emailVerified: Date | null;
@@ -222,6 +235,7 @@ export interface EmailVerificationStore {
     userId: string;
     tokenHash: string;
     expiresAt: Date;
+    targetEmail?: string;
   }): Promise<{ id: string; expiresAt: Date }>;
   findByHash(tokenHash: string): Promise<TokenRecord | null>;
   /**
@@ -230,7 +244,13 @@ export interface EmailVerificationStore {
    * consumed it first. MUST be atomic: the delete is what arbitrates the
    * race, so it has to be the thing that can only succeed once.
    */
-  consume(tokenId: string, userId: string, verifiedAt: Date): Promise<boolean>;
+  consume(
+    tokenId: string,
+    userId: string,
+    verifiedAt: Date,
+    tokenHash: string,
+    passwordHash: string,
+  ): Promise<boolean>;
   /**
    * Consumes the token and moves `pendingEmail` into `email` (verified now)
    * in one transaction. "lost": the token was already gone (another request
@@ -241,10 +261,12 @@ export interface EmailVerificationStore {
     tokenId: string,
     userId: string,
     newEmail: string,
+    oldEmail: string,
     verifiedAt: Date,
+    tokenHash: string,
   ): Promise<"changed" | "lost" | "taken">;
   /** Discards a token without verifying anyone (expired, already done). */
-  discard(tokenId: string): Promise<void>;
+  discard(tokenId: string, tokenHash: string): Promise<void>;
   /**
    * Current verification state, re-read after losing a consume race — the
    * only way to tell "someone else verified this account" from "the token
@@ -260,9 +282,9 @@ const prismaStore: EmailVerificationStore = {
   // retry still queued for the previous link in one transaction under the
   // per-user issuance lock. That lock serialises concurrent resends, which
   // is also what used to need a P2002 retry around a racing upsert.
-  issue: async ({ userId, tokenHash, expiresAt }) => {
+  issue: async ({ userId, tokenHash, expiresAt, targetEmail }) => {
     const { tokenRowId } = await issueCredential(
-      { type: "email-verification", userId, tokenHash, expiresAt },
+      { type: "email-verification", userId, tokenHash, expiresAt, targetEmail },
       prismaCredentialStore,
     );
     if (!tokenRowId) {
@@ -280,6 +302,7 @@ const prismaStore: EmailVerificationStore = {
         id: true,
         userId: true,
         expiresAt: true,
+        targetEmail: true,
         user: {
           select: {
             email: true,
@@ -291,28 +314,39 @@ const prismaStore: EmailVerificationStore = {
       },
     }),
 
-  consume: async (tokenId, userId, verifiedAt) =>
+  consume: async (tokenId, userId, verifiedAt, tokenHash, passwordHash) =>
     db.$transaction(async (tx) => {
       // deleteMany, not delete: it reports how many rows it matched
       // instead of throwing, and under Postgres' READ COMMITTED a second
       // concurrent delete of the same row blocks until the first commits
       // and then matches nothing. Exactly one caller sees count === 1.
       const { count } = await tx.emailVerificationToken.deleteMany({
-        where: { id: tokenId },
+        where: { id: tokenId, tokenHash, expiresAt: { gt: verifiedAt } },
       });
       if (count !== 1) return false;
 
       await tx.user.update({
         where: { id: userId },
-        data: { emailVerified: verifiedAt },
+        data: {
+          emailVerified: verifiedAt,
+          passwordHash,
+          sessionVersion: { increment: 1 },
+        },
       });
       return true;
     }),
 
-  confirmPendingEmail: async (tokenId, userId, newEmail, verifiedAt) => {
+  confirmPendingEmail: async (
+    tokenId,
+    userId,
+    newEmail,
+    oldEmail,
+    verifiedAt,
+    tokenHash,
+  ) => {
     const outcome = await db.$transaction(async (tx) => {
       const { count } = await tx.emailVerificationToken.deleteMany({
-        where: { id: tokenId },
+        where: { id: tokenId, tokenHash, expiresAt: { gt: verifiedAt } },
       });
       if (count !== 1) return "lost" as const;
       const holder = await tx.user.findFirst({
@@ -320,12 +354,21 @@ const prismaStore: EmailVerificationStore = {
         select: { id: true },
       });
       if (holder && holder.id !== userId) return "taken" as const;
+      await tx.verificationToken.deleteMany({
+        where: { identifier: oldEmail },
+      });
       // Only if the pending address is still the one this link was sent
       // for: a newer change request issues a new token anyway.
       const { count: changed } = await tx.user.updateMany({
-        where: { id: userId, pendingEmail: newEmail },
+        where: {
+          id: userId,
+          email: oldEmail,
+          pendingEmail: newEmail,
+          deletedAt: null,
+        },
         data: {
           email: newEmail,
+          sessionVersion: { increment: 1 },
           pendingEmail: null,
           emailVerified: verifiedAt,
         },
@@ -333,16 +376,18 @@ const prismaStore: EmailVerificationStore = {
       return changed === 1 ? ("changed" as const) : ("lost" as const);
     });
     if (outcome === "taken") {
-      await db.user.update({
-        where: { id: userId },
+      await db.user.updateMany({
+        where: { id: userId, pendingEmail: newEmail },
         data: { pendingEmail: null },
       });
     }
     return outcome;
   },
 
-  discard: async (tokenId) => {
-    await db.emailVerificationToken.deleteMany({ where: { id: tokenId } });
+  discard: async (tokenId, tokenHash) => {
+    await db.emailVerificationToken.deleteMany({
+      where: { id: tokenId, tokenHash },
+    });
   },
 
   getVerificationState: (userId) =>
@@ -368,16 +413,19 @@ const prismaStore: EmailVerificationStore = {
 export async function verifyEmailToken(
   rawToken: string,
   store: EmailVerificationStore = prismaStore,
+  password?: string,
+  hashPassword = (value: string) => bcrypt.hash(value, 12),
 ): Promise<VerifyEmailResult> {
   if (!rawToken) return { status: "invalid" };
 
-  const record = await store.findByHash(hashVerificationToken(rawToken));
+  const tokenHash = hashVerificationToken(rawToken);
+  const record = await store.findByHash(tokenHash);
 
   if (!record || record.user.deletedAt) return { status: "invalid" };
 
   if (record.expiresAt.getTime() < Date.now()) {
     // Clear it out so a stale row can't linger; the user asks for a new one.
-    await store.discard(record.id);
+    await store.discard(record.id, tokenHash);
     return { status: "expired" };
   }
 
@@ -385,11 +433,14 @@ export async function verifyEmailToken(
   // owner has shown they read mail there.
   const pendingEmail = record.user.pendingEmail;
   if (pendingEmail) {
+    if (pendingEmail !== record.targetEmail) return { status: "invalid" };
     const outcome = await store.confirmPendingEmail(
       record.id,
       record.userId,
       pendingEmail,
+      record.user.email,
       new Date(),
+      tokenHash,
     );
     if (outcome === "changed") {
       return {
@@ -403,8 +454,11 @@ export async function verifyEmailToken(
       : { status: "invalid" };
   }
 
+  if (record.targetEmail && record.targetEmail !== record.user.email)
+    return { status: "invalid" };
+
   if (record.user.emailVerified) {
-    await store.discard(record.id);
+    await store.discard(record.id, tokenHash);
     return {
       status: "already_verified",
       email: record.user.email,
@@ -412,7 +466,16 @@ export async function verifyEmailToken(
     };
   }
 
-  const consumed = await store.consume(record.id, record.userId, new Date());
+  if (password === undefined) return { status: "password_required" };
+
+  const passwordHash = await hashPassword(password);
+  const consumed = await store.consume(
+    record.id,
+    record.userId,
+    new Date(),
+    tokenHash,
+    passwordHash,
+  );
 
   if (consumed)
     return {

@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
@@ -22,6 +24,8 @@ interface LoginPageProps {
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+  if ((await auth())?.user) redirect("/dashboard");
+
   const params = await searchParams;
   const interval = params.interval === "year" ? "year" : "month";
 

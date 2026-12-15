@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 type PanelState =
   | "verifying"
+  | "password_required"
   | "verified"
   | "already_verified"
   | "email_changed"
@@ -47,6 +48,8 @@ export function VerifyEmailPanel({
   // provider with billing switched on, the checkout step registration used
   // to link to directly. Handed to the login page as a callbackUrl.
   const [next, setNext] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!token) return;
@@ -70,7 +73,8 @@ export function VerifyEmailPanel({
               status === "already_verified" ||
               status === "email_changed" ||
               status === "email_taken" ||
-              status === "expired"
+              status === "expired" ||
+              status === "password_required"
               ? status
               : "invalid",
           );
@@ -90,6 +94,73 @@ export function VerifyEmailPanel({
       cancelled = true;
     };
   }, [token, interval]);
+
+  if (state === "password_required") {
+    return (
+      <form
+        method="post"
+        className="flex flex-col gap-3"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const password = form.get("password");
+          if (password !== form.get("confirmPassword")) {
+            setPasswordError(t("passwordMismatch"));
+            return;
+          }
+          setSubmitting(true);
+          setPasswordError(null);
+          try {
+            const res = await fetch("/api/auth/verify-email", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token, interval, password }),
+            });
+            const body = await res.json();
+            const status = body.data?.status;
+            if (status === "verified" || status === "already_verified") {
+              if (isSafeInternalPath(body.data?.next)) setNext(body.data.next);
+              setState(status);
+            } else if (status === "expired" || status === "invalid") {
+              setState(status);
+            } else {
+              setPasswordError(body.message ?? t("passwordTryAgain"));
+            }
+          } catch {
+            setPasswordError(t("passwordTryAgain"));
+          } finally {
+            setSubmitting(false);
+          }
+        }}
+      >
+        <h1 className="text-display-md text-text-primary">
+          {t("setPasswordTitle")}
+        </h1>
+        <Input
+          label={t("newPassword")}
+          required
+          name="password"
+          type="password"
+          autoComplete="new-password"
+        />
+        <Input
+          label={t("confirmPassword")}
+          required
+          name="confirmPassword"
+          type="password"
+          autoComplete="new-password"
+        />
+        {passwordError && (
+          <p role="alert" className="text-danger">
+            {passwordError}
+          </p>
+        )}
+        <Button type="submit" variant="accent" disabled={submitting}>
+          {t("confirmAccount")}
+        </Button>
+      </form>
+    );
+  }
 
   if (state === "verifying") {
     return (
@@ -116,7 +187,7 @@ export function VerifyEmailPanel({
           {changed ? t("changedBody") : t("takenBody")}
         </p>
         <Link
-          href="/dashboard/settings/account"
+          href={changed ? "/login" : "/dashboard/settings/account"}
           className={cn(
             buttonVariants({
               variant: changed ? "accent" : "outline",
@@ -125,7 +196,7 @@ export function VerifyEmailPanel({
             "w-full",
           )}
         >
-          {t("changedCta")}
+          {changed ? t("goToLogin") : t("changedCta")}
         </Link>
       </div>
     );

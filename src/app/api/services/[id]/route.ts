@@ -1,9 +1,14 @@
+import { serviceKindAllowedForRole } from "@/lib/constants/service-matrix";
 import { NextResponse } from "next/server";
 
 import { revalidatePublicProfile } from "@/lib/cache";
 import { ownPhotoIds } from "@/services/own-media";
 import { syncProfileServiceKinds } from "@/services/profile-service-kinds";
-import { AuthError, requireAuth } from "@/lib/auth-helpers";
+import {
+  AuthError,
+  requireActiveSubscription,
+  requireAuth,
+} from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { PROVIDER_ROLES } from "@/lib/constants";
 import { updateServiceSchema } from "@/lib/validations/service";
@@ -48,6 +53,23 @@ export async function PATCH(
         { status: 400 },
       );
     }
+
+    if (
+      !serviceKindAllowedForRole(
+        owned.profile.role,
+        parsed.data.kind ?? owned.kind,
+      )
+    ) {
+      return NextResponse.json(
+        {
+          data: null,
+          error: "forbidden",
+          message: "This role cannot offer that service",
+        },
+        { status: 403 },
+      );
+    }
+    await requireActiveSubscription(session.user.id, owned.profile.role);
 
     if (
       parsed.data.coverMediaId &&

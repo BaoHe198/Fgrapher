@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { providerMaySeeContact } from "@/lib/privacy/booking-contact";
+import {
+  providerMaySeeContact,
+  redactContactInfo,
+} from "@/lib/privacy/booking-contact";
 
 describe("nhà cung cấp xem số điện thoại và địa chỉ của khách", () => {
   it("chỉ sau khi đã chấp nhận: đã xác nhận, hoàn tất, khách không đến", () => {
@@ -34,4 +37,34 @@ describe("nhà cung cấp xem số điện thoại và địa chỉ của khách
   it("trạng thái lạ thì không cho xem", () => {
     assert.equal(providerMaySeeContact("SOMETHING_NEW"), false);
   });
+});
+
+it("redacts the booking fields from a provider export before acceptance", () => {
+  for (const status of [
+    "PENDING",
+    "DECLINED",
+    "EXPIRED",
+    "CANCELLED",
+    "CONFIRMED",
+  ]) {
+    const booking = {
+      status,
+      providerId: "provider",
+      contactPhone: "0123",
+      locationAddress: "Address",
+      locationPlaceId: "spot",
+    };
+    assert.deepEqual(redactContactInfo(booking, "customer"), booking);
+    assert.deepEqual(
+      redactContactInfo(booking, "provider"),
+      status === "CONFIRMED"
+        ? booking
+        : {
+            ...booking,
+            contactPhone: null,
+            locationAddress: null,
+            locationPlaceId: null,
+          },
+    );
+  }
 });
