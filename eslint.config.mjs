@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
     // worktree turned `pnpm lint` into ~1,300 files of noise and buried the
     // handful of findings that are actually about this checkout.
     ".worktrees/**",
+    // Same for the worktrees Claude Code's own subagents check out.
+    ".claude/worktrees/**",
     // Claude Design sync (.design-sync/NOTES.md): its previews import the
     // bundle by package name and its staged converter is third-party code.
     ".design-sync/**",
