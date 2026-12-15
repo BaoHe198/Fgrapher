@@ -1874,6 +1874,21 @@
       "deleted": "List deleted",
       "moved": "List updated",
       "saveFailed": "Could not save. Please try again."
+    },
+    "costumes": {
+      "profileIdRequired": "profileId required",
+      "profileNotOwned": "This profile does not belong to you",
+      "loadFailed": "Failed to load outfits",
+      "invalidInput": "Invalid input",
+      "wrongRole": "Only a costume rental shop has an outfit catalogue",
+      "photoNotFound": "Photo not found",
+      "added": "Outfit added",
+      "addFailed": "Failed to add outfit",
+      "notFound": "Outfit not found",
+      "updated": "Outfit updated",
+      "updateFailed": "Failed to update outfit",
+      "removed": "Outfit removed",
+      "removeFailed": "Failed to remove outfit"
     }
   },
   "dashboardCore": {
@@ -3863,6 +3878,11 @@
         "fullNameRequired": "Enter your full legal name",
         "idNumberInvalid": "Enter a valid 9 or 12-digit ID number",
         "consentRequired": "You must agree to identity document processing to submit verification"
+      },
+      "costume": {
+        "nameRequired": "Enter an outfit name",
+        "priceRequired": "Enter a daily rental price",
+        "amountTooHigh": "That amount is too large"
       }
     },
     "auth": {

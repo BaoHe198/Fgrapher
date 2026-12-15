@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { revalidatePublicProfile } from "@/lib/cache";
 import { db } from "@/lib/db";
-import { updateCostumeSchema } from "@/lib/validations/costume";
+import { getUpdateCostumeSchema } from "@/lib/validations/costume";
 import {
   findOwnedCostume,
   setCostumeGallery,
@@ -15,6 +16,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.costumes");
   try {
     const session = await requireAuth();
     const { id } = await params;
@@ -22,19 +24,21 @@ export async function PATCH(
     const owned = await findOwnedCostume(id, session.user.id);
     if (!owned) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Outfit not found" },
+        { data: null, error: "not_found", message: t("notFound") },
         { status: 404 },
       );
     }
 
     const body = await request.json();
-    const parsed = updateCostumeSchema.safeParse(body);
+    const parsed = getUpdateCostumeSchema(
+      await getTranslations("libServices.validation.costume"),
+    ).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: parsed.error.issues[0]?.message ?? t("invalidInput"),
         },
         { status: 400 },
       );
@@ -47,7 +51,7 @@ export async function PATCH(
     const own = await ownPhotoIds(owned.profileId, photoIds);
     if (photoIds.some((photoId) => !own.has(photoId))) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Photo not found" },
+        { data: null, error: "not_found", message: t("photoNotFound") },
         { status: 404 },
       );
     }
@@ -69,7 +73,7 @@ export async function PATCH(
     await revalidatePublicProfile(session.user.id);
 
     return NextResponse.json(
-      { data: item, error: null, message: "Outfit updated" },
+      { data: item, error: null, message: t("updated") },
       { status: 200 },
     );
   } catch (err) {
@@ -80,7 +84,7 @@ export async function PATCH(
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to update outfit" },
+      { data: null, error: "server_error", message: t("updateFailed") },
       { status: 500 },
     );
   }
@@ -90,6 +94,7 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.costumes");
   try {
     const session = await requireAuth();
     const { id } = await params;
@@ -97,7 +102,7 @@ export async function DELETE(
     const owned = await findOwnedCostume(id, session.user.id);
     if (!owned) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Outfit not found" },
+        { data: null, error: "not_found", message: t("notFound") },
         { status: 404 },
       );
     }
@@ -106,7 +111,7 @@ export async function DELETE(
     await revalidatePublicProfile(session.user.id);
 
     return NextResponse.json(
-      { data: null, error: null, message: "Outfit removed" },
+      { data: null, error: null, message: t("removed") },
       { status: 200 },
     );
   } catch (err) {
@@ -117,7 +122,7 @@ export async function DELETE(
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to remove outfit" },
+      { data: null, error: "server_error", message: t("removeFailed") },
       { status: 500 },
     );
   }

@@ -1874,6 +1874,21 @@
       "deleted": "Đã xóa danh sách",
       "moved": "Đã cập nhật danh sách",
       "saveFailed": "Chưa lưu được, vui lòng thử lại"
+    },
+    "costumes": {
+      "profileIdRequired": "Thiếu mã hồ sơ",
+      "profileNotOwned": "Hồ sơ này không phải của bạn",
+      "loadFailed": "Không thể tải danh sách trang phục",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "wrongRole": "Chỉ cửa hàng cho thuê trang phục mới có danh mục trang phục",
+      "photoNotFound": "Không tìm thấy ảnh",
+      "added": "Đã thêm trang phục",
+      "addFailed": "Không thể thêm trang phục, vui lòng thử lại",
+      "notFound": "Không tìm thấy trang phục",
+      "updated": "Đã cập nhật trang phục",
+      "updateFailed": "Không thể cập nhật trang phục, vui lòng thử lại",
+      "removed": "Đã xóa trang phục",
+      "removeFailed": "Không thể xóa trang phục, vui lòng thử lại"
     }
   },
   "dashboardCore": {
@@ -3863,6 +3878,11 @@
         "fullNameRequired": "Vui lòng nhập họ tên đầy đủ theo giấy tờ",
         "idNumberInvalid": "Vui lòng nhập số CCCD/CMND hợp lệ (9 hoặc 12 chữ số)",
         "consentRequired": "Bạn phải đồng ý xử lý giấy tờ tùy thân để gửi yêu cầu xác minh"
+      },
+      "costume": {
+        "nameRequired": "Vui lòng nhập tên trang phục",
+        "priceRequired": "Vui lòng nhập giá thuê mỗi ngày",
+        "amountTooHigh": "Số tiền quá lớn — tối đa 10.000.000.000₫"
       }
     },
     "auth": {
