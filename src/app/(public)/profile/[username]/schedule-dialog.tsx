@@ -207,6 +207,11 @@ export function ScheduleDialog({
   // the seven days shown moves the week with you; nothing before today can be
   // reached.
   const stripRef = useRef<HTMLDivElement>(null);
+  // The chosen day, or the first day shown if it is somewhere else, so the
+  // strip can always be reached with Tab.
+  const tabStop = week.includes(day)
+    ? day
+    : (week.find((date) => date >= today) ?? week[0]);
   const [focusRequest, setFocusRequest] = useState(0);
   useEffect(() => {
     if (focusRequest === 0) return;
@@ -226,14 +231,14 @@ export function ScheduleDialog({
 
   const onDayKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const moves: Record<string, () => string> = {
-      ArrowLeft: () => addDays(day, -1),
-      ArrowRight: () => addDays(day, 1),
-      ArrowUp: () => addDays(day, -7),
-      ArrowDown: () => addDays(day, 7),
+      ArrowLeft: () => addDays(tabStop, -1),
+      ArrowRight: () => addDays(tabStop, 1),
+      ArrowUp: () => addDays(tabStop, -7),
+      ArrowDown: () => addDays(tabStop, 7),
       Home: () => week[0],
       End: () => week[6],
-      PageUp: () => shiftDayByMonths(day, -1),
-      PageDown: () => shiftDayByMonths(day, 1),
+      PageUp: () => shiftDayByMonths(tabStop, -1),
+      PageDown: () => shiftDayByMonths(tabStop, 1),
     };
     const move = moves[event.key];
     if (!move) return;
@@ -315,7 +320,7 @@ export function ScheduleDialog({
                     <button
                       type="button"
                       data-interactive="true"
-                      tabIndex={selected ? 0 : -1}
+                      tabIndex={date === tabStop ? 0 : -1}
                       aria-current={date === today ? "date" : undefined}
                       aria-label={formatDateLong(
                         `${date}T00:00:00+07:00`,
