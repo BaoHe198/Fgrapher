@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { features } from "@/lib/features";
 import { getProductDetail } from "@/services/marketplace";
@@ -8,9 +9,10 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }
@@ -20,7 +22,7 @@ export async function GET(
 
   if (!result) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Product not found" },
+      { data: null, error: "not_found", message: t("productNotFound") },
       { status: 404 },
     );
   }

@@ -1792,7 +1792,8 @@
       "roleNotPayable": "Bạn chỉ thanh toán được cho vai trò nhà cung cấp mà tài khoản đang có. Hãy thêm vai trò trong Cài đặt → Vai trò trước.",
       "paymentNotFound": "Không tìm thấy khoản thanh toán này.",
       "alreadySubmitted": "Bạn đã gửi minh chứng cho khoản này rồi. Quản trị viên đang đối chiếu.",
-      "invalidProof": "Không xác minh được ảnh minh chứng. Hãy tải ảnh lên lại rồi gửi."
+      "invalidProof": "Không xác minh được ảnh minh chứng. Hãy tải ảnh lên lại rồi gửi.",
+      "notAvailable": "Phương thức thanh toán này hiện chưa khả dụng"
     },
     "orders": {
       "notFound": "Không tìm thấy",
@@ -2020,6 +2021,41 @@
       "suggestUnavailable": "Gợi ý địa chỉ tạm thời không khả dụng — bạn có thể nhập địa chỉ thủ công",
       "cardsFailed": "Không tải được danh sách, vui lòng thử lại",
       "searchFailed": "Tìm kiếm không thành công, vui lòng thử lại"
+    },
+    "posts": {
+      "notFound": "Không tìm thấy",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "published": "Đã đăng bài",
+      "mediaUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại",
+      "publishFailed": "Không thể đăng bài, vui lòng thử lại",
+      "removed": "Đã xóa bài viết",
+      "removeFailed": "Không thể xóa bài viết, vui lòng thử lại",
+      "commentsLoadFailed": "Không thể tải bình luận",
+      "commentFailed": "Không thể gửi bình luận, vui lòng thử lại",
+      "likeFailed": "Không thể thích bài viết, vui lòng thử lại"
+    },
+    "products": {
+      "notFound": "Không tìm thấy",
+      "imagesUnverified": "Không xác minh được ảnh sản phẩm đã tải lên, vui lòng tải lại",
+      "loadListFailed": "Không thể tải danh sách sản phẩm",
+      "roleCannotSell": "Vai trò này không thể đăng sản phẩm trên Chợ F",
+      "invalidInput": "Dữ liệu không hợp lệ",
+      "categoryNotAllowed": "Danh mục này không dành cho vai trò cửa hàng của bạn",
+      "created": "Đã đăng sản phẩm",
+      "createFailed": "Không thể đăng sản phẩm, vui lòng thử lại",
+      "productNotFound": "Không tìm thấy sản phẩm",
+      "loadFailed": "Không thể tải sản phẩm",
+      "sellerRoleRequired": "Bạn cần có vai trò được bán hàng trên Chợ F",
+      "updated": "Đã cập nhật sản phẩm",
+      "updateFailed": "Không thể cập nhật sản phẩm, vui lòng thử lại",
+      "deleted": "Đã xóa sản phẩm",
+      "deleteFailed": "Không thể xóa sản phẩm, vui lòng thử lại",
+      "duplicated": "Đã nhân bản sản phẩm",
+      "duplicateFailed": "Không thể nhân bản sản phẩm, vui lòng thử lại",
+      "genericFailed": "Không thực hiện được, vui lòng thử lại.",
+      "productIdRequired": "Thiếu mã sản phẩm",
+      "reviewPosted": "Đã đăng đánh giá",
+      "reviewFailed": "Không thể đăng đánh giá, vui lòng thử lại"
     }
   },
   "dashboardCore": {
@@ -4028,6 +4064,10 @@
         "contentRequired": "Vui lòng nhập tin nhắn",
         "contentTooLong": "Tin nhắn tối đa 2000 ký tự",
         "imageUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại"
+      },
+      "post": {
+        "commentRequired": "Vui lòng nhập nội dung",
+        "commentTooLong": "Bình luận tối đa 1000 ký tự"
       }
     },
     "auth": {

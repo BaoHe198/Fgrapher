@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { features } from "@/lib/features";
@@ -8,16 +9,19 @@ import {
   listProductReviews,
   ProductReviewError,
 } from "@/services/product-reviews";
+import { serviceErrorMessage } from "@/services/service-error-message";
 
 // Dormant while MARKETPLACE_ENABLED=false — see CLAUDE.md.
-function marketplaceOff() {
+async function marketplaceOff() {
+  const t = await getTranslations("apiMessages.products");
   return NextResponse.json(
-    { data: null, error: "not_found", message: "Not found" },
+    { data: null, error: "not_found", message: t("notFound") },
     { status: 404 },
   );
 }
 
 export async function GET(request: Request) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) return marketplaceOff();
 
   const productId = new URL(request.url).searchParams.get("productId");
@@ -26,7 +30,7 @@ export async function GET(request: Request) {
       {
         data: null,
         error: "validation_error",
-        message: "productId required",
+        message: t("productIdRequired"),
       },
       { status: 400 },
     );
@@ -40,6 +44,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) return marketplaceOff();
 
   try {
@@ -51,7 +56,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "validation_error",
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          message: t("invalidInput"),
         },
         { status: 400 },
       );
@@ -63,7 +68,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json(
-      { data: review, error: null, message: "Review posted" },
+      { data: review, error: null, message: t("reviewPosted") },
       { status: 201 },
     );
   } catch (err) {
@@ -75,12 +80,16 @@ export async function POST(request: Request) {
     }
     if (err instanceof ProductReviewError) {
       return NextResponse.json(
-        { data: null, error: "review_error", message: err.message },
+        {
+          data: null,
+          error: "review_error",
+          message: await serviceErrorMessage(err),
+        },
         { status: err.status },
       );
     }
     return NextResponse.json(
-      { data: null, error: "server_error", message: "Failed to post review" },
+      { data: null, error: "server_error", message: t("reviewFailed") },
       { status: 500 },
     );
   }

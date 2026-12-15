@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
 import { features } from "@/lib/features";
@@ -9,9 +10,10 @@ export async function POST(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("apiMessages.products");
   if (!features.marketplaceEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notFound") },
       { status: 404 },
     );
   }
@@ -23,13 +25,13 @@ export async function POST(
     const product = await duplicateProduct(id, session.user.id);
     if (!product) {
       return NextResponse.json(
-        { data: null, error: "not_found", message: "Product not found" },
+        { data: null, error: "not_found", message: t("productNotFound") },
         { status: 404 },
       );
     }
 
     return NextResponse.json(
-      { data: product, error: null, message: "Product duplicated" },
+      { data: product, error: null, message: t("duplicated") },
       { status: 201 },
     );
   } catch (err) {
@@ -44,7 +46,7 @@ export async function POST(
       {
         data: null,
         error: "server_error",
-        message: "Failed to duplicate product",
+        message: t("duplicateFailed"),
       },
       { status: 500 },
     );

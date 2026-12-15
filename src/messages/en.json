@@ -1792,7 +1792,8 @@
       "roleNotPayable": "You can only pay for the provider role your account has. Add the role in Settings → Roles first.",
       "paymentNotFound": "That payment could not be found.",
       "alreadySubmitted": "You have already sent proof for this payment. An admin is checking it.",
-      "invalidProof": "The proof image could not be verified. Please upload it again and resubmit."
+      "invalidProof": "The proof image could not be verified. Please upload it again and resubmit.",
+      "notAvailable": "This payment method is not available"
     },
     "orders": {
       "notFound": "Not found",
@@ -2020,6 +2021,41 @@
       "suggestUnavailable": "Address suggestions are unavailable — you can type the address yourself",
       "cardsFailed": "Failed to load cards",
       "searchFailed": "Search failed"
+    },
+    "posts": {
+      "notFound": "Not found",
+      "invalidInput": "Invalid input",
+      "published": "Post published",
+      "mediaUnverified": "Uploaded media could not be verified",
+      "publishFailed": "Failed to publish",
+      "removed": "Post removed",
+      "removeFailed": "Failed to remove post",
+      "commentsLoadFailed": "Failed to load comments",
+      "commentFailed": "Failed to comment",
+      "likeFailed": "Failed to like"
+    },
+    "products": {
+      "notFound": "Not found",
+      "imagesUnverified": "Uploaded product images could not be verified",
+      "loadListFailed": "Failed to load products",
+      "roleCannotSell": "This role cannot publish products on Chợ F",
+      "invalidInput": "Invalid input",
+      "categoryNotAllowed": "This category is not available for your shop role",
+      "created": "Product created",
+      "createFailed": "Failed to create product",
+      "productNotFound": "Product not found",
+      "loadFailed": "Failed to load product",
+      "sellerRoleRequired": "Seller role required",
+      "updated": "Product updated",
+      "updateFailed": "Failed to update product",
+      "deleted": "Product deleted",
+      "deleteFailed": "Failed to delete product",
+      "duplicated": "Product duplicated",
+      "duplicateFailed": "Failed to duplicate product",
+      "genericFailed": "Something went wrong",
+      "productIdRequired": "productId required",
+      "reviewPosted": "Review posted",
+      "reviewFailed": "Failed to post review"
     }
   },
   "dashboardCore": {
@@ -4028,6 +4064,10 @@
         "contentRequired": "Write a message",
         "contentTooLong": "Messages are at most 2000 characters",
         "imageUnverified": "Image messages require verified upload metadata"
+      },
+      "post": {
+        "commentRequired": "Write something",
+        "commentTooLong": "Comments are at most 1000 characters"
       }
     },
     "auth": {

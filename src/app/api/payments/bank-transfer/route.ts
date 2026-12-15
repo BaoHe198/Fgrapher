@@ -23,14 +23,14 @@ import {
 // billing settings page can show "đang chờ admin xác nhận" after a
 // reload, not just right after submitting in the same session).
 export async function GET() {
+  const t = await getTranslations("apiMessages.payments");
   if (!features.bankTransferEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notAvailable") },
       { status: 404 },
     );
   }
 
-  const t = await getTranslations("apiMessages.payments");
   try {
     const session = await requireAuth();
 
@@ -75,14 +75,14 @@ export async function GET() {
 // POST: step 1 — create the intent, get back a reference code + amount
 // to show the customer BEFORE they make the transfer.
 export async function POST(request: Request) {
+  const t = await getTranslations("apiMessages.payments");
   if (!features.bankTransferEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notAvailable") },
       { status: 404 },
     );
   }
 
-  const t = await getTranslations("apiMessages.payments");
   try {
     const session = await requireAuth();
 
@@ -146,14 +146,14 @@ export async function POST(request: Request) {
 
 // PATCH: step 2 — the customer has made the transfer and uploaded proof.
 export async function PATCH(request: Request) {
+  const t = await getTranslations("apiMessages.payments");
   if (!features.bankTransferEnabled) {
     return NextResponse.json(
-      { data: null, error: "not_found", message: "Not found" },
+      { data: null, error: "not_found", message: t("notAvailable") },
       { status: 404 },
     );
   }
 
-  const t = await getTranslations("apiMessages.payments");
   try {
     const session = await requireAuth();
 
