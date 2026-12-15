@@ -9,6 +9,7 @@ import {
   MessagingError,
   unblockUser,
 } from "@/services/messaging";
+import { serviceErrorMessage } from "@/services/service-error-message";
 
 // Whether the signed-in user has blocked `userId`. The chat needs it to offer
 // "Bỏ chặn" — a block used to be invisible once made, and permanent, because
@@ -74,7 +75,11 @@ export async function POST(request: Request) {
     }
     if (err instanceof MessagingError) {
       return NextResponse.json(
-        { data: null, error: "messaging_error", message: err.message },
+        {
+          data: null,
+          error: "messaging_error",
+          message: await serviceErrorMessage(err),
+        },
         { status: err.status },
       );
     }

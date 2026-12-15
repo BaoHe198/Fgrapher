@@ -3985,6 +3985,11 @@
         "titleTooLong": "Tiêu đề album tối đa 120 ký tự",
         "descriptionTooLong": "Mô tả tối đa 1000 ký tự",
         "categoryRequired": "Vui lòng chọn thể loại cho album"
+      },
+      "message": {
+        "contentRequired": "Vui lòng nhập tin nhắn",
+        "contentTooLong": "Tin nhắn tối đa 2000 ký tự",
+        "imageUnverified": "Không xác minh được ảnh đã tải lên, vui lòng tải lại"
       }
     },
     "auth": {

@@ -3985,6 +3985,11 @@
         "titleTooLong": "Album titles are at most 120 characters",
         "descriptionTooLong": "Descriptions are at most 1000 characters",
         "categoryRequired": "Choose a category for this album"
+      },
+      "message": {
+        "contentRequired": "Write a message",
+        "contentTooLong": "Messages are at most 2000 characters",
+        "imageUnverified": "Image messages require verified upload metadata"
       }
     },
     "auth": {

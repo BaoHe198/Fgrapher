@@ -2,15 +2,18 @@ import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
 
 import { AuthError, requireAuth } from "@/lib/auth-helpers";
-import { sendMessageSchema } from "@/lib/validations/message";
+import { getSendMessageSchema } from "@/lib/validations/message";
 import { MessagingError, sendMessage } from "@/services/messaging";
+import { serviceErrorMessage } from "@/services/service-error-message";
 
 export async function POST(request: Request) {
   const t = await getTranslations("apiMessages.messages");
   try {
     const session = await requireAuth();
     const body = await request.json();
-    const parsed = sendMessageSchema.safeParse(body);
+    const parsed = getSendMessageSchema(
+      await getTranslations("libServices.validation.message"),
+    ).safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -43,10 +46,7 @@ export async function POST(request: Request) {
         {
           data: null,
           error: "messaging_error",
-          message:
-            err.code === "blocked"
-              ? (await getTranslations("apiMessages.blocks"))("cannotMessage")
-              : err.message,
+          message: await serviceErrorMessage(err),
         },
         { status: err.status },
       );
