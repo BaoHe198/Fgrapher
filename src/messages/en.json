@@ -3908,6 +3908,7 @@
       "bookingCancelled": {
         "heading": "Booking cancelled",
         "body": "{otherPartyName} cancelled the {serviceName} booking on {dateLabel} at {timeLabel}.",
+        "bodyWithReason": "{otherPartyName} cancelled the {serviceName} booking on {dateLabel} at {timeLabel}. Reason: {reason}",
         "cta": "View bookings",
         "subject": "Booking cancelled — Fgrapher"
       },

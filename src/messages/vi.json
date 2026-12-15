@@ -3908,6 +3908,7 @@
       "bookingCancelled": {
         "heading": "Lịch hẹn đã bị hủy",
         "body": "{otherPartyName} đã hủy lịch {serviceName} vào {dateLabel} lúc {timeLabel}.",
+        "bodyWithReason": "{otherPartyName} đã hủy lịch {serviceName} vào {dateLabel} lúc {timeLabel}. Lý do: {reason}",
         "cta": "Xem lịch hẹn",
         "subject": "Lịch hẹn đã bị hủy — Fgrapher"
       },

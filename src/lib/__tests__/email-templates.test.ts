@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   availabilityReminderEmailHtml,
+  bookingCancelledEmailHtml,
   bookingEmailShell,
   bookingExpiredEmailHtml,
   bookingRequestEmailHtml,
@@ -129,6 +130,25 @@ describe("user-controlled values are escaped", () => {
       bookingUrl: "https://fgrapher.test/dashboard/bookings/1",
     });
     assert.ok(!html.includes("<img src=x"));
+  });
+
+  it("carries an escaped cancel reason, and words a cancel without one", () => {
+    const base = {
+      t,
+      otherPartyName: "Nguyễn Văn A",
+      serviceName: "Chụp cưới",
+      dateLabel: "10/09/2026",
+      timeLabel: "09:00",
+      bookingUrl: "https://fgrapher.test/dashboard/bookings/1",
+    };
+    const withReason = bookingCancelledEmailHtml({ ...base, reason: XSS });
+    assert.ok(withReason.includes("bookingCancelled.bodyWithReason"));
+    assert.ok(!withReason.includes("<img src=x"));
+    assert.ok(withReason.includes("&lt;img src=x"));
+
+    const blank = bookingCancelledEmailHtml({ ...base, reason: "   " });
+    assert.ok(!blank.includes("bodyWithReason"));
+    assert.ok(blank.includes("bookingCancelled.body"));
   });
 
   it("escapes a moderation reason", () => {

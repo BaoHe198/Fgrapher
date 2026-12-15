@@ -1232,7 +1232,10 @@ export async function transitionBooking({
         data: { bookingId: updated.id },
         email: {
           subject: emailT("bookingCancelled.subject"),
-          html: bookingCancelledEmailHtml(emailArgs),
+          html: bookingCancelledEmailHtml({
+            ...emailArgs,
+            reason: (note ?? "").trim().slice(0, 200),
+          }),
           dedupe: [updated.id, "CANCELLED"],
         },
       });
