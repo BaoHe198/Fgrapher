@@ -1681,7 +1681,8 @@
       "verifyEmailInvalid": "This verification link is invalid or has already been used",
       "verificationEmailSent": "If this address needs verifying, we've sent a new link",
       "emailChanged": "Sign-in email changed",
-      "emailChangeTakenOnConfirm": "The new email is already used by another account, so it could not be changed."
+      "emailChangeTakenOnConfirm": "The new email is already used by another account, so it could not be changed.",
+      "resetLinkMissing": "This reset link is incomplete — open the link from the email again"
     },
     "availability": {
       "loadFailed": "Failed to load availability",

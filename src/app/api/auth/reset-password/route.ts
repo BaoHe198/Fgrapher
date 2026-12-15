@@ -9,7 +9,7 @@ function getResetPasswordSchema(
   tv: (key: string) => string,
 ) {
   return z.object({
-    token: z.string().min(1, t("resetLinkInvalid")),
+    token: z.string().min(1, t("resetLinkMissing")),
     password: z.string().min(8, tv("passwordMinLength")),
   });
 }

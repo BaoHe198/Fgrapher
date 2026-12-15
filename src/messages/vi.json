@@ -1681,7 +1681,8 @@
       "verifyEmailInvalid": "Liên kết xác minh không hợp lệ hoặc đã được sử dụng",
       "verificationEmailSent": "Nếu địa chỉ này cần xác minh, chúng tôi đã gửi một liên kết mới",
       "emailChanged": "Đã đổi email đăng nhập",
-      "emailChangeTakenOnConfirm": "Email mới đã được một tài khoản khác sử dụng nên không thể đổi."
+      "emailChangeTakenOnConfirm": "Email mới đã được một tài khoản khác sử dụng nên không thể đổi.",
+      "resetLinkMissing": "Liên kết đặt lại mật khẩu không đầy đủ — hãy mở lại liên kết trong email"
     },
     "availability": {
       "loadFailed": "Không thể tải lịch làm việc",
