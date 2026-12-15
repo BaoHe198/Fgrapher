@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = getUpdateRolesSchema(
       await getTranslations("libServices.validation.user"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {

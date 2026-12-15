@@ -16,7 +16,9 @@ export async function PATCH(
     const session = await requireAuth();
     const { id } = await params;
     const body = await request.json();
-    const parsed = getUpdateReviewSchema(tv).safeParse(body);
+    const parsed = getUpdateReviewSchema(tv).safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

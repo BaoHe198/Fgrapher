@@ -105,7 +105,7 @@ export async function PATCH(request: Request) {
     const body = await request.json();
     const parsed = getUpdateMeSchema(
       await getTranslations("libServices.validation.user"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {

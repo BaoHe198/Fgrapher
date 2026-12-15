@@ -12,7 +12,9 @@ import { getCreateWaitlistEntrySchema } from "@/lib/validations/waitlist";
 export async function POST(request: Request) {
   const t = await getTranslations("apiMessages.waitlist");
   const body = await request.json().catch(() => null);
-  const parsed = getCreateWaitlistEntrySchema(t).safeParse(body);
+  const parsed = getCreateWaitlistEntrySchema(t).safeParse(body, {
+    error: () => t("invalidInput"),
+  });
 
   if (!parsed.success) {
     return NextResponse.json(

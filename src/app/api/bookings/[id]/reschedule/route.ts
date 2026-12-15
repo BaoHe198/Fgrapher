@@ -26,7 +26,7 @@ export async function POST(
     const body = await request.json();
     const parsed = getProposeRescheduleSchema(
       await getTranslations("libServices.validation.booking"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -91,7 +91,9 @@ export async function PATCH(
     const { id } = await params;
 
     const body = await request.json();
-    const parsed = respondRescheduleSchema.safeParse(body);
+    const parsed = respondRescheduleSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       // No custom messages on this schema: zod's own would be English.
       return NextResponse.json(

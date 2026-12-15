@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   const body = await request.json();
   const parsed = getForgotPasswordSchema(
     await getTranslations("libServices.validation.auth"),
-  ).safeParse(body);
+  ).safeParse(body, { error: () => t("invalidInput") });
 
   if (!parsed.success) {
     return NextResponse.json(

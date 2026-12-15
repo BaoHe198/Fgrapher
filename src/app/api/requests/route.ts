@@ -46,7 +46,9 @@ export async function POST(request: Request) {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = createServiceRequestSchema.safeParse(body);
+    const parsed = createServiceRequestSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

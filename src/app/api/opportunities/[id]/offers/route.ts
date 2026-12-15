@@ -29,7 +29,9 @@ export async function POST(
       );
     }
 
-    const parsed = createOfferSchema.safeParse(body);
+    const parsed = createOfferSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

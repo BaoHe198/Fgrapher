@@ -12,7 +12,9 @@ export async function POST(request: Request) {
   try {
     const session = await requireAuth();
     const body = await request.json();
-    const parsed = getCreateReviewSchema(tv).safeParse(body);
+    const parsed = getCreateReviewSchema(tv).safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

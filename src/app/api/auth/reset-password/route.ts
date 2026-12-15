@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const parsed = getResetPasswordSchema(
     t,
     await getTranslations("libServices.validation.auth"),
-  ).safeParse(body);
+  ).safeParse(body, { error: () => t("invalidInput") });
 
   if (!parsed.success) {
     return NextResponse.json(

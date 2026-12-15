@@ -62,7 +62,7 @@ export async function POST(
     const body = await request.json();
     const parsed = getCreateCommentSchema(
       await getTranslations("libServices.validation.post"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {

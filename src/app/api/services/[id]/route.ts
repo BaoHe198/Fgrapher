@@ -41,7 +41,7 @@ export async function PATCH(
     const body = await request.json();
     const parsed = getUpdateServiceSchema(
       await getTranslations("libServices.validation.service"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {

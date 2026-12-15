@@ -94,7 +94,9 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const parsed = createPaymentIntentSchema.safeParse(body);
+    const parsed = createPaymentIntentSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -158,7 +160,9 @@ export async function PATCH(request: Request) {
     const session = await requireAuth();
 
     const body = await request.json();
-    const parsed = submitBankTransferProofSchema.safeParse(body);
+    const parsed = submitBankTransferProofSchema.safeParse(body, {
+      error: () => t("invalidInput"),
+    });
     if (!parsed.success) {
       return NextResponse.json(
         {

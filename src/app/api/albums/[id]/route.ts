@@ -62,7 +62,7 @@ export async function PATCH(
     const body = await request.json();
     const parsed = getUpdateAlbumSchema(
       await getTranslations("libServices.validation.album"),
-    ).safeParse(body);
+    ).safeParse(body, { error: () => t("invalidInput") });
     if (!parsed.success) {
       return NextResponse.json(
         {
