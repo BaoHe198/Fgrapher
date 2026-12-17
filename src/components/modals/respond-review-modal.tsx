@@ -24,6 +24,12 @@ interface RespondReviewModalProps {
   rating: number;
   content: string | null;
   existingResponse?: string | null;
+  /**
+   * Where the reply is sent. Defaults to the booking-review endpoint; a Chợ F
+   * product review passes /api/product-reviews/[id]/respond, which takes the
+   * same body and the same POST (new) / PATCH (edit) split.
+   */
+  endpoint?: string;
   onSuccess?: () => void;
 }
 
@@ -37,6 +43,7 @@ export function RespondReviewModal({
   rating,
   content,
   existingResponse,
+  endpoint,
   onSuccess,
 }: RespondReviewModalProps) {
   const t = useTranslations("sharedComponents.respondReviewModal");
@@ -54,7 +61,7 @@ export function RespondReviewModal({
     }
 
     setIsSubmitting(true);
-    const res = await fetch(`/api/reviews/${reviewId}/respond`, {
+    const res = await fetch(endpoint ?? `/api/reviews/${reviewId}/respond`, {
       method: isEdit ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ response }),

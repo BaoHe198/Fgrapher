@@ -23,7 +23,10 @@ import {
 import { SELLER_NAME_PROFILE } from "@/services/marketplace";
 import { notifyBackInStock } from "@/services/stock-alerts";
 import { notify } from "@/services/notification";
-import { pendingReviewsForOrder } from "@/services/product-reviews";
+import {
+  pendingReviewsForOrder,
+  reviewsForOrder,
+} from "@/services/product-reviews";
 
 const PAGE_SIZE = 20;
 
@@ -599,8 +602,11 @@ export async function getOrderDetail(orderId: string, userId: string) {
     order.customerId === userId
       ? await pendingReviewsForOrder(order.id, userId)
       : [];
+  // What has been written already, with the shop's reply — shown to both
+  // sides in place of the form (the reviews are public on the listing).
+  const reviews = await reviewsForOrder(order.id);
 
-  return { ...order, pickupAddress, reviewableItems };
+  return { ...order, pickupAddress, reviewableItems, reviews };
 }
 
 async function shopPickupAddress(shopId: string) {
