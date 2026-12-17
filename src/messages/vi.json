@@ -3192,7 +3192,12 @@
       },
       "markReadyForPickup": "Báo khách đến nhận",
       "markPickedUpByBuyer": "Khách đã nhận hàng",
-      "actionFailed": "Không cập nhật được đơn hàng. Vui lòng thử lại."
+      "actionFailed": "Không cập nhật được đơn hàng. Vui lòng thử lại.",
+      "yourReviewsTitle": "Đánh giá của bạn",
+      "customerReviewsTitle": "Đánh giá của khách",
+      "shopReplyLabel": "Phản hồi từ shop",
+      "noShopReplyYet": "Shop chưa phản hồi đánh giá này.",
+      "replyOnListing": "Trả lời trên trang sản phẩm"
     },
     "requestCompose": {
       "exit": "Thoát",
@@ -4450,6 +4455,12 @@
         "response": {
           "title": "Có phản hồi cho đánh giá của bạn",
           "message": "{providerName} đã phản hồi đánh giá của bạn"
+        },
+        "newProduct": {
+          "message": "{reviewerName} đã đánh giá {rating} sao cho {productName}"
+        },
+        "productResponse": {
+          "message": "{shopName} đã phản hồi đánh giá của bạn về {productName}"
         }
       },
       "fallback": {
@@ -5941,7 +5952,7 @@
       "reviewsTitle": "Đánh giá sản phẩm",
       "noReviews": "Chưa có đánh giá nào",
       "ratingSummary": "{average} · {count} đánh giá",
-      "shopReply": "Shop phản hồi:",
+      "shopReply": "Phản hồi từ shop",
       "viewShopProducts": "Xem sản phẩm của shop",
       "newShopBadge": "Mới",
       "messageShop": "Nhắn tin cho shop",
@@ -5976,7 +5987,10 @@
       "pickupOnly": "Shop không giao hàng — bạn đến nhận tại shop",
       "pickupOnlyAt": "Shop không giao hàng — nhận tại {location}",
       "freeDeliveryOrPickup": "Giao hàng miễn phí hoặc tự đến lấy",
-      "deliveryFeeOrPickup": "Phí giao hàng {fee}, hoặc tự đến lấy"
+      "deliveryFeeOrPickup": "Phí giao hàng {fee}, hoặc tự đến lấy",
+      "replyToReview": "Trả lời",
+      "editReply": "Sửa trả lời",
+      "anonymousReviewer": "Khách hàng"
     },
     "community": {
       "heading": "Cộng đồng F",

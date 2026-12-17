@@ -5,6 +5,7 @@ import type { OrderStatus } from "@prisma/client";
 
 import {
   ACTIVE_RENTAL_STATUSES,
+  CANCELLABLE_ORDER_STATUSES,
   checkOrderTransition,
   VALID_ORDER_TRANSITIONS,
 } from "@/lib/order-status";
@@ -67,5 +68,30 @@ describe("checkOrderTransition", () => {
     const every = Object.keys(VALID_ORDER_TRANSITIONS) as OrderStatus[];
     const free = every.filter((s) => !ACTIVE_RENTAL_STATUSES.includes(s));
     assert.deepEqual(free.sort(), ["CANCELLED", "RETURNED"]);
+  });
+});
+
+// What closing a deleted account may cancel (services/account-closure.ts).
+// Goods that reached the buyer stay on record; a rental still out with the
+// customer is for the shop to get back, not for a cancel to erase.
+describe("CANCELLABLE_ORDER_STATUSES", () => {
+  it("is exactly the orders that have not reached the buyer", () => {
+    assert.deepEqual([...CANCELLABLE_ORDER_STATUSES].sort(), [
+      "CONFIRMED",
+      "PENDING",
+      "SHIPPED",
+    ]);
+  });
+
+  it("agrees with the transition table", () => {
+    for (const status of Object.keys(
+      VALID_ORDER_TRANSITIONS,
+    ) as OrderStatus[]) {
+      assert.equal(
+        CANCELLABLE_ORDER_STATUSES.includes(status),
+        checkOrderTransition(status, "CANCELLED", true).ok,
+        status,
+      );
+    }
   });
 });
