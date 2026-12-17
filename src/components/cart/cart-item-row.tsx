@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +20,7 @@ export function CartItemRow({
   onRemove: (id: string) => void;
 }) {
   const t = useTranslations("sharedComponents.cartItemRow");
+  const locale = useLocale();
   const days =
     item.type === "RENT" && item.rentalStart && item.rentalEnd
       ? itemRentalDays(item)
@@ -58,7 +59,8 @@ export function CartItemRow({
         </Badge>
         {item.type === "RENT" && item.rentalStart && item.rentalEnd ? (
           <p className="mt-1 text-body-sm text-text-secondary">
-            {formatDate(item.rentalStart)} – {formatDate(item.rentalEnd)}
+            {formatDate(item.rentalStart, locale)} –{" "}
+            {formatDate(item.rentalEnd, locale)}
           </p>
         ) : null}
       </div>

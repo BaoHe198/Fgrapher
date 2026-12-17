@@ -1,5 +1,9 @@
 "use client";
 
+import { useLocale } from "next-intl";
+import { type KeyboardEvent, useState } from "react";
+
+import { useDayGridFocus } from "@/hooks/use-day-grid-focus";
 import {
   type AgendaItem,
   type AgendaKind,
@@ -7,7 +11,8 @@ import {
   agendaKey,
   weekdayOf,
 } from "@/lib/calendar/agenda";
-import { WEEKDAY_SHORT_LABELS_VI } from "@/lib/constants";
+import { moveDayByKey } from "@/lib/calendar-grid";
+import { weekdayHeaders } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { KIND_DOT } from "./week-strip";
@@ -23,7 +28,14 @@ interface MonthGridProps {
   byDay: Map<string, AgendaItem[]>;
   /** Weekdays (0 = Sunday) the provider takes bookings on. */
   workingWeekdays: Set<number>;
-  onSelect: (dateKey: string) => void;
+  /** `viaKeyboard`: chosen with Enter/Space, or an arrow that went past
+   *  the days on screen (the parent then loads that month). */
+  onSelect: (dateKey: string, viaKeyboard: boolean) => void;
+  /** Focus the chosen day when the grid appears: set after a keyboard move
+   *  to another month, whose loading placeholder took the grid's place. */
+  autoFocus?: boolean;
+  /** Label for the day buttons as a whole, e.g. "Tháng 12 năm 2026". */
+  label: string;
   describeDay: (dateKey: string, jobs: number) => string;
   labels: {
     allDayBusy: string;
@@ -48,6 +60,11 @@ const KIND_CHIP: Record<Exclude<AgendaKind, "BLOCK">, string> = {
  * Monday-first weekday initials with Sunday in the accent, today's number
  * in the accent with a dot under it, the chosen day's number filled. Each
  * day is its own rounded tile rather than a box in a ruled table.
+ *
+ * The days are one tab stop (a roving tabindex, starting on the chosen day):
+ * arrows move a day or a week, Home and End to the week's ends, Page Up and
+ * Page Down a month, Enter or Space chooses. Moving past the weeks on screen
+ * chooses that day, which turns the page to its month.
  */
 export function MonthGrid({
   monthOf,
@@ -58,17 +75,45 @@ export function MonthGrid({
   byDay,
   workingWeekdays,
   onSelect,
+  autoFocus = false,
+  label,
   describeDay,
   labels,
 }: MonthGridProps) {
+  const headers = weekdayHeaders(useLocale());
   const days: string[] = [];
   for (let day = from; day < to; day = addDays(day, 1)) days.push(day);
   const month = monthOf.slice(0, 7);
 
+  // Where the arrows have moved focus to, remembered against the day that
+  // was chosen then: choosing another day (here or with the buttons above)
+  // puts the tab stop back on the chosen day.
+  const [roving, setRoving] = useState({ selected, day: selected });
+  const inWindow = (day: string) => day >= from && day < to;
+  const tabStop =
+    roving.selected === selected && inWindow(roving.day)
+      ? roving.day
+      : selected;
+  const { gridRef, requestFocus } = useDayGridFocus(autoFocus);
+
+  const onDayKey = (event: KeyboardEvent) => {
+    const current = (event.target as HTMLElement).dataset.date;
+    if (!current) return;
+    const target = moveDayByKey(current, event.key, event.shiftKey);
+    if (!target) return;
+    event.preventDefault();
+    if (inWindow(target)) {
+      setRoving({ selected, day: target });
+      requestFocus();
+    } else {
+      onSelect(target, true);
+    }
+  };
+
   return (
     <div className="rounded-[var(--fg-radius-xl)] border border-border-subtle bg-surface-card p-2 shadow-[0_6px_24px_-12px_hsl(264_40%_14%/0.18)]">
       <div className="grid grid-cols-7 pb-1">
-        {WEEKDAY_SHORT_LABELS_VI.map((label, index) => (
+        {headers.map((label, index) => (
           <div
             key={label}
             className={cn(
@@ -80,7 +125,13 @@ export function MonthGrid({
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-1">
+      <div
+        ref={gridRef}
+        role="group"
+        aria-label={label}
+        onKeyDown={onDayKey}
+        className="grid grid-cols-7 gap-1"
+      >
         {days.map((dateKey) => {
           const items = byDay.get(dateKey) ?? [];
           const jobs = items.filter((item) => item.kind !== "BLOCK");
@@ -97,10 +148,14 @@ export function MonthGrid({
               key={dateKey}
               type="button"
               data-interactive="true"
+              data-date={dateKey}
+              tabIndex={dateKey === tabStop ? 0 : -1}
               aria-pressed={isSelected}
               aria-current={isToday ? "date" : undefined}
               aria-label={describeDay(dateKey, jobs.length)}
-              onClick={() => onSelect(dateKey)}
+              // detail is 0 for a click made with Enter or Space.
+              onClick={(event) => onSelect(dateKey, event.detail === 0)}
+              onFocus={() => setRoving({ selected, day: dateKey })}
               className={cn(
                 "flex min-h-[108px] min-w-0 flex-col gap-1 rounded-[var(--fg-radius-md)] p-1.5 text-left transition-colors duration-[var(--fg-dur-150)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-focus",
                 isSelected

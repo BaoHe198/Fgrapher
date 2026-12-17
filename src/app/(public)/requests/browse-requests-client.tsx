@@ -2,7 +2,7 @@
 
 import type { Role } from "@prisma/client";
 import { CalendarDays, Handshake, MapPin, WalletCards } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { startTransition, useEffect, useState } from "react";
 
@@ -51,6 +51,7 @@ export function BrowseRequestsClient({
   provinces: { id: string; code: string; name: string }[];
 }) {
   const t = useTranslations("dashboardCore.browseRequests");
+  const locale = useLocale();
   // Filters start folded on phones: open, they filled the whole first
   // screen above the page's own heading (24/09 audit).
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -270,11 +271,11 @@ export function BrowseRequestsClient({
                         {request.isDateFlexible
                           ? t("flexible")
                           : request.shootDate
-                            ? formatDate(request.shootDate)
+                            ? formatDate(request.shootDate, locale)
                             : "—"}
                       </span>
                       <span className="ml-auto text-text-tertiary">
-                        {formatDate(request.createdAt)}
+                        {formatDate(request.createdAt, locale)}
                       </span>
                     </div>
                   </Card>

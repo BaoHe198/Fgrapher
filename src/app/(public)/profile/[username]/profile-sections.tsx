@@ -17,7 +17,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -30,13 +30,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FgImage } from "@/components/ui/fg-image";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMonthYear } from "@/lib/format";
 import type { ResponseBucket } from "@/lib/response-time";
 import { cn, formatCurrency } from "@/lib/utils";
 
 import { ReviewsTab } from "./reviews-tab";
 
-const monthYear = (iso: string) => {
+// "09/2026" in Vietnamese; "September 2026" in English, where a bare
+// "09/2026" reads as a code rather than a month.
+const monthYear = (iso: string, locale: string) => {
+  if (locale.toLowerCase().startsWith("en"))
+    return formatMonthYear(iso, locale);
   const d = new Date(iso);
   return `${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 };
@@ -232,6 +236,7 @@ export function ReviewsSummary({
   };
 }) {
   const t = useTranslations("profilePage.reviews");
+  const locale = useLocale();
   const [allOpen, setAllOpen] = useState(false);
 
   if (stats.count === 0) {
@@ -239,7 +244,7 @@ export function ReviewsSummary({
       <div className="flex flex-col gap-3 rounded-[var(--fg-radius-xl)] border border-dashed border-border-strong p-6">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-gold-50 px-3 py-1 text-meta font-semibold! text-gold-700 dark:bg-gold-900/40 dark:text-gold-200">
           <Sparkles aria-hidden className="size-3.5" />
-          {t("newBadge", { date: monthYear(joinedAt) })}
+          {t("newBadge", { date: monthYear(joinedAt, locale) })}
         </span>
         <p className="text-body-md text-text-primary">
           {t("emptyTitle", { name: callName })}
@@ -275,7 +280,7 @@ export function ReviewsSummary({
                 <span className="sr-only">
                   {t("starsLabel", { count: review.rating })}
                 </span>
-                · {formatDate(review.createdAt)}
+                · {formatDate(review.createdAt, locale)}
               </span>
               {review.content ? (
                 <p className="line-clamp-5 text-body-md whitespace-pre-line [overflow-wrap:anywhere] text-text-primary">
@@ -352,6 +357,7 @@ export function AboutProvider({
   modelDetails: { label: string; value: string }[];
 }) {
   const t = useTranslations("profilePage.about");
+  const locale = useLocale();
   // A studio has years in business and rentals, a videographer has films:
   // "năm kinh nghiệm" and "buổi đã chụp" are a photographer's words.
   const shootsKey =
@@ -386,7 +392,7 @@ export function AboutProvider({
             icon: BadgeCheck,
             title: t("verified"),
             body: t("verifiedBody", {
-              date: monthYear(facts.identityVerifiedAt),
+              date: monthYear(facts.identityVerifiedAt, locale),
             }),
           },
         ]
@@ -405,7 +411,7 @@ export function AboutProvider({
     ...(facts.offersTfp ? [{ icon: Sparkles, title: t("tfp") }] : []),
     {
       icon: UserRound,
-      title: t("joined", { date: monthYear(facts.joinedAt) }),
+      title: t("joined", { date: monthYear(facts.joinedAt, locale) }),
     },
   ];
 

@@ -1,7 +1,7 @@
 import { adminSessionForPage } from "@/lib/admin";
 import type { ModerationStatus } from "@prisma/client";
 import { ChevronRight, Flag, Image as ImageIcon, Plus } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +54,7 @@ export default async function AdminPlacesPage({
   const q = params.q?.trim() || undefined;
   const provinceCode = params.tinh || undefined;
   const page = Math.max(1, Number(params.page) || 1);
-  const [result, counts, provinces, t, placesT] = await Promise.all([
+  const [result, counts, provinces, t, placesT, locale] = await Promise.all([
     listPlacesForAdmin({
       status: tab === "ATTENTION" ? "APPROVED" : tab,
       attention: tab === "ATTENTION",
@@ -66,6 +66,7 @@ export default async function AdminPlacesPage({
     placeProvinces(),
     getTranslations("places.admin"),
     getTranslations("places"),
+    getLocale(),
   ]);
   const tabCount: Record<Tab, number> = {
     PENDING: counts.PENDING,
@@ -218,12 +219,12 @@ export default async function AdminPlacesPage({
                         })
                       : t("submittedByUnknown")}
                     {" · "}
-                    {formatDateTime(place.createdAt)}
+                    {formatDateTime(place.createdAt, locale)}
                     {tab !== "PENDING"
                       ? ` · ${
                           place.lastVerifiedAt
                             ? t("lastVerified", {
-                                date: formatDate(place.lastVerifiedAt),
+                                date: formatDate(place.lastVerifiedAt, locale),
                               })
                             : t("neverVerified")
                         }`

@@ -4,8 +4,13 @@ import { describe, it } from "node:test";
 import {
   formatDate,
   formatDateLong,
+  formatDateTime,
+  formatDayMonthNumeric,
   formatDurationHours,
+  formatMonthYear,
+  formatTime,
   formatWeekdayShort,
+  weekdayHeaders,
 } from "@/lib/format";
 import { formatRelativeTime } from "@/lib/utils";
 
@@ -82,6 +87,50 @@ describe("English dates", () => {
   it("leaves Vietnamese untouched when no language is passed", () => {
     assert.equal(formatDate(SUNDAY_HCM), formatDate(SUNDAY_HCM, "vi"));
     assert.equal(formatDate(SUNDAY_HCM), "13/09/2026");
+  });
+});
+
+describe("short day+month and grid headers", () => {
+  it("keeps the Vietnamese dd/MM digits", () => {
+    assert.equal(formatDayMonthNumeric(SUNDAY_HCM), "13/09");
+    assert.equal(formatDayMonthNumeric(SUNDAY_HCM, "vi"), "13/09");
+    assert.equal(formatDayMonthNumeric(SUNDAY_UTC_BUT_MONDAY_HCM), "14/09");
+  });
+
+  it("spells the month in English instead of cutting a date in half", () => {
+    assert.equal(formatDayMonthNumeric(SUNDAY_HCM, "en"), "13 Sep");
+    assert.equal(
+      formatDayMonthNumeric(SUNDAY_UTC_BUT_MONDAY_HCM, "en"),
+      "14 Sep",
+    );
+  });
+
+  it("labels a Monday-first week in the interface language", () => {
+    assert.deepEqual(
+      [...weekdayHeaders()],
+      ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+    );
+    assert.deepEqual(
+      [...weekdayHeaders("en")],
+      ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    );
+  });
+});
+
+describe("Vietnamese stays byte-identical with or without a locale", () => {
+  it("prints the same text for no locale and vi", () => {
+    for (const value of [SUNDAY_HCM, SUNDAY_UTC_BUT_MONDAY_HCM]) {
+      assert.equal(formatDateTime(value, "vi"), formatDateTime(value));
+      assert.equal(formatTime(value, "vi"), formatTime(value));
+      assert.equal(formatMonthYear(value, "vi"), formatMonthYear(value));
+    }
+    assert.equal(formatDateTime(SUNDAY_HCM), "10:00 13/09/2026");
+  });
+
+  it("keeps the 24-hour clock and Vietnam's zone in English", () => {
+    assert.equal(formatTime(SUNDAY_UTC_BUT_MONDAY_HCM, "en"), "00:00");
+    assert.equal(formatDateTime(SUNDAY_HCM, "en"), "10:00, 13 Sep 2026");
+    assert.equal(formatMonthYear(SUNDAY_HCM, "en"), "September 2026");
   });
 });
 

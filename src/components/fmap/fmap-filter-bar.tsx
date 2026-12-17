@@ -2,7 +2,7 @@
 
 import type { ProfileCategory } from "@prisma/client";
 import { LocateFixed, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useEffect, useState } from "react";
 
 import { ChipRail, RAIL_ICON } from "@/components/browse/chip-rail";
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { CATEGORIES_BY_ROLE } from "@/lib/constants";
-import { formatDate, vietnamDateKey } from "@/lib/format";
+import { formatDayMonthNumeric, vietnamDateKey } from "@/lib/format";
 import { provincesApiPath, wardsApiPath } from "@/lib/geography-client";
 import { cn } from "@/lib/utils";
 import { FMAP_PROVIDER_ROLES, MAX_FMAP_DATES } from "@/lib/validations/fmap";
@@ -95,6 +95,7 @@ export function FmapFilterBar({
 }: FmapFilterBarProps) {
   const t = useTranslations("fmap");
   const v2 = useTranslations("fmap.v2");
+  const locale = useLocale();
   const railT = useTranslations("publicPages.browse.v3.railRoles");
   const isMobile = useIsMobile();
   const categoryT = useTranslations("profileCategory");
@@ -175,7 +176,7 @@ export function FmapFilterBar({
     ? `${wardName}, ${provinceName ?? ""}`
     : (provinceName ?? t("filters.wholeMap"));
   const firstDay = value.dates[0]
-    ? formatDate(`${value.dates[0]}T00:00:00.000Z`).slice(0, 5)
+    ? formatDayMonthNumeric(`${value.dates[0]}T00:00:00.000Z`, locale)
     : null;
   const whenLabel = firstDay
     ? `${

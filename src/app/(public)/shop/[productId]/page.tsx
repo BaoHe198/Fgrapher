@@ -24,6 +24,7 @@ import {
 
 import { ProductGallery } from "./product-gallery";
 import { ProductPurchasePanel } from "./product-purchase-panel";
+import { ProductReviewReply } from "./product-review-reply";
 
 export async function generateMetadata({
   params,
@@ -140,28 +141,51 @@ export default async function ProductDetailPage({
                   reviews={rating.count}
                 />
                 <div className="flex flex-col gap-3">
-                  {reviews.map((review) => (
-                    <Card key={review.id} className="flex flex-col gap-1.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-body-md font-semibold! text-text-primary">
-                          {review.reviewer.firstName ??
-                            review.reviewer.name ??
-                            ""}
-                        </span>
-                        <StarRating rating={String(review.rating)} />
-                      </div>
-                      {review.content ? (
-                        <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-body-md text-text-secondary">
-                          {review.content}
-                        </p>
-                      ) : null}
-                      {review.response ? (
-                        <p className="text-body-sm text-text-tertiary">
-                          {t("shopReply")} {review.response}
-                        </p>
-                      ) : null}
-                    </Card>
-                  ))}
+                  {reviews.map((review) => {
+                    // An erased account already reads "Người dùng đã xóa"
+                    // (processDeletion); this only covers a nameless one.
+                    const reviewerName =
+                      review.reviewer.firstName ??
+                      review.reviewer.name ??
+                      t("anonymousReviewer");
+                    return (
+                      <Card key={review.id} className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-body-md font-semibold! text-text-primary">
+                            {reviewerName}
+                          </span>
+                          <StarRating rating={String(review.rating)} />
+                        </div>
+                        {review.content ? (
+                          <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-body-md text-text-secondary">
+                            {review.content}
+                          </p>
+                        ) : null}
+                        {review.response ? (
+                          <div className="mt-1 border-l-2 border-brand-primary pl-3">
+                            <p className="text-body-sm font-semibold! text-text-primary">
+                              {t("shopReply")}
+                            </p>
+                            <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-body-sm text-text-secondary">
+                              {review.response}
+                            </p>
+                          </div>
+                        ) : null}
+                        {isOwner ? (
+                          <ProductReviewReply
+                            reviewId={review.id}
+                            reviewerName={reviewerName}
+                            rating={review.rating}
+                            content={review.content}
+                            response={review.response}
+                            respondedAt={
+                              review.respondedAt?.toISOString() ?? null
+                            }
+                          />
+                        ) : null}
+                      </Card>
+                    );
+                  })}
                 </div>
               </>
             )}

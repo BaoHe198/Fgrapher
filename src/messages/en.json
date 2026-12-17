@@ -834,7 +834,6 @@
       "month": "{month}/{year}",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
-      "day": "{date}",
       "weekday": {
         "mon": "Mo",
         "tue": "Tu",
@@ -3193,7 +3192,12 @@
       },
       "markReadyForPickup": "Ready for collection",
       "markPickedUpByBuyer": "Buyer has collected",
-      "actionFailed": "Could not update the order. Please try again."
+      "actionFailed": "Could not update the order. Please try again.",
+      "yourReviewsTitle": "Your review",
+      "customerReviewsTitle": "Customer's review",
+      "shopReplyLabel": "Reply from the shop",
+      "noShopReplyYet": "The shop hasn't replied to this review yet.",
+      "replyOnListing": "Reply on the listing"
     },
     "requestCompose": {
       "exit": "Exit",
@@ -4451,6 +4455,12 @@
         "response": {
           "title": "New response to your review",
           "message": "{providerName} responded to your review"
+        },
+        "newProduct": {
+          "message": "{reviewerName} gave {productName} {rating} stars"
+        },
+        "productResponse": {
+          "message": "{shopName} replied to your review of {productName}"
         }
       },
       "fallback": {
@@ -5942,7 +5952,7 @@
       "reviewsTitle": "Product reviews",
       "noReviews": "No reviews yet",
       "ratingSummary": "{average} · {count} reviews",
-      "shopReply": "Shop replied:",
+      "shopReply": "Reply from the shop",
       "viewShopProducts": "View shop products",
       "newShopBadge": "New",
       "messageShop": "Message shop",
@@ -5977,7 +5987,10 @@
       "pickupOnly": "This shop does not deliver — pick up at the shop",
       "pickupOnlyAt": "This shop does not deliver — pick up in {location}",
       "freeDeliveryOrPickup": "Free delivery or pickup",
-      "deliveryFeeOrPickup": "Delivery {fee}, or pick up yourself"
+      "deliveryFeeOrPickup": "Delivery {fee}, or pick up yourself",
+      "replyToReview": "Reply",
+      "editReply": "Edit reply",
+      "anonymousReviewer": "Customer"
     },
     "community": {
       "heading": "Community",

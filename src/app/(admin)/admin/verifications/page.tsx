@@ -2,7 +2,7 @@
 
 import { BadgeCheck, EyeOff, Images, Loader2 } from "lucide-react";
 import type { Role } from "@prisma/client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useState } from "react";
@@ -63,6 +63,7 @@ function ageOn(dateOfBirth: string, today: Date) {
 
 export default function AdminVerificationsPage() {
   const t = useTranslations("accountFlows.admin.verifications");
+  const locale = useLocale();
   const roleT = useTranslations("role");
   const router = useRouter();
   const IMAGE_KINDS: { kind: ImageKind; label: string }[] =
@@ -233,7 +234,7 @@ export default function AdminVerificationsPage() {
               <p className="text-body-sm text-text-primary">
                 {row.user.dateOfBirth
                   ? t("dateOfBirthLine", {
-                      date: formatDate(row.user.dateOfBirth),
+                      date: formatDate(row.user.dateOfBirth, locale),
                       age: ageOn(row.user.dateOfBirth, new Date(now)),
                     })
                   : t("dateOfBirthMissing")}

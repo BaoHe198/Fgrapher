@@ -1,10 +1,18 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
-import { monthGrid, monthStart, shiftMonth } from "@/lib/calendar-grid";
+import { useDayGridFocus } from "@/hooks/use-day-grid-focus";
+import {
+  clampDay,
+  dayLabel,
+  monthGrid,
+  monthStart,
+  moveDayByKey,
+  shiftMonth,
+} from "@/lib/calendar-grid";
 import { cn } from "@/lib/utils";
 
 interface MultiDateCalendarProps {
@@ -23,6 +31,13 @@ interface MultiDateCalendarProps {
  * A month calendar where several days can be picked (Bản đồ F: "free on any
  * of these days"). The native date input picks one day only, so this is
  * drawn by hand: press a day to add it, press it again to take it out.
+ *
+ * The days are one tab stop (a roving tabindex): arrows move a day or a
+ * week, Home and End to the week's ends, Page Up and Page Down a month, and
+ * Enter or Space adds or takes out the day in focus. Moving past the month on
+ * screen turns the page; days before `min` are never reached. Once
+ * `maxCount` days are chosen the rest stay focusable, so the keyboard can
+ * still cross them to a chosen day, but pressing them does nothing.
  */
 export function MultiDateCalendar({
   value,
@@ -33,13 +48,33 @@ export function MultiDateCalendar({
   className,
 }: MultiDateCalendarProps) {
   const t = useTranslations("uiKit.multiDate");
+  const locale = useLocale();
   const labelId = React.useId();
   const [month, setMonth] = React.useState(() => monthStart(value[0] ?? min));
+  const [focused, setFocused] = React.useState<string | null>(null);
+  const { gridRef, requestFocus } = useDayGridFocus();
   const selected = new Set(value);
   const full = value.length >= maxCount;
   const [year, monthNumber] = month.split("-").map(Number);
   const inMonth = month.slice(0, 7);
   const canGoBack = month > monthStart(min);
+  // The one day Tab lands on: the last one focused if it is on this page,
+  // else the first chosen day here, else the first day that can be chosen.
+  const tabStop = [focused, ...value, min, month].find(
+    (key): key is string => !!key && key.slice(0, 7) === inMonth && key >= min,
+  );
+
+  const onDayKey = (event: React.KeyboardEvent) => {
+    const from = (event.target as HTMLElement).dataset.date;
+    if (!from) return;
+    const target = moveDayByKey(from, event.key, event.shiftKey);
+    if (!target) return;
+    event.preventDefault();
+    const next = clampDay(target, min);
+    setFocused(next);
+    setMonth(monthStart(next));
+    requestFocus();
+  };
 
   const toggle = (key: string) => {
     if (selected.has(key)) {
@@ -89,8 +124,10 @@ export function MultiDateCalendar({
         </div>
 
         <div
+          ref={gridRef}
           role="group"
           aria-labelledby={label ? labelId : undefined}
+          onKeyDown={onDayKey}
           className="grid grid-cols-7 gap-1 text-center"
         >
           {(["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const).map(
@@ -108,25 +145,31 @@ export function MultiDateCalendar({
             const outside = key.slice(0, 7) !== inMonth;
             const past = key < min;
             const on = selected.has(key);
-            const disabled = past || (full && !on);
+            const locked = full && !on;
             if (outside) return <span key={key} aria-hidden />;
             return (
               <button
                 key={key}
                 type="button"
                 data-interactive="true"
+                data-date={key}
+                tabIndex={key === tabStop ? 0 : -1}
                 aria-pressed={on}
-                aria-label={t("day", {
-                  date: `${key.slice(8, 10)}/${key.slice(5, 7)}/${key.slice(0, 4)}`,
-                })}
-                disabled={disabled}
-                onClick={() => toggle(key)}
+                aria-label={dayLabel(key, locale)}
+                // Past days are out of reach; a day locked by the limit only
+                // says so, so the arrows can still pass over it.
+                disabled={past}
+                aria-disabled={locked || undefined}
+                onClick={() => {
+                  if (!locked) toggle(key);
+                }}
+                onFocus={() => setFocused(key)}
                 className={cn(
                   "focus-ring grid h-10 place-items-center rounded-full text-body-sm tabular-nums transition-colors duration-[var(--fg-dur-150)]",
                   on
                     ? "bg-brand-primary font-semibold! text-text-on-brand"
                     : "text-text-primary hover:bg-bg-sunken",
-                  disabled &&
+                  (past || locked) &&
                     "pointer-events-none text-text-tertiary opacity-40",
                 )}
               >

@@ -3,7 +3,7 @@
 import { ListSkeleton } from "@/components/ui/skeleton";
 import type { Role, User, UserRole } from "@prisma/client";
 import { MoveHorizontal, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { startTransition, useEffect, useRef, useState } from "react";
 
@@ -24,6 +24,7 @@ export function AdminUsersClient({
   initialUsers: AdminUserRow[];
 }) {
   const t = useTranslations("accountFlows.admin.users");
+  const locale = useLocale();
   const roleT = useTranslations("role");
   const ROLE_OPTIONS = [
     { value: "", label: t("allRoles") },
@@ -157,7 +158,7 @@ export function AdminUsersClient({
                         .join(", ") || "—"}
                     </td>
                     <td className="px-3 py-3 text-text-secondary">
-                      {formatDate(user.createdAt)}
+                      {formatDate(user.createdAt, locale)}
                     </td>
                     <td className="px-3 py-3">
                       {user.isSuspended ? (

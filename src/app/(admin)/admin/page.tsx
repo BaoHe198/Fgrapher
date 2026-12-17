@@ -11,7 +11,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
@@ -32,11 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminOverviewPage() {
   if (!(await adminSessionForPage())) return null;
 
-  const [stats, t, activityT, queues] = await Promise.all([
+  const [stats, t, activityT, queues, locale] = await Promise.all([
     getAdminStats(),
     getTranslations("accountFlows.admin.overview"),
     getTranslations("accountFlows.admin.overview.activity"),
     getAdminQueueCounts(),
+    getLocale(),
   ]);
   const activity = await getRecentActivity(activityT);
 
@@ -223,7 +224,7 @@ export default async function AdminOverviewPage() {
                   {event.label}
                 </span>
                 <span className="shrink-0 text-body-sm whitespace-nowrap text-text-tertiary">
-                  {formatDateTime(event.timestamp)}
+                  {formatDateTime(event.timestamp, locale)}
                 </span>
               </div>
             ))

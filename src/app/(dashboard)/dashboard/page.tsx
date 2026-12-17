@@ -20,6 +20,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { CATEGORIES_BY_ROLE } from "@/lib/constants";
 import { features } from "@/lib/features";
+import { formatDate } from "@/lib/format";
 import { formatCurrency, formatRelativeTime } from "@/lib/utils";
 import { splitVietnameseName } from "@/lib/vietnam/name";
 import {
@@ -215,21 +216,25 @@ function customerStatCards(stats: CustomerStats, t: Translator): StatCard[] {
   ];
 }
 
-// "THỨ NĂM · 01/10/2026 · 09:12" in Vietnam time, plus the instant and the
-// day key the overview is drawn for. Read once per request.
-function vietnamNow() {
+// "THỨ NĂM · 01/10/2026 · 09:12" in Vietnam time ("Thursday · 1 Oct 2026 ·
+// 09:12" in English), plus the instant and the day key the overview is drawn
+// for. Read once per request. The time zone stays Vietnam's in both.
+function vietnamNow(locale: string) {
   const now = new Date();
   const zone = { timeZone: "Asia/Ho_Chi_Minh" } as const;
-  const weekday = new Intl.DateTimeFormat("vi-VN", {
+  const english = locale.toLowerCase().startsWith("en");
+  const weekday = new Intl.DateTimeFormat(english ? "en-US" : "vi-VN", {
     ...zone,
     weekday: "long",
   }).format(now);
-  const date = new Intl.DateTimeFormat("en-GB", {
-    ...zone,
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(now);
+  const date = english
+    ? formatDate(now, locale)
+    : new Intl.DateTimeFormat("en-GB", {
+        ...zone,
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }).format(now);
   const time = new Intl.DateTimeFormat("en-GB", {
     ...zone,
     hour: "2-digit",
@@ -283,7 +288,7 @@ export default async function DashboardPage() {
     features.marketplaceEnabled &&
     roles.includes("CAMERA_SHOP");
 
-  const clock = vietnamNow();
+  const clock = vietnamNow(locale);
   const [activity, statCards, overview, myPage] = await Promise.all([
     getRecentActivity(user.id, isProvider),
     isProvider

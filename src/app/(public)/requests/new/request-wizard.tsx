@@ -2,7 +2,7 @@
 
 import type { ProfileCategory, Role } from "@prisma/client";
 import { ChevronLeft, Loader2, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   startTransition,
@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES_BY_ROLE, PROVIDER_ROLES } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime, formatTime } from "@/lib/format";
 import { wardsApiPath } from "@/lib/geography-client";
 import { mediaKindFromUrl } from "@/lib/media/kind";
 import { cn, formatBudgetRange } from "@/lib/utils";
@@ -227,13 +227,6 @@ interface StoredDraft {
   savedAt: string;
 }
 
-const VN_TIME = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
 export function RequestWizard({
   userId,
   phoneVerified,
@@ -242,6 +235,7 @@ export function RequestWizard({
   draft,
 }: RequestWizardProps) {
   const t = useTranslations("dashboardCore.requestCompose");
+  const locale = useLocale();
   const tw = useTranslations("dashboardCore.requestWizard");
   const tService = useTranslations("publicPages.requestsF.service");
   const tCategory = useTranslations("profileCategory");
@@ -558,13 +552,13 @@ export function RequestWizard({
     when:
       form.date || range
         ? [
-            form.date ? formatDate(form.date) : null,
+            form.date ? formatDate(form.date, locale) : null,
             form.flex === "exact"
               ? t("flex.exact")
               : range
                 ? t("flex.between", {
-                    start: formatDate(range[0]),
-                    end: formatDate(range[1]),
+                    start: formatDate(range[0], locale),
+                    end: formatDate(range[1], locale),
                   })
                 : null,
           ]
@@ -598,7 +592,7 @@ export function RequestWizard({
   const stamp = posted ? t("stampPosted") : t("stampDraft");
 
   const savedLabel = savedAt
-    ? t("savedAt", { time: VN_TIME.format(savedAt) })
+    ? t("savedAt", { time: formatTime(savedAt, locale) })
     : t("autosave");
 
   const optionClass = (on: boolean) =>
@@ -677,7 +671,7 @@ export function RequestWizard({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--fg-radius-md)] bg-info-bg px-4 py-3 text-body-sm text-text-primary">
             <span>
               {t("resume.body", {
-                time: `${VN_TIME.format(new Date(stored.savedAt))} ${formatDate(stored.savedAt)}`,
+                time: formatDateTime(stored.savedAt, locale),
                 n: String(stored.step + 1).padStart(2, "0"),
               })}
             </span>
@@ -847,9 +841,11 @@ export function RequestWizard({
                     <p className="text-body-md text-text-secondary">
                       {t("flex.keptRange", {
                         start: form.rangeStart
-                          ? formatDate(form.rangeStart)
+                          ? formatDate(form.rangeStart, locale)
                           : "—",
-                        end: form.rangeEnd ? formatDate(form.rangeEnd) : "—",
+                        end: form.rangeEnd
+                          ? formatDate(form.rangeEnd, locale)
+                          : "—",
                       })}
                     </p>
                   ) : null}

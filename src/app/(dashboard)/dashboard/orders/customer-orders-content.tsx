@@ -8,7 +8,7 @@ import type {
   ProductImage,
 } from "@prisma/client";
 import { Package } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { startTransition, useEffect, useState } from "react";
 
@@ -52,6 +52,7 @@ const STATUS_VARIANT: Record<
 
 export function CustomerOrdersContent() {
   const t = useTranslations("dashboardCore.customerOrders");
+  const locale = useLocale();
   const TABS: { value: OrderStatus | "ALL"; label: string }[] = TAB_VALUES.map(
     (value) => ({ value, label: t(`tabs.${value}`) }),
   );
@@ -125,7 +126,7 @@ export function CustomerOrdersContent() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-body-md font-semibold! text-text-primary">
                     {t("orderNumber", { id: order.id.slice(-8) })} ·{" "}
-                    {formatDate(order.createdAt)}
+                    {formatDate(order.createdAt, locale)}
                   </span>
                   <Badge variant={variant}>{t(`status.${order.status}`)}</Badge>
                 </div>

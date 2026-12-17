@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Send } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -35,6 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MyOffersPage() {
   const t = await getTranslations("dashboardCore.myOffers");
+  const locale = await getLocale();
 
   const session = await auth();
   if (!session?.user) {
@@ -88,7 +89,7 @@ export default async function MyOffersPage() {
                   <div className="flex flex-wrap items-center gap-3 text-body-sm text-text-secondary">
                     <span>{formatCurrency(offer.proposedPrice)}</span>
                     <span>·</span>
-                    <span>{formatDate(offer.createdAt)}</span>
+                    <span>{formatDate(offer.createdAt, locale)}</span>
                   </div>
                 </Card>
               </Link>

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { BookingStatusBadge } from "@/components/booking/booking-status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatDateLong } from "@/lib/format";
+import { formatDate, formatDateLong, formatTime } from "@/lib/format";
 import { cn, formatCurrency } from "@/lib/utils";
 
 export interface BookingListItemData {
@@ -40,13 +40,6 @@ interface BookingListItemProps {
   /** A shoot whose day passed while still CONFIRMED (provider view). */
   overdue?: boolean;
 }
-
-const VN_TIME = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
 
 // One booking in "Lịch đặt" (redesign 09/2026): who, the status, the
 // package and price, when and where, then the one line that matters for
@@ -150,7 +143,7 @@ export function BookingListItem({
                     ? "card.respondByProvider"
                     : "card.respondByCustomer",
                   {
-                    time: VN_TIME.format(expires),
+                    time: formatTime(expires, locale),
                     date: formatDate(expires, locale),
                     hours: hoursLeft,
                   },

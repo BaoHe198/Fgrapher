@@ -9,7 +9,7 @@ import type {
   User,
 } from "@prisma/client";
 import { ArrowLeft, Loader2, Star } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useParams } from "next/navigation";
@@ -17,6 +17,7 @@ import { startTransition, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { DetailSkeleton } from "@/components/ui/skeleton";
+import { StarRating } from "@/components/ui/star-rating";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -43,6 +44,14 @@ type OrderDetail = Order & {
   // getOrderDetail's PICKUP_ADDRESS_VISIBLE_IN.
   pickupAddress: string | null;
   reviewableItems: { productId: string; name: string }[];
+  // Reviews already written on this order, with the shop's reply.
+  reviews: {
+    id: string;
+    productId: string;
+    rating: number;
+    content: string | null;
+    response: string | null;
+  }[];
   items: (OrderItem & {
     product: Pick<Product, "name" | "type"> & {
       images: Pick<ProductImage, "url">[];
@@ -68,6 +77,7 @@ const STEPS: OrderStatus[] = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED"];
 
 export function OrderDetailContent() {
   const t = useTranslations("dashboardCore.orderDetail");
+  const locale = useLocale();
   const params = useParams<{ id: string }>();
   const { data: session } = useSession();
   const [order, setOrder] = useState<OrderDetail | null>(null);
@@ -232,8 +242,11 @@ export function OrderDetailContent() {
                   {item.type === "RENT" ? (
                     <span className="text-body-sm text-text-secondary">
                       {t("rentalLabel")}{" "}
-                      {item.rentalStart ? formatDate(item.rentalStart) : ""} –{" "}
-                      {item.rentalEnd ? formatDate(item.rentalEnd) : ""}
+                      {item.rentalStart
+                        ? formatDate(item.rentalStart, locale)
+                        : ""}{" "}
+                      –{" "}
+                      {item.rentalEnd ? formatDate(item.rentalEnd, locale) : ""}
                       {item.depositAmount
                         ? ` · ${t("depositLabel", { amount: formatCurrency(item.depositAmount, order.currency), status: item.depositStatus ?? "HELD" })}`
                         : ""}
@@ -263,6 +276,58 @@ export function OrderDetailContent() {
                   name={item.name}
                   onDone={load}
                 />
+              ))}
+            </Card>
+          ) : null}
+
+          {/* After sending, the form used to vanish with nothing in its
+              place, so the buyer could not tell the review had gone in. */}
+          {order.reviews.length > 0 ? (
+            <Card className="flex flex-col gap-3">
+              <span className="text-body-md font-semibold! text-text-primary">
+                {isShop ? t("customerReviewsTitle") : t("yourReviewsTitle")}
+              </span>
+              {order.reviews.map((review) => (
+                <div
+                  key={review.id}
+                  className="flex flex-col gap-1.5 rounded-[var(--fg-radius-sm)] border border-border-default p-3"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-body-sm text-text-secondary">
+                      {order.items.find(
+                        (item) => item.productId === review.productId,
+                      )?.product.name ?? ""}
+                    </span>
+                    <StarRating rating={review.rating} />
+                  </div>
+                  {review.content ? (
+                    <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-body-md text-text-primary">
+                      {review.content}
+                    </p>
+                  ) : null}
+                  {review.response ? (
+                    <div className="border-l-2 border-brand-primary pl-3">
+                      <p className="text-body-sm font-semibold! text-text-primary">
+                        {t("shopReplyLabel")}
+                      </p>
+                      <p className="whitespace-pre-wrap [overflow-wrap:anywhere] text-body-sm text-text-secondary">
+                        {review.response}
+                      </p>
+                    </div>
+                  ) : isShop ? (
+                    // The reply is written on the listing, under the review.
+                    <Link
+                      href={`/shop/${review.productId}`}
+                      className="w-fit text-body-sm font-semibold! text-text-link"
+                    >
+                      {t("replyOnListing")}
+                    </Link>
+                  ) : (
+                    <p className="text-body-sm text-text-tertiary">
+                      {t("noShopReplyYet")}
+                    </p>
+                  )}
+                </div>
               ))}
             </Card>
           ) : null}

@@ -1,9 +1,10 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useRef } from "react";
 
 import type { AgendaKind } from "@/lib/calendar/agenda";
-import { WEEKDAY_SHORT_LABELS_VI } from "@/lib/constants";
+import { weekdayHeaders } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export interface DaySummary {
@@ -50,6 +51,7 @@ export function WeekStrip({
   label,
   describeDay,
 }: WeekStripProps) {
+  const headers = weekdayHeaders(useLocale());
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   return (
@@ -106,7 +108,7 @@ export function WeekStrip({
                     : "text-text-tertiary",
               )}
             >
-              {WEEKDAY_SHORT_LABELS_VI[index]}
+              {headers[index]}
             </span>
             <span
               className={cn(

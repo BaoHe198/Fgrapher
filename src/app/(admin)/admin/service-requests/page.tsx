@@ -1,7 +1,7 @@
 import { adminSessionForPage } from "@/lib/admin";
 import type { Metadata } from "next";
 import { Clock3, Handshake, ShieldCheck } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { ReferenceMediaGallery } from "@/components/media/reference-media-gallery";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,7 @@ export default async function AdminServiceRequestsPage() {
   const t = await getTranslations("accountFlows.admin.serviceRequests");
   const roleT = await getTranslations("role");
   const categoryT = await getTranslations("profileCategory");
+  const locale = await getLocale();
 
   const { pending, unclaimed } = await listServiceRequestsForAdmin();
 
@@ -70,7 +71,7 @@ export default async function AdminServiceRequestsPage() {
                     <p className="text-body-sm text-text-tertiary">
                       {request.code} · {request.province.name}
                       {request.ward ? `, ${request.ward.name}` : ""} ·{" "}
-                      {formatDateTime(request.createdAt)}
+                      {formatDateTime(request.createdAt, locale)}
                     </p>
                   </div>
                   <Badge variant="warning">{roleT(request.role)}</Badge>
@@ -175,7 +176,7 @@ export default async function AdminServiceRequestsPage() {
                       ) ?? t("budgetNotSet")}
                     </span>
                     <span>·</span>
-                    <span>{formatDateTime(request.createdAt)}</span>
+                    <span>{formatDateTime(request.createdAt, locale)}</span>
                   </div>
                 </Card>
               );

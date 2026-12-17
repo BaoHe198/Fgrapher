@@ -61,3 +61,55 @@ export function withMonth(key: string, year: number, month: number) {
   const day = Math.min(Number(key.slice(8, 10)), Number(last.slice(8, 10)));
   return `${first.slice(0, 8)}${String(day).padStart(2, "0")}`;
 }
+
+/**
+ * Where a key pressed on a day of a date grid moves to, or null for a key
+ * the grid leaves alone. The same keys as every date grid: arrows a day or
+ * a week, Home and End the week's Monday and Sunday, Page Up and Page Down
+ * a month (a year with Shift), keeping the day where the month has it.
+ *
+ * Shared by DateCalendar, MultiDateCalendar (Bản đồ F's date filter) and the
+ * work calendar's MonthGrid, so the three answer the keyboard alike. The
+ * result may fall outside the month on screen; each calendar decides whether
+ * that turns the page or is clamped.
+ */
+export function moveDayByKey(focused: string, key: string, shiftKey = false) {
+  switch (key) {
+    case "ArrowLeft":
+      return shiftDay(focused, -1);
+    case "ArrowRight":
+      return shiftDay(focused, 1);
+    case "ArrowUp":
+      return shiftDay(focused, -7);
+    case "ArrowDown":
+      return shiftDay(focused, 7);
+    case "Home":
+      return shiftDay(focused, -weekdayIndex(focused));
+    case "End":
+      return shiftDay(focused, 6 - weekdayIndex(focused));
+    case "PageUp":
+    case "PageDown": {
+      const months = (key === "PageUp" ? -1 : 1) * (shiftKey ? 12 : 1);
+      const first = shiftMonth(monthStart(focused), months);
+      return withMonth(
+        focused,
+        Number(first.slice(0, 4)),
+        Number(first.slice(5, 7)),
+      );
+    }
+    default:
+      return null;
+  }
+}
+
+/** A day read out in full in the viewer's language, for a screen reader:
+ *  "Thứ Năm, 17 tháng 12, 2026" / "Thursday, December 17, 2026". */
+export function dayLabel(key: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(keyToUtc(key));
+}

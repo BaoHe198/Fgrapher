@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CalendarDays, MapPin, Plus, Send, WalletCards } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -37,6 +37,7 @@ export default async function ServiceRequestsPage() {
   const t = await getTranslations("dashboardCore.serviceRequests");
   const roleT = await getTranslations("role");
   const statusT = await getTranslations("dashboardCore.serviceRequests.status");
+  const locale = await getLocale();
 
   const session = await auth();
   if (!session?.user) {
@@ -125,7 +126,7 @@ export default async function ServiceRequestsPage() {
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-text-tertiary">
                     <CalendarDays className="size-4" />
-                    {formatDate(request.createdAt)}
+                    {formatDate(request.createdAt, locale)}
                   </span>
                 </div>
               </Card>

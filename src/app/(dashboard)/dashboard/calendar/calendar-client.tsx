@@ -9,7 +9,7 @@ import {
   Clock,
   Plus,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   startTransition,
   useCallback,
@@ -44,6 +44,7 @@ import {
   weekdayOf,
   weekOf,
 } from "@/lib/calendar/agenda";
+import { dayLabel } from "@/lib/calendar-grid";
 import { formatDateLong, formatMonthYear } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { WeeklyRule } from "@/services/resource-calendar";
@@ -80,6 +81,7 @@ export function CalendarClient({
 }: CalendarClientProps) {
   const t = useTranslations("dashboardCore.calendar");
   const v2 = useTranslations("dashboardCore.calendar.v2");
+  const locale = useLocale();
 
   const [selected, setSelected] = useState(initialDate);
   const [items, setItems] = useState(initialItems);
@@ -177,7 +179,12 @@ export function CalendarClient({
     .join(", ");
 
   const describeDay = (dateKey: string, jobs: number) =>
-    v2("dayWithJobs", { day: formatDateLong(dateKey), count: jobs });
+    v2("dayWithJobs", { day: dayLabel(dateKey, locale), count: jobs });
+
+  // A day chosen from the keyboard in another month: loading that month
+  // swaps the grid for a placeholder, and the grid takes focus back on the
+  // day once it returns, instead of leaving focus on the page body.
+  const [gridFocusDay, setGridFocusDay] = useState<string | null>(null);
 
   const openItem = (item: AgendaItem) =>
     setPanel(
@@ -234,7 +241,7 @@ export function CalendarClient({
           <ChevronLeft className="size-5" />
         </button>
         <span className="min-w-0 flex-1 text-center text-heading-sm text-text-primary first-letter:uppercase xl:flex-none xl:px-2">
-          {formatMonthYear(selected)}
+          {formatMonthYear(selected, locale)}
         </span>
         <button
           type="button"
@@ -300,7 +307,12 @@ export function CalendarClient({
       ) : null}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] xl:items-start">
-        <div className="hidden flex-col gap-3 xl:flex">
+        {/* Focus arriving clears gridFocusDay, so the grid takes focus
+            once, not again on a later visit to the same day. */}
+        <div
+          className="hidden flex-col gap-3 xl:flex"
+          onFocus={() => setGridFocusDay(null)}
+        >
           {isLoadingMonth ? (
             <ListSkeleton />
           ) : (
@@ -312,7 +324,14 @@ export function CalendarClient({
               todayKey={todayKey}
               byDay={byDay}
               workingWeekdays={workingWeekdays}
-              onSelect={setSelected}
+              onSelect={(day, viaKeyboard) => {
+                setGridFocusDay(
+                  viaKeyboard && day.slice(0, 7) !== selectedMonth ? day : null,
+                );
+                setSelected(day);
+              }}
+              autoFocus={gridFocusDay === selected}
+              label={formatMonthYear(selected)}
               describeDay={describeDay}
               labels={{
                 allDayBusy: t("busyLabel"),
@@ -350,7 +369,7 @@ export function CalendarClient({
               id="calendar-day-heading"
               className="text-heading-sm text-text-primary first-letter:uppercase"
             >
-              {formatDateLong(selected)}
+              {formatDateLong(selected, locale)}
             </h2>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-text-secondary">
               <span>{v2("jobCount", { count: dayJobs })}</span>

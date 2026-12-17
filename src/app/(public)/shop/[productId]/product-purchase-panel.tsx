@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DateField } from "@/components/ui/date-field";
 import { toast } from "@/components/ui/toast";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { notifyCartChanged } from "@/hooks/use-cart";
 import { formatDate } from "@/lib/format";
@@ -89,6 +89,7 @@ export function ProductPurchasePanel({
     product.type === "RENT" ? "RENT" : "SALE",
   );
   const t = useTranslations("publicPages.productDetail");
+  const locale = useLocale();
   const categoryLabel = product.categoryLabel;
   const [quantity, setQuantity] = useState(1);
   const [alertOn, setAlertOn] = useState(initialAlert);
@@ -118,7 +119,9 @@ export function ProductPurchasePanel({
   const [rentFrom, setRentFrom] = useState("");
   const [days, setDays] = useState(3);
   const rentTotal = (product.rentalPrice ?? 0) * days;
-  const returnDay = rentFrom ? formatDate(addDays(rentFrom, days)) : null;
+  const returnDay = rentFrom
+    ? formatDate(addDays(rentFrom, days), locale)
+    : null;
 
   // The shop looking at its own listing: buying, renting or messaging would
   // only fail ("You can't message yourself" / own-cart), so offer the one
@@ -497,7 +500,7 @@ export function ProductPurchasePanel({
                       productName: product.name,
                       ...(rentFrom
                         ? {
-                            rentFrom: formatDate(rentFrom),
+                            rentFrom: formatDate(rentFrom, locale),
                             rentDays: String(days),
                           }
                         : {}),

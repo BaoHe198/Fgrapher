@@ -27,7 +27,11 @@ import {
   shiftMonth,
   withMonth,
 } from "@/lib/calendar-grid";
-import { formatDateLong, formatWeekdayShort } from "@/lib/format";
+import {
+  formatDateLong,
+  formatDayMonthNumeric,
+  formatWeekdayShort,
+} from "@/lib/format";
 import { isGoldenHourSlot, sunTimes } from "@/lib/sun";
 import { cn, formatCurrency } from "@/lib/utils";
 import { vietnamDateKey } from "@/lib/vietnam/date";
@@ -275,8 +279,11 @@ export function ScheduleDialog({
           <div className="mb-3 flex items-center justify-between">
             <span className="text-body-md font-semibold! text-text-primary">
               {t("week", {
-                from: `${week[0].slice(8)}/${week[0].slice(5, 7)}`,
-                to: `${week[6].slice(8)}/${week[6].slice(5, 7)}`,
+                from: formatDayMonthNumeric(
+                  `${week[0]}T00:00:00+07:00`,
+                  locale,
+                ),
+                to: formatDayMonthNumeric(`${week[6]}T00:00:00+07:00`, locale),
               })}
             </span>
             <div className="flex gap-1">

@@ -4,7 +4,7 @@ import { prepareSignedUpload } from "@/lib/media/signed-upload";
 
 import type { PaymentStatus, Role } from "@prisma/client";
 import { Banknote, Loader2, Upload, Wallet } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -81,6 +81,7 @@ export function LocalPaymentsContent({
   bankTransferEnabled: boolean;
 }) {
   const t = useTranslations("dashboardSettings.billing");
+  const locale = useLocale();
   const roleT = useTranslations("role");
 
   const [interval, setInterval] = useState<"month" | "year">("month");
@@ -220,7 +221,7 @@ export function LocalPaymentsContent({
                 promised something that does not happen — and it was shown
                 next to "Đã hết hạn" too. */}
             {t(roles[0].active ? "validUntil" : "expiredOn", {
-              date: formatDate(roles[0].subscription.currentPeriodEnd),
+              date: formatDate(roles[0].subscription.currentPeriodEnd, locale),
             })}
           </p>
         ) : null}

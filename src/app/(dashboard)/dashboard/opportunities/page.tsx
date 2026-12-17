@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   WalletCards,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -37,6 +37,7 @@ export default async function OpportunitiesPage({
   const t = await getTranslations("dashboardCore.opportunities");
   const roleT = await getTranslations("role");
   const categoryT = await getTranslations("profileCategory");
+  const locale = await getLocale();
 
   const session = await auth();
   if (!session?.user) {
@@ -185,7 +186,7 @@ export default async function OpportunitiesPage({
                       {request.isDateFlexible
                         ? t("flexible")
                         : request.shootDate
-                          ? formatDate(request.shootDate)
+                          ? formatDate(request.shootDate, locale)
                           : "—"}
                     </span>
                     <span className="ml-auto text-text-tertiary">

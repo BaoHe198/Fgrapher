@@ -1,7 +1,7 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
@@ -13,6 +13,7 @@ import {
   type ConversationSummary,
 } from "@/components/messaging/conversation-list";
 import { MessagesSkeleton } from "@/components/messaging/messages-skeleton";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function MessagesClient({
@@ -21,6 +22,7 @@ export function MessagesClient({
   initialConversations: ConversationSummary[];
 }) {
   const t = useTranslations("dashboardCore.messages");
+  const locale = useLocale();
   const { data: session } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -58,7 +60,7 @@ export function MessagesClient({
   const consultPackage = (searchParams.get("pkg") ?? "").slice(0, 120);
   const consultDayRaw = searchParams.get("day") ?? "";
   const consultDay = /^\d{4}-\d{2}-\d{2}$/.test(consultDayRaw)
-    ? consultDayRaw.split("-").reverse().join("/")
+    ? formatDate(`${consultDayRaw}T00:00:00+07:00`, locale)
     : "";
   const rentalDraft = productId
     ? rentFrom && rentDays > 0

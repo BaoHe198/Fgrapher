@@ -2,7 +2,7 @@
 
 import type { Report, ReportStatus } from "@prisma/client";
 import { Flag } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { startTransition, useEffect, useRef, useState } from "react";
@@ -54,6 +54,7 @@ export function AdminReportsClient({
   initialReports: ReportRow[];
 }) {
   const t = useTranslations("accountFlows.admin.reports");
+  const locale = useLocale();
   const router = useRouter();
   const reasonT = useTranslations("sharedComponents.reportModal.reasons");
   const TAB_LABELS: Record<ReportStatus | "ALL", string> = {
@@ -164,7 +165,7 @@ export function AdminReportsClient({
                   </span>
                 </div>
                 <span className="text-body-sm text-text-tertiary">
-                  {formatDate(report.createdAt)}
+                  {formatDate(report.createdAt, locale)}
                 </span>
               </div>
               <p className="text-body-sm text-text-secondary">
