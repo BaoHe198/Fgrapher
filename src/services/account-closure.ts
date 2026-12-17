@@ -1,8 +1,13 @@
 import { db } from "@/lib/db";
+import { CANCELLABLE_ORDER_STATUSES } from "@/lib/order-status";
 import { vietnamDateStart } from "@/lib/vietnam/date";
 import { transitionBooking } from "@/services/bookings";
+import { updateOrderStatus } from "@/services/orders";
 import { withdrawOffer } from "@/services/request-offers";
 import { cancelServiceRequest } from "@/services/service-requests";
+
+// Shown to the other party on each booking and order this closes.
+const CLOSURE_NOTE = "Tài khoản đã được xóa theo yêu cầu của chủ tài khoản.";
 
 /**
  * Everything an account still has in motion with OTHER people, closed the
@@ -18,7 +23,8 @@ import { cancelServiceRequest } from "@/services/service-requests";
  *
  * Each item goes through the function that already owns that change, so its
  * rules and its notifications to the other party apply unchanged:
- * transitionBooking() remains the only writer of Booking.status.
+ * transitionBooking() remains the only writer of Booking.status, and
+ * updateOrderStatus() the only writer of a Chợ F order's.
  *
  * Runs BEFORE the anonymising transaction on purpose: the people being told
  * should read who cancelled, not "Người dùng đã xóa". One failure does not
@@ -56,7 +62,7 @@ export async function windDownAccount(userId: string) {
         bookingId: booking.id,
         toStatus: "CANCELLED",
         actorId: userId,
-        note: "Tài khoản đã được xóa theo yêu cầu của chủ tài khoản.",
+        note: CLOSURE_NOTE,
       }),
     );
   }
@@ -86,6 +92,30 @@ export async function windDownAccount(userId: string) {
     await attempt("offer", offer.id, () => withdrawOffer(offer.id, userId));
   }
 
+  // Chợ F orders still in flight, on either side: what this account bought
+  // and what it sold. Left alone they waited on a buyer or a shop that no
+  // longer exists — the stock stayed taken and the other party was never
+  // told. Only statuses the order state machine lets go to CANCELLED; an
+  // order that was delivered, collected or returned is history and stays.
+  // updateOrderStatus restocks the items and tells the other party.
+  const orders = await db.order.findMany({
+    where: {
+      OR: [{ customerId: userId }, { shopId: userId }],
+      status: { in: CANCELLABLE_ORDER_STATUSES },
+    },
+    select: { id: true },
+  });
+  for (const order of orders) {
+    await attempt("order", order.id, () =>
+      updateOrderStatus({
+        orderId: order.id,
+        userId,
+        status: "CANCELLED",
+        cancelReason: CLOSURE_NOTE,
+      }),
+    );
+  }
+
   if (failures.length > 0) {
     console.error("[Account deletion] Some activity could not be closed", {
       userId,
@@ -97,6 +127,7 @@ export async function windDownAccount(userId: string) {
     bookings: bookings.length,
     requests: requests.length,
     offers: offers.length,
+    orders: orders.length,
     failed: failures.length,
   };
 }

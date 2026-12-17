@@ -28,6 +28,19 @@ describe("account deletion", () => {
     assert.doesNotMatch(closure, /db\.booking\.update/);
   });
 
+  it("cancels the Chợ F orders still in flight, bought or sold", () => {
+    assert.match(
+      closure,
+      /OR: \[\{ customerId: userId \}, \{ shopId: userId \}\]/,
+    );
+    assert.match(closure, /status: \{ in: CANCELLABLE_ORDER_STATUSES \}/);
+    // Through updateOrderStatus, which restocks and tells the other party;
+    // Order.status must not gain a second writer here either.
+    assert.match(closure, /updateOrderStatus\(\{/);
+    assert.match(closure, /status: "CANCELLED",\s*cancelReason: CLOSURE_NOTE/);
+    assert.doesNotMatch(closure, /db\.order\.update/);
+  });
+
   it("winds activity down before the account loses its name", () => {
     assert.ok(
       deletionBody.indexOf("windDownAccount(userId)") <

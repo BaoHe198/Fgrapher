@@ -26,6 +26,15 @@ export const VALID_ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   RETURNED: [],
 };
 
+/**
+ * Orders that can still be called off: every status the table above lets go
+ * to CANCELLED. Derived rather than listed, so it cannot drift from the
+ * table — a delivered, collected or returned order is never in it.
+ */
+export const CANCELLABLE_ORDER_STATUSES: OrderStatus[] = (
+  Object.keys(VALID_ORDER_TRANSITIONS) as OrderStatus[]
+).filter((status) => VALID_ORDER_TRANSITIONS[status].includes("CANCELLED"));
+
 /** Statuses that only mean anything once the order contains a rental item. */
 const RENTAL_ONLY_STATUSES: OrderStatus[] = [
   "PICKED_UP",
