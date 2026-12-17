@@ -834,7 +834,6 @@
       "month": "{month}/{year}",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
-      "day": "{date}",
       "weekday": {
         "mon": "Mo",
         "tue": "Tu",

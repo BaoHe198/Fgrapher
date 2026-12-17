@@ -834,7 +834,6 @@
       "month": "Tháng {month}/{year}",
       "previousMonth": "Tháng trước",
       "nextMonth": "Tháng sau",
-      "day": "Ngày {date}",
       "weekday": {
         "mon": "T2",
         "tue": "T3",

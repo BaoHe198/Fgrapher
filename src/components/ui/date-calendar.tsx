@@ -4,13 +4,13 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
+import { useDayGridFocus } from "@/hooks/use-day-grid-focus";
 import {
   clampDay,
   monthGrid,
   monthStart,
-  shiftDay,
+  moveDayByKey,
   shiftMonth,
-  weekdayIndex,
   withMonth,
 } from "@/lib/calendar-grid";
 import { cn } from "@/lib/utils";
@@ -71,12 +71,7 @@ export function DateCalendar({
   // Focus follows the roving day after a keypress, a view change and the
   // popup opening (the effect's first run), not after the arrow buttons:
   // someone pressing "next month" twice keeps their place on the button.
-  const gridRef = React.useRef<HTMLDivElement>(null);
-  const [focusRequest, setFocusRequest] = React.useState(0);
-  const requestFocus = () => setFocusRequest((n) => n + 1);
-  React.useEffect(() => {
-    gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
-  }, [focusRequest]);
+  const { gridRef, requestFocus } = useDayGridFocus(true);
 
   const inRange = (key: string) => (!min || key >= min) && (!max || key <= max);
   const minMonth = min ? monthStart(min) : undefined;
@@ -94,28 +89,10 @@ export function DateCalendar({
   };
 
   const onDayKey = (event: React.KeyboardEvent) => {
-    const moves: Record<string, () => string> = {
-      ArrowLeft: () => shiftDay(focused, -1),
-      ArrowRight: () => shiftDay(focused, 1),
-      ArrowUp: () => shiftDay(focused, -7),
-      ArrowDown: () => shiftDay(focused, 7),
-      Home: () => shiftDay(focused, -weekdayIndex(focused)),
-      End: () => shiftDay(focused, 6 - weekdayIndex(focused)),
-      PageUp: () =>
-        withMonth(
-          focused,
-          ...yearMonth(shiftMonth(month, event.shiftKey ? -12 : -1)),
-        ),
-      PageDown: () =>
-        withMonth(
-          focused,
-          ...yearMonth(shiftMonth(month, event.shiftKey ? 12 : 1)),
-        ),
-    };
-    const move = moves[event.key];
-    if (!move) return;
+    const target = moveDayByKey(focused, event.key, event.shiftKey);
+    if (!target) return;
     event.preventDefault();
-    go(move());
+    go(target);
   };
 
   const showMonth = (offset: number) =>
