@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
 import { useDayGridFocus } from "@/hooks/use-day-grid-focus";
@@ -13,6 +13,7 @@ import {
   shiftMonth,
   withMonth,
 } from "@/lib/calendar-grid";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { vietnamDateKey } from "@/lib/vietnam/date";
 
@@ -59,6 +60,7 @@ export function DateCalendar({
   className,
 }: DateCalendarProps) {
   const t = useTranslations("uiKit.dateField");
+  const locale = useLocale();
   const today = vietnamDateKey();
   const [focused, setFocused] = React.useState(() =>
     clampDay(value || today, min, max),
@@ -349,7 +351,7 @@ export function DateCalendar({
               aria-pressed={chosen}
               aria-current={isToday ? "date" : undefined}
               aria-label={t("day", {
-                date: `${key.slice(8, 10)}/${key.slice(5, 7)}/${key.slice(0, 4)}`,
+                date: formatDate(`${key}T00:00:00+07:00`, locale),
               })}
               onClick={() => onChange(key)}
               onFocus={() => setFocused(key)}

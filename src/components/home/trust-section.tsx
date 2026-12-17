@@ -1,5 +1,5 @@
 import { BadgeCheck, Star } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { RiseOnView } from "@/components/ui/rise-on-view";
 import { formatDate } from "@/lib/format";
@@ -15,6 +15,7 @@ export async function TrustSection({
   review: HomeReviewQuote | null;
 }) {
   const t = await getTranslations("home.trust");
+  const locale = await getLocale();
   const items = [
     {
       key: "verified",
@@ -55,7 +56,7 @@ export async function TrustSection({
             {review && review.reviewerName
               ? t("reviewMeta", {
                   name: review.reviewerName,
-                  date: formatDate(review.createdAt),
+                  date: formatDate(review.createdAt, locale),
                 })
               : t("reviewFallback")}
           </span>

@@ -13,7 +13,7 @@ import {
   MessageCircle,
   Star,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -125,6 +125,7 @@ export function RequestDetail({
   request: RequestView;
 }) {
   const t = useTranslations("dashboardCore.serviceRequests.detail");
+  const locale = useLocale();
   const statusT = useTranslations("dashboardCore.serviceRequests.status");
   const tService = useTranslations("publicPages.requestsF.service");
   const categoryT = useTranslations("profileCategory");
@@ -244,14 +245,14 @@ export function RequestDetail({
 
   const when = request.isDateFlexible
     ? [
-        request.shootDate ? formatDate(request.shootDate) : null,
+        request.shootDate ? formatDate(request.shootDate, locale) : null,
         request.dateRangeStart || request.dateRangeEnd
           ? t("flexibleRange", {
               start: request.dateRangeStart
-                ? formatDate(request.dateRangeStart)
+                ? formatDate(request.dateRangeStart, locale)
                 : "—",
               end: request.dateRangeEnd
-                ? formatDate(request.dateRangeEnd)
+                ? formatDate(request.dateRangeEnd, locale)
                 : "—",
             })
           : t("flexibleNoRange"),
@@ -259,7 +260,7 @@ export function RequestDetail({
         .filter(Boolean)
         .join("\n")
     : request.shootDate
-      ? formatDate(request.shootDate)
+      ? formatDate(request.shootDate, locale)
       : undefined;
 
   const priceLine = (offer: OfferView) => (
@@ -388,7 +389,10 @@ export function RequestDetail({
                             <span className="text-body-sm text-text-secondary">
                               {offer.proposedDate
                                 ? t("proposedDate", {
-                                    date: formatDate(offer.proposedDate),
+                                    date: formatDate(
+                                      offer.proposedDate,
+                                      locale,
+                                    ),
                                   })
                                 : t("proposedDateNone")}
                             </span>
@@ -440,7 +444,7 @@ export function RequestDetail({
                               {ratingLine(offer)}
                               <span className="text-body-sm text-text-tertiary">
                                 {t("sentOn", {
-                                  date: formatDate(offer.createdAt),
+                                  date: formatDate(offer.createdAt, locale),
                                 })}
                               </span>
                             </span>
@@ -672,7 +676,7 @@ export function RequestDetail({
                       "date",
                       (o: OfferView) =>
                         o.proposedDate
-                          ? formatDate(o.proposedDate)
+                          ? formatDate(o.proposedDate, locale)
                           : t("proposedDateNone"),
                     ],
                     ["rating", (o: OfferView) => ratingLine(o)],

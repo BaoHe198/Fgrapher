@@ -9,7 +9,7 @@ import type {
   User,
 } from "@prisma/client";
 import { ArrowLeft, Loader2, Star } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useParams } from "next/navigation";
@@ -68,6 +68,7 @@ const STEPS: OrderStatus[] = ["PENDING", "CONFIRMED", "SHIPPED", "DELIVERED"];
 
 export function OrderDetailContent() {
   const t = useTranslations("dashboardCore.orderDetail");
+  const locale = useLocale();
   const params = useParams<{ id: string }>();
   const { data: session } = useSession();
   const [order, setOrder] = useState<OrderDetail | null>(null);
@@ -232,8 +233,11 @@ export function OrderDetailContent() {
                   {item.type === "RENT" ? (
                     <span className="text-body-sm text-text-secondary">
                       {t("rentalLabel")}{" "}
-                      {item.rentalStart ? formatDate(item.rentalStart) : ""} –{" "}
-                      {item.rentalEnd ? formatDate(item.rentalEnd) : ""}
+                      {item.rentalStart
+                        ? formatDate(item.rentalStart, locale)
+                        : ""}{" "}
+                      –{" "}
+                      {item.rentalEnd ? formatDate(item.rentalEnd, locale) : ""}
                       {item.depositAmount
                         ? ` · ${t("depositLabel", { amount: formatCurrency(item.depositAmount, order.currency), status: item.depositStatus ?? "HELD" })}`
                         : ""}

@@ -7,7 +7,7 @@ import {
   Map as MapIcon,
   Pencil,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -59,7 +59,7 @@ export default async function AdminPlacePage({
   const found = await getPlaceForAdmin(id);
   if (!found) notFound();
   const { place, nearby, reports, href } = found;
-  const [provinces, t, placesT, detailT, categoryT, reasonT] =
+  const [provinces, t, placesT, detailT, categoryT, reasonT, locale] =
     await Promise.all([
       listProvinces(),
       getTranslations("places.admin"),
@@ -67,6 +67,7 @@ export default async function AdminPlacePage({
       getTranslations("places.detail"),
       getTranslations("profileCategory"),
       getTranslations("sharedComponents.reportModal.reasons"),
+      getLocale(),
     ]);
   const dash = <span className="text-text-tertiary">—</span>;
   const facts: [string, React.ReactNode][] = [
@@ -138,7 +139,7 @@ export default async function AdminPlacePage({
           {proposer
             ? t("submittedBy", { name: proposer })
             : t("submittedByUnknown")}{" "}
-          · {formatDateTime(place.createdAt)} ·{" "}
+          · {formatDateTime(place.createdAt, locale)} ·{" "}
           {t("albums", { count: place._count.albums })}
         </p>
         {place.reviewStatus === "REJECTED" && place.moderationNote ? (
@@ -182,7 +183,7 @@ export default async function AdminPlacePage({
                         : report.reason}
                       <span className="font-normal text-text-tertiary">
                         {" · "}
-                        {formatDateTime(report.createdAt)}
+                        {formatDateTime(report.createdAt, locale)}
                       </span>
                     </span>
                     {report.description ? (
@@ -319,7 +320,9 @@ export default async function AdminPlacePage({
             </h2>
             <p className="text-body-sm text-text-secondary">
               {place.lastVerifiedAt
-                ? t("lastVerified", { date: formatDate(place.lastVerifiedAt) })
+                ? t("lastVerified", {
+                    date: formatDate(place.lastVerifiedAt, locale),
+                  })
                 : t("neverVerified")}
             </p>
             <PlaceStatusPanel

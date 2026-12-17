@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
@@ -50,6 +50,7 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
   if (!found) notFound();
   const { user, profile, album, photos, bookingHref } = found;
   const categoryT = await getTranslations("profileCategory");
+  const locale = await getLocale();
 
   return (
     <AlbumEssay
@@ -59,7 +60,7 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
         description: album.description,
         meta: [
           formatAdministrativeLocation(profile) || null,
-          album.shootDate ? formatDate(album.shootDate) : null,
+          album.shootDate ? formatDate(album.shootDate, locale) : null,
           album.category ? categoryT(album.category) : null,
         ].filter((part): part is string => Boolean(part)),
         style: album.category ? categoryT(album.category) : null,

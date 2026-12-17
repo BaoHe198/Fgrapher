@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { auth } from "@/lib/auth";
 import { PROVIDER_ROLES } from "@/lib/constants";
@@ -53,11 +53,12 @@ export default async function RequestsPage() {
     session?.user ? listCustomerRequests(session.user.id) : Promise.resolve([]),
   ]);
   const statusT = await getTranslations("dashboardCore.serviceRequests.detail");
+  const locale = await getLocale();
 
   const exampleDate = exampleShootDate();
   const example = {
     need: t("example.need"),
-    when: `${formatDate(exampleDate)}\n${t("example.flex")}`,
+    when: `${formatDate(exampleDate, locale)}\n${t("example.flex")}`,
     where: provinces[0]?.name ?? "",
     style: t("example.style"),
     budget: formatBudgetRange(5_000_000, 10_000_000) ?? "",
@@ -104,7 +105,7 @@ export default async function RequestsPage() {
             status: request.status,
             isDraft: request.isDraft,
             when: request.shootDate
-              ? formatDate(request.shootDate)
+              ? formatDate(request.shootDate, locale)
               : request.isDateFlexible
                 ? statusT("flexibleNoRange")
                 : "",

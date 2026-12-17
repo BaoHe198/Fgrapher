@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
@@ -77,6 +77,7 @@ export default async function PlacePage({ params }: PageProps) {
     listPublicPlaces({ provinceCode: place.provinceCode, limit: 4 }),
   ]);
   const otherPlaces = others.data.filter((p) => p.id !== place.id).slice(0, 3);
+  const locale = await getLocale();
   const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
   const area = [place.wardName, place.provinceName].filter(Boolean).join(", ");
   const months = monthsLabel(place.bestMonths, placesT);
@@ -308,8 +309,12 @@ export default async function PlacePage({ params }: PageProps) {
             ) : null}
             <p className="text-body-sm text-text-tertiary">
               {place.lastVerifiedAt
-                ? t("verifiedAt", { date: formatDate(place.lastVerifiedAt) })
-                : t("updatedAt", { date: formatDate(place.updatedAt) })}{" "}
+                ? t("verifiedAt", {
+                    date: formatDate(place.lastVerifiedAt, locale),
+                  })
+                : t("updatedAt", {
+                    date: formatDate(place.updatedAt, locale),
+                  })}{" "}
               {t("factsNote")}
             </p>
             <div>

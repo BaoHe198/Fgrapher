@@ -11,7 +11,7 @@ import {
   User,
   Wallet,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -55,6 +55,7 @@ export function ItemSheet({
   onChanged,
 }: ItemSheetProps) {
   const t = useTranslations("dashboardCore.calendar.v2");
+  const locale = useLocale();
   const tSheet = useTranslations("dashboardCore.calendar.v2.itemSheet");
   const [note, setNote] = useState(item.privateNote ?? "");
   const [saving, setSaving] = useState(false);
@@ -100,7 +101,7 @@ export function ItemSheet({
       open
       onOpenChange={onOpenChange}
       title={title}
-      description={`${formatDateLong(item.dateKey)}${
+      description={`${formatDateLong(item.dateKey, locale)}${
         timeRangeLabel(item) ? ` · ${timeRangeLabel(item)}` : ""
       }`}
       footer={

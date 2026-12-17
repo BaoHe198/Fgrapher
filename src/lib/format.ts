@@ -234,6 +234,29 @@ export function formatDayMonth(
   }).format(toDate(value));
 }
 
+// "13/09" (vi) / "13 Sep" (en) — the shortest day+month, for a chip or a
+// one-line summary where the year is obvious (the search bar's date, the
+// map's "searched for" line, a request's expiry). Several screens used to cut
+// formatDate()'s first five characters, which in English would have left
+// "13 Se". Vietnamese stays the digits it always was.
+export function formatDayMonthNumeric(
+  value: Date | string | number,
+  locale: DateLocale = "vi",
+) {
+  if (isEnglish(locale)) return formatDayMonth(value, locale);
+  return formatDate(value, locale).slice(0, 5);
+}
+
+// Monday-first column headers for a weekly grid: T2..T7, CN (vi) /
+// Mon..Sun (en). Built from the same Sunday-first labels formatWeekdayShort
+// uses, so a grid header and the day cells under it never disagree.
+const WEEKDAY_HEADERS_VI = [...WEEKDAY_SHORT_VI.slice(1), WEEKDAY_SHORT_VI[0]];
+const WEEKDAY_HEADERS_EN = [...WEEKDAY_EN_ORDER.slice(1), WEEKDAY_EN_ORDER[0]];
+
+export function weekdayHeaders(locale: DateLocale = "vi"): readonly string[] {
+  return isEnglish(locale) ? WEEKDAY_HEADERS_EN : WEEKDAY_HEADERS_VI;
+}
+
 // "CN, 13 thg 9" (vi) / "Sun, 13 Sep" (en) — compact weekday+day+month, no
 // year (list-row labels).
 export function formatWeekdayDayMonth(

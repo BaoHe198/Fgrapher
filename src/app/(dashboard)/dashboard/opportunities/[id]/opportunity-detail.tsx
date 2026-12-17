@@ -14,7 +14,7 @@ import {
   MapPin,
   WalletCards,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -70,6 +70,7 @@ export function OpportunityDetail({
   myOffer: OfferView | null;
 }) {
   const t = useTranslations("dashboardCore.opportunities.detail");
+  const locale = useLocale();
   const categoryT = useTranslations("profileCategory");
 
   const [offer, setOffer] = useState(myOffer);
@@ -191,15 +192,15 @@ export function OpportunityDetail({
                   ? request.dateRangeStart || request.dateRangeEnd
                     ? t("flexibleRange", {
                         start: request.dateRangeStart
-                          ? formatDate(request.dateRangeStart)
+                          ? formatDate(request.dateRangeStart, locale)
                           : "—",
                         end: request.dateRangeEnd
-                          ? formatDate(request.dateRangeEnd)
+                          ? formatDate(request.dateRangeEnd, locale)
                           : "—",
                       })
                     : t("flexibleNoRange")
                   : request.shootDate
-                    ? formatDate(request.shootDate)
+                    ? formatDate(request.shootDate, locale)
                     : "—"}
               </p>
             </div>

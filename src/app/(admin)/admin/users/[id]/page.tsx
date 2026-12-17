@@ -9,7 +9,7 @@ import type {
   UserRole,
 } from "@prisma/client";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { startTransition, useEffect, useState } from "react";
@@ -63,6 +63,7 @@ const SUB_STATUS_VARIANT: Record<
 
 export default function AdminUserDetailPage() {
   const t = useTranslations("accountFlows.admin.userDetail");
+  const locale = useLocale();
   const roleT = useTranslations("role");
   const params = useParams<{ id: string }>();
   const [user, setUser] = useState<UserDetail | null>(null);
@@ -230,7 +231,7 @@ export default function AdminUserDetailPage() {
                 [t("fields.email"), user.email],
                 [t("fields.username"), user.username ?? "—"],
                 [t("fields.location"), user.location ?? "—"],
-                [t("fields.joined"), formatDate(user.createdAt)],
+                [t("fields.joined"), formatDate(user.createdAt, locale)],
               ].map(([label, value]) => (
                 <div
                   key={label}
@@ -383,7 +384,10 @@ export default function AdminUserDetailPage() {
                       <span className="text-body-sm text-text-tertiary">
                         {t("manualPlan.until", {
                           plan: ur.subscription.plan ?? "",
-                          date: formatDate(ur.subscription.currentPeriodEnd),
+                          date: formatDate(
+                            ur.subscription.currentPeriodEnd,
+                            locale,
+                          ),
                         })}
                       </span>
                     ) : null}

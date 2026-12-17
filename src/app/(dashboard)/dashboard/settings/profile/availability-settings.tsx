@@ -2,7 +2,7 @@
 
 import { CalendarClock, Loader2, X } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,7 @@ export function AvailabilitySettings({
   onSaved?: () => void;
 } = {}) {
   const t = useTranslations("dashboardSettings.profile.availability");
+  const locale = useLocale();
   const [schedule, setSchedule] = useState<DaySchedule[]>(DEFAULT_SCHEDULE);
   const [blockedDates, setBlockedDates] = useState<BlockedDate[]>([]);
   const [newBlockedDate, setNewBlockedDate] = useState("");
@@ -299,7 +300,7 @@ export function AvailabilitySettings({
                 key={d.id}
                 className="flex items-center gap-1.5 rounded-full bg-bg-sunken px-3 py-1.5 text-body-sm text-text-primary"
               >
-                {formatDate(d.date)}
+                {formatDate(d.date, locale)}
                 <button
                   type="button"
                   onClick={() => removeBlockedDate(d.id)}

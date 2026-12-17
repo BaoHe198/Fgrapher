@@ -232,7 +232,7 @@ export default async function BrowsePage({ searchParams }: BrowsePageProps) {
     : undefined;
   const shootWindow = sanitizeShootWindow(params.date, params.from, params.to);
   const shootDateLabel = shootWindow.date
-    ? formatDate(`${shootWindow.date}T00:00:00+07:00`)
+    ? formatDate(`${shootWindow.date}T00:00:00+07:00`, locale)
     : undefined;
 
   // The chips above the results: one per active filter, each removable on

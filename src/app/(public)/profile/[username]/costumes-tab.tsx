@@ -1,7 +1,7 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
+import { formatDate } from "@/lib/format";
 import { cn, formatCurrency } from "@/lib/utils";
 import { vietnamDateKey } from "@/lib/vietnam/date";
 
@@ -46,6 +47,7 @@ export function CostumesTab({
   isOwnProfile: boolean;
 }) {
   const t = useTranslations("publicPages.profile.costumesTab");
+  const locale = useLocale();
   const categoryT = useTranslations("profileCategory");
   const router = useRouter();
   // The outfit being asked about, and the dates the customer has in mind.
@@ -84,7 +86,7 @@ export function CostumesTab({
         .join(" · "),
     });
     if (withDates && from) {
-      params.set("rentFrom", from.split("-").reverse().join("/"));
+      params.set("rentFrom", formatDate(`${from}T00:00:00+07:00`, locale));
       params.set("rentDays", String(dayCount));
     }
     setAsking(null);

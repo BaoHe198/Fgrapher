@@ -2,7 +2,7 @@
 
 import { Camera, LocateFixed, Minus, Plus, Sunset, X } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   startTransition,
   useCallback,
@@ -25,7 +25,7 @@ import { Button } from "@/components/ui/button";
 import { FgImage } from "@/components/ui/fg-image";
 import { useIdleReady } from "@/hooks/use-idle-ready";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { formatDate, formatVND, vietnamDateKey } from "@/lib/format";
+import { formatDayMonthNumeric, formatVND, vietnamDateKey } from "@/lib/format";
 import { minutesToTime, sunTimes } from "@/lib/sun";
 import { cn } from "@/lib/utils";
 import type { FmapMarker, FmapProviderPreview } from "@/services/fmap";
@@ -232,6 +232,7 @@ export function FmapClient({
   const t = useTranslations("fmap");
   const placesT = useTranslations("places.fmap");
   const v2 = useTranslations("fmap.v2");
+  const locale = useLocale();
   const railT = useTranslations("publicPages.browse.v3.railRoles");
   // The page heading is the same name the site nav uses — "Bản đồ F" in
   // Vietnamese — rather than a hardcoded "Fmap" the nav never called it.
@@ -652,7 +653,7 @@ export function FmapClient({
   const contextText = searchedFor
     ? t("context", {
         date: searchedFor.dates
-          .map((day) => formatDate(`${day}T00:00:00.000Z`).slice(0, 5))
+          .map((day) => formatDayMonthNumeric(`${day}T00:00:00.000Z`, locale))
           .join(", "),
         start: searchedFor.start,
         end: searchedFor.end,
@@ -672,7 +673,10 @@ export function FmapClient({
     );
     if (!sun) return "";
     return t("golden", {
-      date: formatDate(`${searchedFor.dates[0]}T00:00:00.000Z`).slice(0, 5),
+      date: formatDayMonthNumeric(
+        `${searchedFor.dates[0]}T00:00:00.000Z`,
+        locale,
+      ),
       morningStart: minutesToTime(sun.sunrise - 20),
       morningEnd: minutesToTime(sun.sunrise + 20),
       eveningStart: minutesToTime(sun.sunset - 90),

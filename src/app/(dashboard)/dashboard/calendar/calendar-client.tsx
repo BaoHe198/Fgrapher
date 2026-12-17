@@ -241,7 +241,7 @@ export function CalendarClient({
           <ChevronLeft className="size-5" />
         </button>
         <span className="min-w-0 flex-1 text-center text-heading-sm text-text-primary first-letter:uppercase xl:flex-none xl:px-2">
-          {formatMonthYear(selected)}
+          {formatMonthYear(selected, locale)}
         </span>
         <button
           type="button"
@@ -369,7 +369,7 @@ export function CalendarClient({
               id="calendar-day-heading"
               className="text-heading-sm text-text-primary first-letter:uppercase"
             >
-              {formatDateLong(selected)}
+              {formatDateLong(selected, locale)}
             </h2>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm text-text-secondary">
               <span>{v2("jobCount", { count: dayJobs })}</span>

@@ -8,7 +8,7 @@ import {
   MessageCircle,
   X,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
@@ -38,7 +38,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { StepProgress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDate, formatDateLong } from "@/lib/format";
+import { formatDate, formatDateLong, formatTime } from "@/lib/format";
 import { isGoldenHourSlot, sunTimes } from "@/lib/sun";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { BookingWording } from "@/lib/constants/booking-wording";
@@ -173,13 +173,6 @@ const REVIEW = STEPS.length - 1;
 
 // "Lưu nháp & thoát" keeps a draft on this device for a week. The contact
 // phone is left out of what is stored: it is refilled from the account.
-const VN_CLOCK = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
 const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function emptyDraft(contactPhoneDefault: string): Draft {
@@ -274,6 +267,7 @@ export function BookingWizard({
   requesterCrewRole,
 }: BookingWizardProps) {
   const t = useTranslations("publicPages.booking");
+  const locale = useLocale();
   const know = useTranslations("profilePage.know");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -766,7 +760,7 @@ export function BookingWizard({
     OUTDOOR: t("stepDetails.locationOutdoor"),
   };
   const dateLabel = draft.date
-    ? formatDate(`${draft.date}T00:00:00+07:00`)
+    ? formatDate(`${draft.date}T00:00:00+07:00`, locale)
     : null;
   const summaryRows: BookingSummaryRow[] = [
     {
@@ -880,9 +874,11 @@ export function BookingWizard({
             {savedAt ? (
               <>
                 <span className="max-sm:hidden">
-                  {t("flow.savedAt", { time: VN_CLOCK.format(savedAt) })}
+                  {t("flow.savedAt", { time: formatTime(savedAt, locale) })}
                 </span>
-                <span className="sm:hidden">✓ {VN_CLOCK.format(savedAt)}</span>
+                <span className="sm:hidden">
+                  ✓ {formatTime(savedAt, locale)}
+                </span>
               </>
             ) : (
               t("flow.autosaves")
@@ -909,7 +905,7 @@ export function BookingWizard({
           <div className="mt-6 rounded-[var(--fg-radius-md)] border border-border-subtle bg-bg-sunken px-4 py-3 text-body-sm text-text-secondary">
             {fmapContext.date && fmapContext.start && fmapContext.end
               ? t("fmapContext.banner", {
-                  date: formatDate(`${fmapContext.date}T00:00:00.000Z`),
+                  date: formatDate(`${fmapContext.date}T00:00:00.000Z`, locale),
                   start: fmapContext.start,
                   end: fmapContext.end,
                 })
@@ -1070,7 +1066,7 @@ export function BookingWizard({
                   {draft.date ? (
                     <div className="flex items-center justify-between gap-3 rounded-[var(--fg-radius-md)] bg-bg-sunken px-4 py-3">
                       <span className="text-body-sm font-semibold! text-text-primary">
-                        {formatDateLong(`${draft.date}T00:00:00.000Z`)}
+                        {formatDateLong(`${draft.date}T00:00:00.000Z`, locale)}
                       </span>
                       <button
                         type="button"
@@ -1276,7 +1272,7 @@ export function BookingWizard({
                             // Full date and the customer's name: two jobs
                             // on one day read the same without them.
                             label: [
-                              `${formatDate(option.date)} ${option.startTime}`,
+                              `${formatDate(option.date, locale)} ${option.startTime}`,
                               option.customer?.name,
                               option.service?.name ??
                                 t("stepDetails.customRequestOption"),

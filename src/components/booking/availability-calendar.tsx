@@ -2,14 +2,15 @@
 
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { WEEKDAY_SHORT_LABELS_VI } from "@/lib/constants";
 import {
+  formatDate,
   formatDateLong,
   formatMonthYear,
   formatWeekdayShort,
+  weekdayHeaders,
 } from "@/lib/format";
 import { cn, mondayFirstColumn } from "@/lib/utils";
 import { vietnamDateKey } from "@/lib/vietnam/date";
@@ -63,6 +64,7 @@ export function AvailabilityCalendar({
   className,
 }: AvailabilityCalendarProps) {
   const t = useTranslations("uiKit.availabilityCalendar");
+  const locale = useLocale();
   const byDate = React.useMemo(
     () => new Map(days.map((day) => [day.date, day])),
     [days],
@@ -153,7 +155,7 @@ export function AvailabilityCalendar({
       {compact !== "week" ? (
         <div className="flex items-center justify-between">
           <span id={headingId} className="text-heading-sm text-text-primary">
-            {formatMonthYear(month)}
+            {formatMonthYear(month, locale)}
           </span>
           {onMonthChange ? (
             <div className="flex gap-1">
@@ -184,7 +186,7 @@ export function AvailabilityCalendar({
           aria-hidden
           className="grid grid-cols-7 gap-2 text-center text-meta tracking-[0.12em] text-text-tertiary uppercase"
         >
-          {WEEKDAY_SHORT_LABELS_VI.map((label) => (
+          {weekdayHeaders(locale).map((label) => (
             <span key={label}>{label}</span>
           ))}
         </div>
@@ -235,7 +237,7 @@ export function AvailabilityCalendar({
                       aria-current={isToday ? "date" : undefined}
                       aria-disabled={!selectable || undefined}
                       aria-label={[
-                        formatDateLong(`${date}T00:00:00+07:00`),
+                        formatDateLong(`${date}T00:00:00+07:00`, locale),
                         isToday ? t("today") : null,
                         isSelected ? t("selected") : statusLabel[status],
                       ]
@@ -247,7 +249,7 @@ export function AvailabilityCalendar({
                         onSelect(date);
                         setAnnounce(
                           t("announceSelected", {
-                            date: date.split("-").reverse().join("/"),
+                            date: formatDate(`${date}T00:00:00+07:00`, locale),
                           }),
                         );
                       }}
@@ -277,7 +279,7 @@ export function AvailabilityCalendar({
                               : "text-text-tertiary",
                           )}
                         >
-                          {formatWeekdayShort(date)}
+                          {formatWeekdayShort(date, locale)}
                         </span>
                       ) : null}
                       <span

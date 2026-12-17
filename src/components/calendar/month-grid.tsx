@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { type KeyboardEvent, useState } from "react";
 
 import { useDayGridFocus } from "@/hooks/use-day-grid-focus";
@@ -11,7 +12,7 @@ import {
   weekdayOf,
 } from "@/lib/calendar/agenda";
 import { moveDayByKey } from "@/lib/calendar-grid";
-import { WEEKDAY_SHORT_LABELS_VI } from "@/lib/constants";
+import { weekdayHeaders } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { KIND_DOT } from "./week-strip";
@@ -79,6 +80,7 @@ export function MonthGrid({
   describeDay,
   labels,
 }: MonthGridProps) {
+  const headers = weekdayHeaders(useLocale());
   const days: string[] = [];
   for (let day = from; day < to; day = addDays(day, 1)) days.push(day);
   const month = monthOf.slice(0, 7);
@@ -111,7 +113,7 @@ export function MonthGrid({
   return (
     <div className="rounded-[var(--fg-radius-xl)] border border-border-subtle bg-surface-card p-2 shadow-[0_6px_24px_-12px_hsl(264_40%_14%/0.18)]">
       <div className="grid grid-cols-7 pb-1">
-        {WEEKDAY_SHORT_LABELS_VI.map((label, index) => (
+        {headers.map((label, index) => (
           <div
             key={label}
             className={cn(

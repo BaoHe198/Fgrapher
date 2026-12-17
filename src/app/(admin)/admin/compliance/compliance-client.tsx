@@ -2,7 +2,7 @@
 
 import type { DataRequestStatus, DataRequestType } from "@prisma/client";
 import { Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -70,6 +70,7 @@ function DataRequestsPanel({
   initialRequests: DataRequestRow[];
 }) {
   const t = useTranslations("accountFlows.admin.compliance.dataRequests");
+  const locale = useLocale();
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
   const [requests, setRequests] = useState<DataRequestRow[]>(initialRequests);
@@ -218,7 +219,9 @@ function DataRequestsPanel({
                 </div>
                 <div className="flex flex-wrap gap-x-5 gap-y-1 text-body-sm text-text-secondary">
                   <span>
-                    {t("requested", { date: formatDate(r.requestedAt) })}
+                    {t("requested", {
+                      date: formatDate(r.requestedAt, locale),
+                    })}
                   </span>
                   {r.status === "PENDING" || r.status === "PROCESSING" ? (
                     <span
@@ -226,12 +229,14 @@ function DataRequestsPanel({
                         isOverdue ? "font-semibold text-danger" : undefined
                       }
                     >
-                      {t("deadline", { date: formatDate(deadline) })}
+                      {t("deadline", { date: formatDate(deadline, locale) })}
                       {isOverdue ? t("overdueSuffix") : ""}
                     </span>
                   ) : r.completedAt ? (
                     <span>
-                      {t("completed", { date: formatDate(r.completedAt) })}
+                      {t("completed", {
+                        date: formatDate(r.completedAt, locale),
+                      })}
                     </span>
                   ) : null}
                 </div>
@@ -286,6 +291,7 @@ function DataRequestsPanel({
 
 function AuditLogPanel() {
   const t = useTranslations("accountFlows.admin.compliance.auditLog");
+  const locale = useLocale();
   const [actorId, setActorId] = useState("");
   const [action, setAction] = useState("");
   const [from, setFrom] = useState("");
@@ -368,7 +374,7 @@ function AuditLogPanel() {
                   className="border-b border-border-subtle last:border-b-0"
                 >
                   <td className="px-5 py-3 text-text-secondary">
-                    {formatDateTime(log.createdAt)}
+                    {formatDateTime(log.createdAt, locale)}
                   </td>
                   <td className="px-3 py-3 text-text-secondary">
                     {log.actor?.name ??

@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, SlidersHorizontal } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { useSharedFilterParams } from "@/components/filters/filter-params-provider";
@@ -14,7 +14,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { formatDate } from "@/lib/format";
+import { formatDayMonthNumeric } from "@/lib/format";
 import { shortPlace } from "@/lib/location";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +43,7 @@ export function BrowseSearchBar({
   marketplaceEnabled: boolean;
 }) {
   const t = useTranslations("publicPages.browse.v3");
+  const locale = useLocale();
   const { params, reset } = useSharedFilterParams();
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -51,7 +52,7 @@ export function BrowseSearchBar({
   const date = params.get("date");
   const summaryPlace = province ? shortPlace(province.name) : t("anywhere");
   const summaryDate = date
-    ? formatDate(`${date}T00:00:00+07:00`).slice(0, 5)
+    ? formatDayMonthNumeric(`${date}T00:00:00+07:00`, locale)
     : t("anyDate");
 
   const filterButton = (compact: boolean) => (

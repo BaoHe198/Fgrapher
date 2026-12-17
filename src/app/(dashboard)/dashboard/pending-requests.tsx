@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDayMonthNumeric, formatTime } from "@/lib/format";
 import { cn, formatCurrency } from "@/lib/utils";
 
 interface PendingRequest {
@@ -23,19 +23,6 @@ interface PendingRequest {
 }
 
 const WINDOW_HOURS = 48;
-const VN_TIME = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-// en-GB for the separator: vi-VN writes a day and month without a year as
-// "25-11", next to "27/11/2026" on the same card (23/11/2026 walk-through).
-const VN_DAY = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  day: "2-digit",
-  month: "2-digit",
-});
 
 // Requests waiting on the provider (wave 2 dashboard): each with the hours
 // left of its 48-hour window and a bar that runs out with it, red in the
@@ -188,8 +175,10 @@ export function PendingRequests({
                 </span>
                 <span className="text-meta text-text-tertiary">
                   {t("deadline", {
-                    time: VN_TIME.format(new Date(request.expiresAt)),
-                    date: VN_DAY.format(new Date(request.expiresAt)),
+                    time: formatTime(request.expiresAt, locale),
+                    // "25/11", not vi-VN's own "25-11" next to "27/11/2026"
+                    // on the same card (23/11/2026 walk-through).
+                    date: formatDayMonthNumeric(request.expiresAt, locale),
                   })}
                 </span>
                 <span className="h-1 overflow-hidden rounded-full bg-bg-sunken">

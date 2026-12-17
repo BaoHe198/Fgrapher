@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,7 @@ export function BlockDayDialog({
   onChanged,
 }: BlockDayDialogProps) {
   const t = useTranslations("dashboardCore.calendar.blockDialog");
+  const locale = useLocale();
   const [mode, setMode] = useState<Mode>("DAY");
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("17:00");
@@ -107,7 +108,9 @@ export function BlockDayDialog({
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("title", { date: formatDate(date) })}</DialogTitle>
+          <DialogTitle>
+            {t("title", { date: formatDate(date, locale) })}
+          </DialogTitle>
         </DialogHeader>
 
         {existingBlock ? (
@@ -181,7 +184,11 @@ export function BlockDayDialog({
                 {/* The "from" end is the day the dialog was opened on and
                     can't be changed here — shown formatted, not as the raw
                     yyyy-MM-dd key it is in the payload. */}
-                <Input value={formatDate(date)} disabled className="w-40" />
+                <Input
+                  value={formatDate(date, locale)}
+                  disabled
+                  className="w-40"
+                />
                 <span className="text-text-tertiary">{t("dateRangeTo")}</span>
                 <DateField
                   value={toDate}

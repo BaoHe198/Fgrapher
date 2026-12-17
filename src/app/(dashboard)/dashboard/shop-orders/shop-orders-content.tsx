@@ -8,7 +8,7 @@ import type {
   User,
 } from "@prisma/client";
 import { Package } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { startTransition, useEffect, useState } from "react";
 
@@ -62,6 +62,7 @@ function partyName(
 
 export function ShopOrdersContent() {
   const t = useTranslations("dashboardCore.shopOrders");
+  const locale = useLocale();
   const TABS: { value: OrderStatus | "ALL"; label: string }[] = TAB_VALUES.map(
     (value) => ({ value, label: t(`tabs.${value}`) }),
   );
@@ -147,7 +148,7 @@ export function ShopOrdersContent() {
                       {formatCurrency(order.totalPrice, order.currency)}
                     </span>
                     <span className="text-body-sm text-text-tertiary">
-                      {formatDate(order.createdAt)}
+                      {formatDate(order.createdAt, locale)}
                     </span>
                   </div>
                   <Button
@@ -200,7 +201,7 @@ export function ShopOrdersContent() {
                     {formatCurrency(order.totalPrice, order.currency)}
                   </span>
                   <span className="text-text-secondary">
-                    {formatDate(order.createdAt)}
+                    {formatDate(order.createdAt, locale)}
                   </span>
                   <Badge variant={variant}>{t(`status.${order.status}`)}</Badge>
                   <Button
