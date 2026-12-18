@@ -265,6 +265,33 @@ export async function exportUserData(userId: string) {
     }),
   ]);
 
+  // Booking group chats (task 54, 18/12/2026): the groups this person is or
+  // was in, and what they wrote there. Only their own messages, so a
+  // member added "from now on" gets nothing from before they joined.
+  const groupChats = await db.conversationParticipant.findMany({
+    where: { userId, conversation: { kind: "BOOKING_GROUP" } },
+    select: {
+      joinedAt: true,
+      leftAt: true,
+      historyVisibleFrom: true,
+      conversation: {
+        select: {
+          bookingId: true,
+          messages: {
+            where: { senderId: userId, type: { in: ["text", "image"] } },
+            orderBy: { createdAt: "asc" },
+            select: {
+              content: true,
+              type: true,
+              mediaUrl: true,
+              createdAt: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
   return {
     exportedAt: new Date().toISOString(),
     user,
@@ -293,6 +320,11 @@ export async function exportUserData(userId: string) {
     bookingNotes,
     placesProposed,
     placePhotos,
+    groupChats: groupChats.map(({ conversation, ...membership }) => ({
+      bookingId: conversation.bookingId,
+      ...membership,
+      messagesSent: conversation.messages,
+    })),
   };
 }
 
@@ -387,6 +419,13 @@ export async function processDeletion(userId: string, requestId?: string) {
       where: { OR: [{ senderId: userId }, { receiverId: userId }] },
     }),
     db.conversationParticipant.deleteMany({ where: { userId } }),
+    // Booking group chats: the members this person added no longer point
+    // at them. Their own messages and memberships go with the two lines
+    // above, as in a one-to-one conversation.
+    db.conversationParticipant.updateMany({
+      where: { addedById: userId },
+      data: { addedById: null },
+    }),
     // Back-in-stock requests say what this person wanted to buy.
     db.stockAlert.deleteMany({ where: { userId } }),
     // The mood board says whose work this person liked.

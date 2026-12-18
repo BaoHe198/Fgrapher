@@ -51,3 +51,17 @@ export const blockUserSchema = z.object({
   userId: z.string().min(1),
   reason: z.string().max(300).optional(),
 });
+
+// Booking group chat (task 54): add one person, by exact email or — for the
+// customer — by picking a provider they booked. Exactly one of the two.
+// includeHistory: whether the new member reads the messages from before
+// they joined; the form's checkbox starts unticked.
+export const addGroupMemberSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().email().max(254).optional(),
+    userId: z.string().min(1).optional(),
+    includeHistory: z.boolean().default(false),
+  })
+  .refine((data) => Boolean(data.email) !== Boolean(data.userId), {
+    message: "Give an email or a provider, not both",
+  });

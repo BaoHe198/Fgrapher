@@ -593,6 +593,46 @@ hiện dùng polling, không dùng Socket.io/WebSocket. Hook dùng chung phải:
 Tin nhắn có thể chứa liên kết booking hoặc ngữ cảnh nghiệp vụ. API luôn kiểm tra
 người gọi có thuộc hội thoại.
 
+### Ai nhắn được cho ai (18/12/2026, việc 54)
+
+Quy tắc nằm trong `src/lib/messaging/rules.ts`, áp dụng ở server
+(`services/messaging.ts`) khi mở hội thoại mới và khi gửi tin:
+
+- Không ai mở hội thoại mới hoặc gửi tin mới cho tài khoản **bị khóa hoặc đã
+  xóa**. Admin được miễn khi là người gửi.
+- Hai tài khoản **chỉ là khách hàng** (không có vai trò nhà cung cấp/cửa hàng
+  nào đang bật, không phải admin) không nhắn riêng 1–1 được với nhau. Nhà cung
+  cấp/cửa hàng nhắn với bất kỳ ai như cũ.
+- Hội thoại cũ vẫn đọc được; ô soạn tin được thay bằng một dòng giải thích.
+- Thẻ lịch đặt do hệ thống gửi khi tạo yêu cầu không bị các quy tắc này chặn.
+
+### Nhóm trao đổi của lịch đặt
+
+Mỗi lịch đặt đã được nhận (CONFIRMED, COMPLETED, NO_SHOW, hoặc CANCELLED sau khi
+đã nhận) có thể có **một** nhóm trò chuyện, mở bằng nút "Nhóm trao đổi" trên
+trang chi tiết lịch đặt và tạo khi mở lần đầu (`services/booking-group-chat.ts`).
+Từ một lịch thuê ê-kíp, nút này mở nhóm của lịch đặt gốc.
+
+- Tự có trong nhóm: khách hàng, nhà cung cấp chính, và nhà cung cấp của các
+  lịch thuê ê-kíp đang CONFIRMED/COMPLETED. Được đồng bộ mỗi lần mở nhóm hoặc xem
+  thành viên; không ai bị tự động gỡ ra.
+- Khách hàng thêm được bạn bè bằng đúng email (cách duy nhất để hai khách hàng
+  nói chuyện với nhau) và nhà cung cấp đã nhận một lịch đặt khác của mình. Nhà
+  cung cấp chính thêm được người khác bằng email (ví dụ trợ lý).
+- Người thêm chọn người mới có được xem tin nhắn cũ không (mặc định: chỉ từ lúc
+  được thêm) — lưu ở `ConversationParticipant.historyVisibleFrom` và áp dụng ở
+  danh sách tin, dòng xem trước, số chưa đọc và bản xuất dữ liệu.
+- Không thêm được: tài khoản bị khóa/đã xóa, người đã chặn hoặc bị chặn bởi
+  người thêm, người đã trong nhóm; tối đa 15 thành viên
+  (`GROUP_CHAT_MAX_MEMBERS`).
+- Khách hàng và nhà cung cấp chính mời được thành viên ra (trừ nhau, và trừ
+  ê-kíp khi lịch thuê còn CONFIRMED). Mọi người khác tự rời được. Thêm, mời ra,
+  rời nhóm hiện thành dòng hệ thống trong nhóm.
+- Thành viên chỉ thấy tên và ảnh đại diện của nhau, không thấy email hay số điện
+  thoại; số điện thoại/địa chỉ của khách không được đưa vào nhóm.
+- Chặn (BlockedUser) không làm im một nhóm: người bị làm phiền có thể rời nhóm
+  hoặc nhờ khách hàng/nhà cung cấp chính mời người kia ra.
+
 ## 11. Đánh giá
 
 Đánh giá gắn với booking đủ điều kiện, nhờ vậy giảm review giả. Hệ thống hỗ trợ:

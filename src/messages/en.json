@@ -1809,7 +1809,14 @@
       "loadFailed": "Failed to load conversations",
       "userIdRequired": "userId is required",
       "startFailed": "Failed to start conversation",
-      "unreadCountLoadFailed": "Failed to load unread count"
+      "unreadCountLoadFailed": "Failed to load unread count",
+      "groupOpenFailed": "Couldn't open the group chat, please try again",
+      "groupLoadFailed": "Couldn't load the group",
+      "memberInvalid": "Enter a valid email",
+      "memberAdded": "Added to the group",
+      "memberAddFailed": "Couldn't add the member, please try again",
+      "memberRemoved": "Group members updated",
+      "memberRemoveFailed": "Couldn't do that, please try again"
     },
     "dashboard": {
       "statsLoadFailed": "Failed to load stats"
@@ -1999,7 +2006,21 @@
       "roleNotHeld": "You don't hold this role",
       "alreadyVerified": "This role is already verified or under review",
       "documentsUnverified": "Uploaded documents could not be verified",
-      "unknown": "Couldn't complete that, please try again."
+      "unknown": "Couldn't complete that, please try again.",
+      "recipientUnavailable": "This account is suspended or no longer active, so it can't receive new messages.",
+      "customerToCustomer": "Two customer accounts can't message each other one to one. Talk together in a booking's group chat instead.",
+      "groupNotAvailable": "This booking hasn't been accepted yet, so it has no group chat.",
+      "notAGroup": "This is not a group chat.",
+      "groupAddNotAllowed": "Only the customer and the main provider can add members.",
+      "groupAddNotFound": "No account that can be added has this email.",
+      "groupAlreadyMember": "This person is already in the group.",
+      "groupAddBlocked": "This person can't be added to the group.",
+      "groupFull": "The group has reached its maximum size.",
+      "groupNotBooked": "You can only add providers who accepted a booking of yours.",
+      "groupRemoveNotAllowed": "You can't remove this person from the group.",
+      "groupCannotLeave": "The customer and the main provider can't leave the group.",
+      "groupCrewActive": "Hired crew stay in the group while their booking is active.",
+      "groupMemberNotFound": "This person is no longer in the group."
     },
     "reviews": {
       "invalidInput": "Invalid input",
@@ -2893,7 +2914,9 @@
         "cancel": "Cancel",
         "markCompleted": "Mark completed",
         "reportNoShow": "Report no-show",
-        "doneStatusNote": "This booking is {status} — no further action needed."
+        "doneStatusNote": "This booking is {status} — no further action needed.",
+        "groupChat": "Group chat",
+        "groupChatFailed": "Couldn't open the group chat, please try again."
       },
       "cancellationWarning": "Less than 24 hours until this booking — cancelling now may be subject to a fee once payments are enabled.",
       "dialogs": {
@@ -3105,7 +3128,8 @@
       "consultDraftPackage": "Hi, I just saw your page on Fgrapher and I'm interested in the “{pkg}” package. Could you tell me more?",
       "consultDraftDay": "Hi, I just saw your page on Fgrapher. Are you available on {day}?",
       "consultDraftPackageDay": "Hi, I just saw your page on Fgrapher and I'm interested in the “{pkg}” package on {day}. Are you available that day?",
-      "costumeDraftDates": "Hi, I'd like to rent “{costume}”{info, select, yes { ({detail})} other {}} from {from}, for {days, plural, one {# day} other {# days}}. Is it available?"
+      "costumeDraftDates": "Hi, I'd like to rent “{costume}”{info, select, yes { ({detail})} other {}} from {from}, for {days, plural, one {# day} other {# days}}. Is it available?",
+      "startFailed": "Couldn't open the conversation."
     },
     "shopOrders": {
       "title": "Shop orders",
@@ -4503,7 +4527,11 @@
       "message": {
         "title": "New message from {senderName}",
         "body": "{senderName}: {preview}",
-        "imagePreview": "Sent a photo"
+        "imagePreview": "Sent a photo",
+        "groupTitle": "{senderName} wrote in a group chat",
+        "groupAddedTitle": "{actorName} added you to a group chat",
+        "groupAddedBody": "The group chat for {serviceName}. Open it to read and join in.",
+        "groupFallbackName": "a booking"
       },
       "request": {
         "newMatch": {
@@ -6517,7 +6545,16 @@
       "blockedNotice": "You have blocked this person. Unblock to keep messaging.",
       "sendFailed": "Your message was not sent. Please try again.",
       "loadOlder": "Show earlier messages",
-      "loadOlderFailed": "Could not load earlier messages. Please try again."
+      "loadOlderFailed": "Could not load earlier messages. Please try again.",
+      "readOnlyCustomer": "Two customer accounts can't message each other one to one. You can still read this conversation.",
+      "readOnlyUnavailable": "This account is suspended or no longer active, so it can't receive new messages.",
+      "memberCount": "{count} members",
+      "systemAdded": "{actor} added {target} to the group",
+      "systemRemoved": "{actor} removed {target} from the group",
+      "systemLeft": "{actor} left the group",
+      "you": "You",
+      "youObject": "you",
+      "groupMembersMenu": "Group members"
     },
     "conversationList": {
       "title": "Messages",
@@ -6533,7 +6570,11 @@
       "minutesAgo": "{count}m",
       "hoursAgo": "{count}h",
       "daysAgo": "{count}d",
-      "yesterday": "Yesterday"
+      "yesterday": "Yesterday",
+      "groupTitle": "Group: {service} · {date}",
+      "groupTitleNoService": "Group chat · {date}",
+      "groupTitlePlain": "Group chat",
+      "sentSystem": "Group members changed"
     },
     "environmentBanner": {
       "staging": "STAGING",
@@ -6752,6 +6793,40 @@
       "cleared": "Recently viewed list cleared",
       "unnamed": "Fgrapher artist",
       "roleIn": "{role} in {place}"
+    },
+    "groupMembers": {
+      "title": "Group members",
+      "count": "{count}/{max} members",
+      "privacyNote": "Members only see each other's names and pictures, never emails or phone numbers.",
+      "roleCustomer": "Customer",
+      "roleProvider": "Main provider",
+      "roleCrew": "Crew",
+      "roleAdded": "Added",
+      "you": "You",
+      "unknown": "Member",
+      "remove": "Remove",
+      "leave": "Leave group",
+      "report": "Report",
+      "addTitle": "Add someone to the group",
+      "addHintCustomer": "Enter the exact email of a friend's or relative's Fgrapher account.",
+      "addHintProvider": "Enter the exact email of the Fgrapher account you want to add, for example your assistant.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "name@email.com",
+      "includeHistory": "Let them see earlier messages",
+      "includeHistoryHint": "If unticked, they only see messages from the moment they are added.",
+      "add": "Add",
+      "bookedTitle": "Providers you booked",
+      "bookedHint": "People who accepted another booking of yours.",
+      "full": "The group has {max} members, the maximum.",
+      "loadFailed": "Couldn't load the members.",
+      "retry": "Try again",
+      "added": "Added to the group.",
+      "removed": "Removed {name} from the group.",
+      "left": "You left the group.",
+      "actionFailed": "Couldn't do that, please try again.",
+      "confirmLeave": "Leave the group? You won't see its messages any more unless you are added again.",
+      "cancel": "Cancel",
+      "viewBooking": "View the booking"
     }
   },
   "serviceKind": {
