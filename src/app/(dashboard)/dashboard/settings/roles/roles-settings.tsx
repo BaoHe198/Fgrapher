@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/components/ui/toast";
-import { PAID_ROLES, SELLER_ROLES } from "@/lib/constants";
+import { PAID_ROLES, STOREFRONT_ROLES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface VerificationInfo {
@@ -126,7 +126,7 @@ export function RolesSettings({
     : PAID_ROLES.filter(
         (r) =>
           !currentRoles.includes(r) &&
-          (marketplaceEnabled || !SELLER_ROLES.includes(r)),
+          (marketplaceEnabled || !STOREFRONT_ROLES.includes(r)),
       );
   const verificationByRole = new Map(verifications.map((v) => [v.role, v]));
 
