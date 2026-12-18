@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
+import { KYC_SIGNED_URL_TTL_SECONDS } from "./kyc-link";
 
 cloudinary.config({
   cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
@@ -325,7 +326,6 @@ export async function deleteCloudinaryAsset(
 // ============================================================================
 
 const KYC_FOLDER_PREFIX = "fgrapher-kyc";
-const KYC_SIGNED_URL_TTL_SECONDS = 5 * 60;
 // ID photos/selfies only, never video. No `max_file_size` here either —
 // see the comment above ALLOWED_UPLOAD_FORMATS for why that's not a real
 // Cloudinary param. Size stays enforced by verification-form.tsx's own

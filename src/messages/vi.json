@@ -1238,7 +1238,8 @@
         "dateOfBirthLine": "Ngày sinh khai báo: {date} ({age} tuổi)",
         "dateOfBirthMissing": "Tài khoản này chưa khai ngày sinh.",
         "viewAllDocuments": "Xem các giấy tờ cạnh nhau",
-        "hideDocuments": "Ẩn giấy tờ"
+        "hideDocuments": "Ẩn giấy tờ",
+        "documentsAutoHide": "Giấy tờ tự ẩn sau {minutes} phút, khi liên kết xem hết hạn."
       },
       "roleChangeRequests": {
         "title": "Yêu cầu đổi vai trò",

@@ -5,7 +5,7 @@ import type { Role } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { ListSkeleton } from "@/components/ui/skeleton";
@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { KYC_REJECTION_REASONS } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { KYC_SIGNED_URL_TTL_SECONDS } from "@/lib/media/kyc-link";
 
 interface VerificationRow {
   id: string;
@@ -101,6 +102,28 @@ export default function AdminVerificationsPage() {
   const [documents, setDocuments] = useState<
     Record<string, { kind: ImageKind; label: string; url: string }[]>
   >({});
+  // Documents leave the screen on their own when their links expire, so an
+  // admin who walks away (or a shared computer) does not keep showing them.
+  // One timer per request; opening the documents again restarts it.
+  const hideTimers = useRef<Record<string, number>>({});
+
+  const hideDocuments = (rowId: string) => {
+    window.clearTimeout(hideTimers.current[rowId]);
+    delete hideTimers.current[rowId];
+    setDocuments((prev) => {
+      if (!prev[rowId]) return prev;
+      const next = { ...prev };
+      delete next[rowId];
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const timers = hideTimers.current;
+    return () => {
+      for (const id of Object.values(timers)) window.clearTimeout(id);
+    };
+  }, []);
 
   const load = () => {
     startTransition(() => setIsLoading(true));
@@ -160,6 +183,11 @@ export default function AdminVerificationsPage() {
       return;
     }
     setDocuments((prev) => ({ ...prev, [row.id]: loaded }));
+    window.clearTimeout(hideTimers.current[row.id]);
+    hideTimers.current[row.id] = window.setTimeout(
+      () => hideDocuments(row.id),
+      KYC_SIGNED_URL_TTL_SECONDS * 1000,
+    );
   };
 
   const review = async (id: string, action: "approve" | "reject") => {
@@ -288,13 +316,7 @@ export default function AdminVerificationsPage() {
                   <Button
                     size="sm"
                     variant="secondary"
-                    onClick={() =>
-                      setDocuments((prev) => {
-                        const next = { ...prev };
-                        delete next[row.id];
-                        return next;
-                      })
-                    }
+                    onClick={() => hideDocuments(row.id)}
                   >
                     <EyeOff className="size-4" />
                     {t("hideDocuments")}
@@ -332,6 +354,13 @@ export default function AdminVerificationsPage() {
                 ))}
               </div>
 
+              {documents[row.id] ? (
+                <p className="text-body-sm text-text-secondary">
+                  {t("documentsAutoHide", {
+                    minutes: KYC_SIGNED_URL_TTL_SECONDS / 60,
+                  })}
+                </p>
+              ) : null}
               {documents[row.id] ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {documents[row.id].map((doc) => (

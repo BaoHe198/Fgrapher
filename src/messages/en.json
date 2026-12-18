@@ -1238,7 +1238,8 @@
         "dateOfBirthLine": "Declared date of birth: {date} (age {age})",
         "dateOfBirthMissing": "This account has not given a date of birth.",
         "viewAllDocuments": "View the documents side by side",
-        "hideDocuments": "Hide documents"
+        "hideDocuments": "Hide documents",
+        "documentsAutoHide": "The documents hide themselves after {minutes} minutes, when their links expire."
       },
       "roleChangeRequests": {
         "title": "Role change requests",
