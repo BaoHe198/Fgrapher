@@ -2274,7 +2274,7 @@
         "budgetNotSet": "Not set",
         "flexibleRange": "Flexible: {start} — {end}",
         "flexibleNoRange": "Flexible — no specific window chosen",
-        "addressHiddenNote": "The detailed address only shows once the customer accepts your offer.",
+        "addressHiddenNote": "When the customer picks your offer, a booking is created for you to confirm. The customer's detailed address and phone number show once you accept that booking.",
         "yourOfferTitle": "Your offer",
         "sendOfferTitle": "Send an offer",
         "offerStatus": {
@@ -4309,7 +4309,7 @@
       },
       "requestOfferAccepted": {
         "heading": "Your offer was accepted",
-        "body": "The client chose your offer for request “{requestTitle}” ({requestCode}). Check the new booking to confirm the details.",
+        "body": "The client chose your offer for request “{requestTitle}” ({requestCode}). Open the new booking and press Accept to confirm it; the client's detailed address and phone number show after that.",
         "cta": "View booking",
         "subject": "Your offer was accepted — Fgrapher"
       },
@@ -4484,7 +4484,7 @@
         },
         "offerAccepted": {
           "title": "Your offer was accepted",
-          "message": "Request “{title}” ({code}) chose you — check the new booking."
+          "message": "Request “{title}” ({code}) chose you. Open the new booking and press Accept to confirm it; the detailed address shows after that."
         },
         "offerNotChosen": {
           "title": "The request chose another provider",

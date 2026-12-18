@@ -2274,7 +2274,7 @@
         "budgetNotSet": "Chưa đặt",
         "flexibleRange": "Linh hoạt: {start} — {end}",
         "flexibleNoRange": "Linh hoạt — chưa chọn khoảng ngày cụ thể",
-        "addressHiddenNote": "Địa chỉ chi tiết chỉ hiển thị sau khi khách chấp nhận đề nghị của bạn.",
+        "addressHiddenNote": "Khi khách chọn đề nghị của bạn, hệ thống tạo một lịch đặt chờ bạn xác nhận. Địa chỉ chi tiết và số điện thoại của khách hiện ra sau khi bạn bấm Chấp nhận lịch đặt đó.",
         "yourOfferTitle": "Đề nghị của bạn",
         "sendOfferTitle": "Gửi đề nghị",
         "offerStatus": {
@@ -4309,7 +4309,7 @@
       },
       "requestOfferAccepted": {
         "heading": "Đề nghị của bạn đã được chấp nhận",
-        "body": "Khách hàng đã chọn đề nghị của bạn cho yêu cầu “{requestTitle}” ({requestCode}). Kiểm tra lịch đặt mới để xác nhận chi tiết.",
+        "body": "Khách hàng đã chọn đề nghị của bạn cho yêu cầu “{requestTitle}” ({requestCode}). Mở lịch đặt mới và bấm Chấp nhận để xác nhận; địa chỉ chi tiết và số điện thoại của khách hiện ra sau đó.",
         "cta": "Xem lịch đặt",
         "subject": "Đề nghị của bạn đã được chấp nhận — Fgrapher"
       },
@@ -4484,7 +4484,7 @@
         },
         "offerAccepted": {
           "title": "Đề nghị của bạn đã được chấp nhận",
-          "message": "Yêu cầu “{title}” ({code}) đã chọn bạn — kiểm tra lịch đặt mới."
+          "message": "Yêu cầu “{title}” ({code}) đã chọn bạn. Mở lịch đặt mới và bấm Chấp nhận để xác nhận; địa chỉ chi tiết hiện ra sau đó."
         },
         "offerNotChosen": {
           "title": "Yêu cầu đã chọn nhà cung cấp khác",
