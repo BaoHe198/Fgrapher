@@ -101,7 +101,9 @@ erDiagram
     User ||--o{ ServiceRequest : "đăng yêu cầu"
     ServiceRequest ||--o{ RequestOffer : "nhận đề nghị"
     User ||--o{ ConversationParticipant : "tham gia hội thoại"
+    Conversation ||--o{ ConversationParticipant : "có thành viên"
     Conversation ||--o{ Message : "chứa tin nhắn"
+    Booking ||--o| Conversation : "có nhóm trao đổi"
     User ||--o{ Notification : "nhận thông báo"
     User ||--o{ ConsentRecord : "ghi nhận đồng ý"
 ```
@@ -160,6 +162,16 @@ Từ 15/12/2026 database tự chặn thêm:
 - Danh sách chờ: một dòng cho mỗi (email, tỉnh, vai trò).
 - Nhắn tin: một cuộc trò chuyện cho mỗi cặp người dùng (`Conversation.pairKey`,
   hai id người dùng đã sắp xếp, nối bằng `:`).
+- Nhóm trao đổi (18/12/2026): `Conversation.kind` là `DIRECT` (hai người,
+  `pairKey`) hoặc `BOOKING_GROUP` (một nhóm cho mỗi lịch đặt đã nhận,
+  `Conversation.bookingId` duy nhất, `ON DELETE SET NULL`). Thành viên nhóm có
+  `historyVisibleFrom` (mốc sớm nhất được đọc; NULL = toàn bộ), `addedById`,
+  `leftAt` (rời/bị mời ra; dòng được giữ để ê-kíp đã rời không bị thêm lại).
+  Tin trong nhóm có `receiverId = NULL`; số chưa đọc của nhóm tính theo
+  `lastReadAt`, không theo `readAt`. Tin `type = "system"` ghi thêm/mời ra/rời
+  nhóm dưới dạng JSON `{ event, targetId }`, tên được tra khi đọc. Tạo nhóm
+  khoá theo `booking-group:<bookingId>`, thêm thành viên khoá theo
+  `booking-group-members:<conversationId>` để không vượt 15 người.
 - Duyệt ảnh portfolio, ảnh Chợ F, ảnh bài đăng và xử lý báo cáo chỉ đổi khi
   trạng thái còn như lúc đọc; người đến sau không gửi thông báo lần hai, và báo
   cáo đã xử lý trả lỗi 409 thay vì ghi đè.
@@ -193,7 +205,7 @@ không ngăn được người dùng tự gọi API.
 | Portfolio          | `albums.ts`, `moderation.ts`                                        |
 | Đặt lịch           | `bookings.ts`, `availability.ts`                                    |
 | Yêu cầu dịch vụ    | `service-requests.ts`, `request-offers.ts`                          |
-| Tin nhắn           | `messaging.ts`                                                      |
+| Tin nhắn           | `messaging.ts`, `booking-group-chat.ts`                             |
 | Đánh giá           | `reviews.ts`                                                        |
 | Email và thông báo | `notification.ts`, `email-outbox.ts`                                |
 | Tài khoản          | `email-verification.ts`, `password-reset.ts`, `credential-email.ts` |

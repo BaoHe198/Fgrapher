@@ -142,7 +142,9 @@ model User {
   calendarEntries          CalendarEntry[]
   bookingNotes             BookingNote[]
   payments                 Payment[]
-  conversationParticipants ConversationParticipant[]
+  conversationParticipants ConversationParticipant[] @relation("conversationMember")
+  // Booking group chats: the members this person added (task 54, 18/12/2026).
+  conversationMembersAdded ConversationParticipant[] @relation("conversationMemberAddedBy")
   consentRecords           ConsentRecord[]
   dataRequests             DataRequest[]
   emailVerificationTokens  EmailVerificationToken[]
@@ -1395,6 +1397,9 @@ model Booking {
   review           Review?
   parentBooking    Booking?               @relation("crewHire", fields: [parentBookingId], references: [id])
   childBookings    Booking[]              @relation("crewHire")
+  // "Nhóm trao đổi": the one group conversation of an accepted booking,
+  // created the first time someone opens it (task 54, 18/12/2026).
+  groupConversation Conversation?
   statusHistory    BookingStatusHistory[]
   privateNotes     BookingNote[]
   // A Booking created from an ACCEPTED RequestOffer points back to it here
@@ -1768,15 +1773,31 @@ model Conversation {
   // find-or-create lock in getOrCreateConversation is no longer the only
   // guard. Nullable only for rows that predate it and could not be
   // backfilled (a conversation without exactly two participants).
-  pairKey       String?   @unique
+  pairKey       String?          @unique
+  // DIRECT: two people, one thread per pair (pairKey). BOOKING_GROUP: the
+  // "Nhóm trao đổi" of one accepted booking (task 54, 18/12/2026) — any
+  // number of members, pairKey always NULL. Stored rather than inferred from
+  // bookingId so a group stays a group if its booking row ever goes.
+  kind          ConversationKind @default(DIRECT)
+  // The booking a BOOKING_GROUP belongs to; unique, so a booking has at most
+  // one group. SetNull rather than Restrict or Cascade: bookings are never
+  // hard-deleted by the app (only by the seed's cleanup), and if one ever is,
+  // the members' messages should neither block that nor vanish with it.
+  bookingId     String?          @unique
   lastMessageAt DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
+  booking      Booking?                  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
   participants ConversationParticipant[]
   messages     Message[]
 
   @@map("conversations")
+}
+
+enum ConversationKind {
+  DIRECT
+  BOOKING_GROUP
 }
 
 // Per-participant read state (lastReadAt) — the plain participantIds
@@ -1788,9 +1809,25 @@ model ConversationParticipant {
   userId         String
   lastReadAt     DateTime?
   joinedAt       DateTime  @default(now())
+  // Booking group chats only (task 54, 18/12/2026). Always NULL in a DIRECT
+  // conversation.
+  //
+  // historyVisibleFrom: the earliest message this member may read. NULL is
+  // the whole history; the person who added them chooses (default: from
+  // the moment they were added). Every read path filters on it — the
+  // message list, the last-message preview, unread counts.
+  historyVisibleFrom DateTime?
+  // Who added this member by hand. NULL for the members the booking itself
+  // brings in (its customer, its provider, its accepted crew).
+  addedById          String?
+  // Set when the member leaves or is removed. The row is kept so an
+  // auto-member (crew) who left is not pulled back in on the next open; a
+  // member with leftAt set reads and receives nothing.
+  leftAt             DateTime?
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User         @relation("conversationMember", fields: [userId], references: [id], onDelete: Cascade)
+  addedBy      User?        @relation("conversationMemberAddedBy", fields: [addedById], references: [id], onDelete: SetNull)
 
   @@unique([conversationId, userId])
   @@index([userId, conversationId])
@@ -1801,9 +1838,15 @@ model Message {
   id             String    @id @default(cuid())
   conversationId String
   senderId       String
-  receiverId     String
+  // The other person in a DIRECT conversation. NULL in a booking group,
+  // where a message goes to every member: there, unread is worked out from
+  // ConversationParticipant.lastReadAt, not from readAt.
+  receiverId     String?
   content        String    @db.Text
-  type           String    @default("text") // text, image, booking_link
+  // text, image, booking_link; "system" in a booking group: a member added,
+  // removed or left. Its content is JSON ({ event, targetId }) and the
+  // sender is whoever did it — names are looked up when read, never stored.
+  type           String    @default("text")
   mediaUrl       String?
   bookingId      String?
   readAt         DateTime?
@@ -1811,7 +1854,7 @@ model Message {
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       User         @relation("sender", fields: [senderId], references: [id])
-  receiver     User         @relation("receiver", fields: [receiverId], references: [id])
+  receiver     User?        @relation("receiver", fields: [receiverId], references: [id], onDelete: Restrict)
 
   @@index([conversationId, createdAt])
   @@index([receiverId, readAt])
