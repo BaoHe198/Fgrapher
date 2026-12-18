@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
+import type { ConversationSummary } from "@/components/messaging/conversation-list";
 import { auth } from "@/lib/auth";
+import { asApiJson } from "@/lib/auth-helpers";
 import { listConversations } from "@/services/messaging";
 import { tabTitle } from "@/lib/page-title";
 
@@ -22,15 +24,9 @@ export default async function MessagesPage() {
   const conversations = await listConversations(session.user.id);
 
   // ConversationSummary (conversation-list.tsx) expects JSON-serialized
-  // dates as strings — matches what the client's own polling fetch
-  // already produces via res.json().
-  const initialConversations = conversations.map((c) => ({
-    ...c,
-    lastMessage: c.lastMessage
-      ? { ...c.lastMessage, createdAt: c.lastMessage.createdAt.toISOString() }
-      : null,
-    lastMessageAt: c.lastMessageAt?.toISOString() ?? null,
-  }));
+  // dates as strings — exactly what the client's own polling fetch
+  // produces via res.json().
+  const initialConversations = asApiJson<ConversationSummary[]>(conversations);
 
   return <MessagesClient initialConversations={initialConversations} />;
 }

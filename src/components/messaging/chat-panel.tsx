@@ -13,6 +13,7 @@ import {
   MessageCircle,
   MoreVertical,
   Send,
+  Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -29,11 +30,11 @@ import {
   isFreshResponse,
   MESSAGES_PAGE_SIZE,
   mergeMessages,
+  newestIncomingId,
   shouldMarkRead,
 } from "@/hooks/polling-policy";
 import { usePolling } from "@/hooks/use-polling";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +43,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  ConversationAvatar,
+  useConversationTitle,
+  type ConversationParty,
+  type ConversationSummary,
+} from "@/components/messaging/conversation-list";
+import { GroupMembersDialog } from "@/components/messaging/group-members-dialog";
 import { MediaLightbox } from "@/components/modals/media-lightbox";
 import { ReportModal } from "@/components/modals/report-modal";
 import { toast } from "@/components/ui/toast";
@@ -59,7 +67,8 @@ interface ChatMessage {
   id: string;
   conversationId: string;
   senderId: string;
-  receiverId: string;
+  /** Null in a booking group, where a message goes to every member. */
+  receiverId: string | null;
   content: string;
   type: string;
   mediaUrl: string | null;
@@ -73,17 +82,13 @@ interface ChatMessage {
     status: BookingStatus;
     service: { name: string } | null;
   } | null;
-}
-
-interface ChatPartner {
-  id: string;
-  name: string | null;
-  firstName: string | null;
-  avatar: string | null;
-  username: string | null;
-  /** False for a customer: a username, but no public page behind it. */
-  hasPublicPage?: boolean;
-  profiles?: { displayName: string | null }[] | null;
+  /** Group only: who wrote it, by name and picture. */
+  sender?: ConversationParty | null;
+  /** Group only: "X added / removed Y", "X left". */
+  system?: {
+    event: "added" | "removed" | "left";
+    target: ConversationParty | null;
+  } | null;
 }
 
 const BOOKING_STATUS_VARIANT: Record<
@@ -137,9 +142,8 @@ async function uploadImage(
 }
 
 export function ChatPanel({
-  conversationId,
+  conversation,
   currentUserId,
-  otherUser,
   onBack,
   initialDraft,
   // The full /dashboard/messages page shows the conversation list alongside
@@ -149,15 +153,24 @@ export function ChatPanel({
   // regardless of how wide the browser window is.
   alwaysShowBack = false,
 }: {
-  conversationId: string;
+  conversation: ConversationSummary;
   currentUserId: string;
-  otherUser: ChatPartner;
   onBack?: () => void;
   initialDraft?: string;
   alwaysShowBack?: boolean;
 }) {
   const t = useTranslations("sharedComponents.chatPanel");
   const locale = useLocale();
+  const conversationId = conversation.id;
+  const otherUser = conversation.otherUser;
+  const isGroup = conversation.kind === "BOOKING_GROUP";
+  const titleOf = useConversationTitle();
+  const title = titleOf(conversation);
+  const [membersOpen, setMembersOpen] = useState(false);
+  // A group's messages have no receiver, so readAt never says "read": the
+  // newest message from someone else that has been marked is kept here
+  // instead, and a PATCH goes out only when a newer one arrives.
+  const markedThroughRef = useRef<string | null>(null);
   const statusT = useTranslations("dashboardCore.bookings.status");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -239,7 +252,11 @@ export function ChatPanel({
     // Only when the other side has actually sent something unread. This used
     // to run after every single load — a two-row write every 2s for as long
     // as a conversation stayed open, overwhelmingly writing nothing.
-    if (shouldMarkRead(next, currentUserId)) {
+    const groupMark = isGroup ? markedThroughRef.current : undefined;
+    if (shouldMarkRead(next, currentUserId, groupMark)) {
+      if (isGroup) {
+        markedThroughRef.current = newestIncomingId(next, currentUserId);
+      }
       fetch(`/api/conversations/${conversationId}/read`, { method: "PATCH" });
     }
   };
@@ -291,13 +308,16 @@ export function ChatPanel({
     scrollOnNextLoadRef.current = true;
   }, [conversationId]);
 
+  const otherUserId = otherUser?.id ?? null;
   useEffect(() => {
     let alive = true;
     startTransition(() => {
       setBlockedByMe(false);
       setSendError(null);
     });
-    fetch(`/api/blocks?userId=${encodeURIComponent(otherUser.id)}`)
+    // A group has no one person to block: members leave or are removed.
+    if (!otherUserId) return;
+    fetch(`/api/blocks?userId=${encodeURIComponent(otherUserId)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => {
         if (alive && body?.data?.blocked) setBlockedByMe(true);
@@ -306,9 +326,10 @@ export function ChatPanel({
     return () => {
       alive = false;
     };
-  }, [otherUser.id]);
+  }, [otherUserId]);
 
   const setBlock = async (block: boolean) => {
+    if (!otherUser) return;
     setBlockBusy(true);
     const res = await fetch("/api/blocks", {
       method: block ? "POST" : "DELETE",
@@ -327,9 +348,9 @@ export function ChatPanel({
     setSendError(null);
     toast.add({
       title: block
-        ? t("blockedToast", { name: resolvePartyName(otherUser, t("unknown")) })
+        ? t("blockedToast", { name: title })
         : t("unblockedToast", {
-            name: resolvePartyName(otherUser, t("unknown")),
+            name: title,
           }),
       type: "success",
     });
@@ -425,6 +446,31 @@ export function ChatPanel({
     }
   };
 
+  // "An đã thêm Bình vào nhóm": names looked up by the server when read.
+  const systemLine = (message: ChatMessage) => {
+    const actorName =
+      message.senderId === currentUserId
+        ? t("you")
+        : message.sender
+          ? resolvePartyName(message.sender, t("unknown"))
+          : t("unknown");
+    const targetName = message.system?.target
+      ? message.system.target.id === currentUserId
+        ? t("youObject")
+        : resolvePartyName(message.system.target, t("unknown"))
+      : t("unknown");
+    switch (message.system?.event) {
+      case "added":
+        return t("systemAdded", { actor: actorName, target: targetName });
+      case "removed":
+        return t("systemRemoved", { actor: actorName, target: targetName });
+      case "left":
+        return t("systemLeft", { actor: actorName });
+      default:
+        return null;
+    }
+  };
+
   let lastDateKey = "";
 
   return (
@@ -439,61 +485,82 @@ export function ChatPanel({
             <ArrowLeft className="size-5 text-text-secondary" />
           </button>
         ) : null}
-        <Avatar className="size-10">
-          {otherUser.avatar ? (
-            <AvatarImage src={otherUser.avatar} alt="" />
+        <ConversationAvatar conversation={conversation} title={title} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="line-clamp-2 text-heading-sm text-text-primary">
+            {title}
+          </span>
+          {conversation.group ? (
+            <span className="text-body-sm text-text-secondary">
+              {t("memberCount", { count: conversation.group.memberCount })}
+            </span>
           ) : null}
-          <AvatarFallback>
-            {resolvePartyName(otherUser, t("unknown"))[0]?.toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-        <span className="line-clamp-2 min-w-0 flex-1 text-heading-sm text-text-primary">
-          {resolvePartyName(otherUser, t("unknown"))}
-        </span>
+        </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" size="icon-sm">
-                <MoreVertical className="size-4" />
-              </Button>
-            }
-          />
-          <DropdownMenuContent align="end">
-            {otherUser.username && otherUser.hasPublicPage ? (
-              <DropdownMenuItem
-                render={<Link href={`/profile/${otherUser.username}`} />}
-              >
-                {t("viewProfile")}
-              </DropdownMenuItem>
-            ) : null}
-            <DropdownMenuItem onClick={() => setReportOpen(true)}>
-              {t("report")}
-            </DropdownMenuItem>
-            {blockedByMe ? (
-              <DropdownMenuItem
-                disabled={blockBusy}
-                onClick={() => void setBlock(false)}
-              >
-                {t("unblock")}
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem
-                variant="destructive"
-                disabled={blockBusy}
-                onClick={() => void setBlock(true)}
-              >
-                {t("block")}
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <ReportModal
-          open={reportOpen}
-          onOpenChange={setReportOpen}
-          targetType="user"
-          targetId={otherUser.id}
-        />
+        {isGroup ? (
+          <>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("groupMembersMenu")}
+              onClick={() => setMembersOpen(true)}
+            >
+              <Users className="size-4" />
+            </Button>
+            <GroupMembersDialog
+              conversationId={conversationId}
+              open={membersOpen}
+              onOpenChange={setMembersOpen}
+              onLeft={() => onBack?.()}
+            />
+          </>
+        ) : otherUser ? (
+          <>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="ghost" size="icon-sm">
+                    <MoreVertical className="size-4" />
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end">
+                {otherUser.username && otherUser.hasPublicPage ? (
+                  <DropdownMenuItem
+                    render={<Link href={`/profile/${otherUser.username}`} />}
+                  >
+                    {t("viewProfile")}
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuItem onClick={() => setReportOpen(true)}>
+                  {t("report")}
+                </DropdownMenuItem>
+                {blockedByMe ? (
+                  <DropdownMenuItem
+                    disabled={blockBusy}
+                    onClick={() => void setBlock(false)}
+                  >
+                    {t("unblock")}
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={blockBusy}
+                    onClick={() => void setBlock(true)}
+                  >
+                    {t("block")}
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <ReportModal
+              open={reportOpen}
+              onOpenChange={setReportOpen}
+              targetType="user"
+              targetId={otherUser.id}
+            />
+          </>
+        ) : null}
       </div>
 
       {/* min-h-0: without it a flex child defaults to min-height:auto and
@@ -543,6 +610,11 @@ export function ChatPanel({
             const showSeparator = dateKey !== lastDateKey;
             lastDateKey = dateKey;
 
+            const senderName =
+              isGroup && !isOwn && message.sender
+                ? resolvePartyName(message.sender, t("unknown"))
+                : null;
+
             return (
               <div key={message.id} className="flex flex-col gap-3">
                 {showSeparator ? (
@@ -557,86 +629,108 @@ export function ChatPanel({
                   </div>
                 ) : null}
 
-                <div
-                  className={cn(
-                    "flex flex-col",
-                    isOwn ? "items-end" : "items-start",
-                  )}
-                >
-                  {message.type === "booking_link" && message.booking ? (
-                    <Link
-                      href={`/dashboard/bookings/${message.booking.id}`}
-                      className="flex w-full max-w-[320px] flex-col gap-2 rounded-[16px] border border-border-subtle bg-surface-card p-3.5"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Calendar className="size-4 text-brand-primary" />
-                        <span className="text-body-sm font-semibold! text-text-primary">
-                          {message.booking.service?.name ?? t("bookingRequest")}
-                        </span>
-                      </div>
-                      <span className="text-body-sm text-text-secondary">
-                        {formatDate(message.booking.date, locale)} ·{" "}
-                        {message.booking.startTime}
+                {message.type === "system" ? (
+                  <p className="self-center px-4 text-center text-body-sm text-text-tertiary">
+                    {systemLine(message)}
+                  </p>
+                ) : (
+                  <div
+                    className={cn(
+                      "flex flex-col",
+                      isOwn ? "items-end" : "items-start",
+                    )}
+                  >
+                    {senderName ? (
+                      <span className="mb-1 px-1 text-caption text-text-secondary">
+                        {senderName}
                       </span>
-                      <Badge
-                        variant={BOOKING_STATUS_VARIANT[message.booking.status]}
-                        className="w-fit"
-                      >
-                        {statusT(message.booking.status)}
-                      </Badge>
-                      <span className="text-body-sm font-semibold! text-brand-primary">
-                        {t("viewBooking")}
-                      </span>
-                    </Link>
-                  ) : message.type === "image" && message.mediaUrl ? (
-                    <button
-                      type="button"
-                      onClick={() => setLightboxUrl(message.mediaUrl)}
-                    >
-                      <Image
-                        src={message.mediaUrl}
-                        alt=""
-                        width={280}
-                        height={280}
-                        // A photo takes its height when it arrives, after
-                        // the scroll to the newest message was done.
-                        onLoad={() => {
-                          if (nearBottomRef.current) scrollToNewest();
-                        }}
-                        className="max-w-[280px] rounded-[16px] object-cover"
-                      />
-                    </button>
-                  ) : (
-                    <div
-                      className={cn(
-                        // A pasted link has no spaces to wrap at; without
-                        // anywhere-wrapping it was cut off at the bubble's edge.
-                        "max-w-[70%] px-4 py-2.5 text-body-md whitespace-pre-wrap [overflow-wrap:anywhere]",
-                        isOwn
-                          ? "rounded-[16px_16px_4px_16px] bg-brand-primary text-text-on-brand"
-                          : "rounded-[16px_16px_16px_4px] border border-border-subtle bg-surface-card text-text-primary",
-                      )}
-                    >
-                      {message.content}
-                    </div>
-                  )}
-
-                  <div className="mt-1 flex items-center gap-1 text-caption text-text-tertiary">
-                    <span>{formatTime(date, locale)}</span>
-                    {isOwn ? (
-                      message.readAt ? (
-                        <CheckCheck className="size-3.5 text-gold-400" />
-                      ) : (
-                        <Check className="size-3.5" />
-                      )
                     ) : null}
+                    {message.type === "booking_link" && message.booking ? (
+                      <Link
+                        href={`/dashboard/bookings/${message.booking.id}`}
+                        className="flex w-full max-w-[320px] flex-col gap-2 rounded-[16px] border border-border-subtle bg-surface-card p-3.5"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Calendar className="size-4 text-brand-primary" />
+                          <span className="text-body-sm font-semibold! text-text-primary">
+                            {message.booking.service?.name ??
+                              t("bookingRequest")}
+                          </span>
+                        </div>
+                        <span className="text-body-sm text-text-secondary">
+                          {formatDate(message.booking.date, locale)} ·{" "}
+                          {message.booking.startTime}
+                        </span>
+                        <Badge
+                          variant={
+                            BOOKING_STATUS_VARIANT[message.booking.status]
+                          }
+                          className="w-fit"
+                        >
+                          {statusT(message.booking.status)}
+                        </Badge>
+                        <span className="text-body-sm font-semibold! text-brand-primary">
+                          {t("viewBooking")}
+                        </span>
+                      </Link>
+                    ) : message.type === "image" && message.mediaUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxUrl(message.mediaUrl)}
+                      >
+                        <Image
+                          src={message.mediaUrl}
+                          alt=""
+                          width={280}
+                          height={280}
+                          // A photo takes its height when it arrives, after
+                          // the scroll to the newest message was done.
+                          onLoad={() => {
+                            if (nearBottomRef.current) scrollToNewest();
+                          }}
+                          className="max-w-[280px] rounded-[16px] object-cover"
+                        />
+                      </button>
+                    ) : (
+                      <div
+                        className={cn(
+                          // A pasted link has no spaces to wrap at; without
+                          // anywhere-wrapping it was cut off at the bubble's edge.
+                          "max-w-[70%] px-4 py-2.5 text-body-md whitespace-pre-wrap [overflow-wrap:anywhere]",
+                          isOwn
+                            ? "rounded-[16px_16px_4px_16px] bg-brand-primary text-text-on-brand"
+                            : "rounded-[16px_16px_16px_4px] border border-border-subtle bg-surface-card text-text-primary",
+                        )}
+                      >
+                        {message.content}
+                      </div>
+                    )}
+
+                    <div className="mt-1 flex items-center gap-1 text-caption text-text-tertiary">
+                      <span>{formatTime(date, locale)}</span>
+                      {isOwn && message.receiverId ? (
+                        message.readAt ? (
+                          <CheckCheck className="size-3.5 text-gold-400" />
+                        ) : (
+                          <Check className="size-3.5" />
+                        )
+                      ) : null}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             );
           })
         )}
       </div>
+
+      {conversation.readOnlyReason ? (
+        <p className="border-t border-border-subtle p-4 text-body-sm text-text-secondary">
+          {conversation.readOnlyReason === "customer_to_customer"
+            ? t("readOnlyCustomer")
+            : t("readOnlyUnavailable")}
+        </p>
+      ) : null}
 
       {sendError && !blockedByMe ? (
         <p
@@ -666,7 +760,7 @@ export function ChatPanel({
       <div
         className={cn(
           "flex items-end gap-2 border-t border-border-subtle p-4",
-          blockedByMe && "hidden",
+          (blockedByMe || conversation.readOnlyReason) && "hidden",
         )}
       >
         <input

@@ -131,9 +131,8 @@ export function MessagingPopup({
   const body = selectedConversation ? (
     <ChatPanel
       key={selectedConversation.id}
-      conversationId={selectedConversation.id}
+      conversation={selectedConversation}
       currentUserId={session.user.id}
-      otherUser={selectedConversation.otherUser}
       onBack={() => onSelectConversation(null)}
       alwaysShowBack
     />
