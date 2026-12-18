@@ -9,6 +9,10 @@ import { LOCKED_TRANSACTION, lockInTransaction } from "@/lib/db-lock";
 import { PAID_ROLES } from "@/lib/constants";
 import { features } from "@/lib/features";
 import { escapeHtml } from "@/lib/utils";
+import {
+  profileMediaAssets,
+  queueCloudDeletion,
+} from "@/services/media-cleanup";
 import { assignFreePlan } from "@/services/subscription";
 import { notifyCritical } from "@/services/notification";
 import { withdrawOffer } from "@/services/request-offers";
@@ -172,6 +176,10 @@ async function changeProviderRole({
     await withdrawOffer(offer.id, userId);
   }
 
+  // The old profile's photo files, read now (the rows go with the profile
+  // by cascade) and queued for deletion inside the same transaction.
+  const oldProfileFiles = await profileMediaAssets(userId, { role: oldRole });
+
   const now = new Date();
   await db.$transaction(async (tx) => {
     // Two admins changing the same account at once (or one approving a
@@ -185,6 +193,7 @@ async function changeProviderRole({
     }
 
     await tx.profile.deleteMany({ where: { userId, role: oldRole } });
+    await queueCloudDeletion(oldProfileFiles, tx);
     await tx.userRole.delete({
       where: { userId_role: { userId, role: oldRole } },
     });

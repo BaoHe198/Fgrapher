@@ -5,8 +5,13 @@ import {
   revalidatePublicProfile,
   revalidateProfileUsername,
 } from "@/lib/cache";
+import { anonymisedEmailFor } from "@/lib/account/closure";
 import { db } from "@/lib/db";
 import { LOCKED_TRANSACTION, lockInTransaction } from "@/lib/db-lock";
+import {
+  accountMediaAssets,
+  queueCloudDeletion,
+} from "@/services/media-cleanup";
 
 interface RequestMeta {
   ipAddress?: string;
@@ -328,7 +333,9 @@ const DELETED_USER_LABEL = "Người dùng đã xóa";
 // written reviews) — only the row's PII is stripped, id and the rows
 // that reference it stay valid. Hard-deletes what's unambiguously this
 // user's own content: portfolio media (cascades from deleting Profile),
-// services (same cascade), and every message they sent or received.
+// services (same cascade), and every message they sent or received. The
+// Cloudinary files behind what is removed are queued for deletion in the
+// same transaction (services/media-cleanup.ts).
 //
 // Anything added to this function that holds personal data must be added to
 // exportUserData() above as well, and the other way round.
@@ -357,6 +364,10 @@ export async function processDeletion(userId: string, requestId?: string) {
   // reviewer, ID-number hash) stays on the role rows as the audit trail.
   const { purgeKycDocumentsNow } = await import("@/services/verification");
   await purgeKycDocumentsNow({ userId }, "account_deleted");
+
+  // Read while the rows still name them; queued inside the transaction
+  // below, which removes those rows.
+  const files = await accountMediaAssets(userId);
 
   const now = new Date();
   // Posts whose like/comment counters must be recounted afterwards.
@@ -389,11 +400,6 @@ export async function processDeletion(userId: string, requestId?: string) {
     // which used to mean the attached media stayed with them too, linked
     // and viewable, after the account that uploaded it was deleted. The
     // booking survives; the customer's media does not.
-    //
-    // This removes the links, not the files: nothing in processDeletion
-    // deletes Cloudinary assets (portfolio media included — the cascade
-    // above drops rows, not files). Tracked as a known gap in
-    // docs/ops/Fgrapher-checklist-viec-thu-cong.xlsx.
     db.booking.updateMany({
       where: { customerId: userId },
       data: { referenceImages: [] },
@@ -425,6 +431,9 @@ export async function processDeletion(userId: string, requestId?: string) {
       where: { userId, deletedAt: null },
       data: { deletedAt: now },
     }),
+    // The post rows stay (other people's comments hang off them); the
+    // photos are this person's alone and go, so their files can.
+    db.postMedia.deleteMany({ where: { post: { userId } } }),
     db.comment.updateMany({
       where: { userId, deletedAt: null },
       data: { deletedAt: now },
@@ -437,19 +446,16 @@ export async function processDeletion(userId: string, requestId?: string) {
     db.calendarEntry.deleteMany({ where: { userId } }),
     db.bookingNote.deleteMany({ where: { userId } }),
     // Photo spots. The photos they uploaded are their own work and leave
-    // the spot's page (a cover that was one of them falls back to the next
-    // photo — getPublicPlace reads coverMediaId only while it is approved
-    // and not deleted). A spot they proposed that is not public yet is
-    // their draft and goes; an approved spot is public information and
-    // stays, no longer linked to them.
-    db.placeMedia.updateMany({
-      where: { uploaderId: userId, deletedAt: null },
-      data: { deletedAt: now },
-    }),
+    // the spot's page, rows and files both (a cover that was one of them
+    // is cleared first; the spot falls back to its next photo). A spot
+    // they proposed that is not public yet is their draft and goes; an
+    // approved spot is public information and stays, no longer linked to
+    // them.
     db.place.updateMany({
       where: { coverMedia: { uploaderId: userId } },
       data: { coverMediaId: null },
     }),
+    db.placeMedia.deleteMany({ where: { uploaderId: userId } }),
     db.place.updateMany({
       where: {
         submittedById: userId,
@@ -506,12 +512,14 @@ export async function processDeletion(userId: string, requestId?: string) {
         lastName: null,
         // Keeps the unique constraint satisfied without leaking the real
         // address anywhere, including in an admin's own UI.
-        email: `deleted-${userId}@fgrapher.invalid`,
+        email: anonymisedEmailFor(userId),
         username: null,
         phone: null,
         avatar: null,
+        avatarPublicId: null,
         image: null,
         coverImage: null,
+        coverImagePublicId: null,
         bio: null,
         location: null,
         latitude: null,
@@ -523,6 +531,8 @@ export async function processDeletion(userId: string, requestId?: string) {
         deletedAt: new Date(),
       },
     }),
+    // Last, once every row above that named a file is gone.
+    queueCloudDeletion(files),
     ...(requestId
       ? [
           db.dataRequest.update({

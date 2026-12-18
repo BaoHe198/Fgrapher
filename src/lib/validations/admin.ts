@@ -12,6 +12,9 @@ export const adminUserActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("unsuspend") }),
   z.object({ action: z.literal("verify") }),
   z.object({ action: z.literal("delete") }),
+  // Undoes a deactivation within CLOSED_ACCOUNT_RETENTION_DAYS (services/
+  // closed-accounts.ts decides whether it still may).
+  z.object({ action: z.literal("restore") }),
   z.object({ action: z.literal("notes"), notes: z.string().max(2000) }),
   // Recording a violation is a deliberate act taken AFTER the admin has
   // contacted and warned the provider — never a side effect of rejecting

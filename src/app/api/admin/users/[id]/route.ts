@@ -20,6 +20,10 @@ import {
   RoleChangeRequestError,
 } from "@/services/role-change-requests";
 import { assignManualPlan } from "@/services/subscription";
+import {
+  AccountRestoreError,
+  restoreClosedAccount,
+} from "@/services/closed-accounts";
 
 export async function GET(
   request: Request,
@@ -95,6 +99,9 @@ export async function PATCH(
       case "delete":
         await softDeleteAdminUser(id);
         break;
+      case "restore":
+        await restoreClosedAccount({ userId: id, adminId: session.user.id });
+        break;
       case "notes":
         await updateAdminNotes(id, parsed.data.notes);
         break;
@@ -159,6 +166,16 @@ export async function PATCH(
           message: roleChangeErrorMessage(t, err),
         },
         { status: 400 },
+      );
+    }
+    if (err instanceof AccountRestoreError) {
+      return NextResponse.json(
+        {
+          data: null,
+          error: err.reason,
+          message: t(`restoreBlocked.${err.reason}`),
+        },
+        { status: err.reason === "not_found" ? 404 : 400 },
       );
     }
 

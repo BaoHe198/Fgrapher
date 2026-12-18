@@ -44,6 +44,9 @@ export function AdminUsersClient({
   ];
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
+  // "closed" lists deactivated accounts, the ones that can still be
+  // restored from their detail page.
+  const [status, setStatus] = useState("");
   const [users, setUsers] = useState<AdminUserRow[]>(initialUsers);
   const [isLoading, setIsLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -62,6 +65,7 @@ export function AdminUsersClient({
     const params = new URLSearchParams();
     if (search) params.set("search", search);
     if (role) params.set("role", role);
+    if (status) params.set("status", status);
     const timeout = setTimeout(() => {
       apiGet<AdminUserRow[]>(`/api/admin/users?${params.toString()}`).then(
         (body) => {
@@ -74,7 +78,7 @@ export function AdminUsersClient({
       );
     }, 300);
     return () => clearTimeout(timeout);
-  }, [search, role, attempt]);
+  }, [search, role, status, attempt]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -96,6 +100,16 @@ export function AdminUsersClient({
           onChange={setRole}
           options={ROLE_OPTIONS}
           aria-label={t("roleFilterLabel")}
+          className="w-48"
+        />
+        <NativeSelect
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: "", label: t("statusFilterLive") },
+            { value: "closed", label: t("statusFilterClosed") },
+          ]}
+          aria-label={t("statusFilterLabel")}
           className="w-48"
         />
       </div>
@@ -161,7 +175,9 @@ export function AdminUsersClient({
                       {formatDate(user.createdAt, locale)}
                     </td>
                     <td className="px-3 py-3">
-                      {user.isSuspended ? (
+                      {user.deletedAt ? (
+                        <Badge variant="destructive">{t("statusClosed")}</Badge>
+                      ) : user.isSuspended ? (
                         <Badge variant="destructive">
                           {t("statusSuspended")}
                         </Badge>

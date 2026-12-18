@@ -1110,7 +1110,11 @@
         "statusActive": "Active",
         "empty": "No users found",
         "scrollHint": "Swipe to see more columns",
-        "roleFilterLabel": "Filter by role"
+        "roleFilterLabel": "Filter by role",
+        "statusFilterLabel": "Filter by account status",
+        "statusFilterLive": "In use",
+        "statusFilterClosed": "Deactivated",
+        "statusClosed": "Deactivated"
       },
       "userDetail": {
         "manualPlan": {
@@ -1131,7 +1135,7 @@
         "suspend": "Suspend",
         "verifyAccount": "Verify account",
         "deleteAccount": "Delete account",
-        "deleteConfirm": "Soft-delete this account? This can be reversed in the database if needed.",
+        "deleteConfirm": "Deactivate this account? Open bookings, requests and orders are cancelled at once. It can be restored within {days} days; after that its personal data is permanently erased.",
         "tabs": {
           "overview": "Overview",
           "billing": "Roles & Billing",
@@ -1182,6 +1186,16 @@
           "placeholder": "Choose a role",
           "submit": "Change role",
           "confirm": "Change from {from} to {to}? The {from} profile will be deleted and can't be restored."
+        },
+        "closedBadge": "Deactivated",
+        "anonymisedBadge": "Anonymised",
+        "closedNotice": "Deactivated on {closedOn}. Its personal data will be erased automatically on {erasedOn}.",
+        "anonymisedNotice": "This account's personal data has been erased (anonymised). It cannot be restored.",
+        "restoreAccount": "Restore account",
+        "restoreConfirm": "Restore this account? The user can sign in again and their profile becomes visible again; they will be emailed. Bookings, requests, offers and orders cancelled at deactivation stay cancelled.",
+        "restoreBlocked": {
+          "window_passed": "More than {days} days since deactivation: it can no longer be restored. It will be anonymised on the next automatic run.",
+          "deletion_requested": "This account has a pending data deletion request. To restore it, reject that request under Data requests first."
         }
       },
       "reports": {
@@ -1679,7 +1693,14 @@
       "roleChangeRoleNotHeld": "The account no longer holds the old role named in this request",
       "roleChangeSameRole": "The new role must be different from the current one",
       "roleChangeInvalidRole": "Invalid role",
-      "roleChangeFailed": "Couldn't change the role, please try again"
+      "roleChangeFailed": "Couldn't change the role, please try again",
+      "restoreBlocked": {
+        "not_found": "User not found",
+        "not_closed": "This account is not deactivated",
+        "anonymised": "This account has been anonymised and cannot be restored",
+        "window_passed": "More than 30 days have passed since deactivation; it cannot be restored",
+        "deletion_requested": "This account has a pending data deletion request. Reject it under Data requests before restoring"
+      }
     },
     "auth": {
       "invalidInput": "Invalid input",
@@ -3610,10 +3631,10 @@
       "themeDark": "Dark",
       "themeSystem": "System",
       "dangerZoneTitle": "Danger zone",
-      "dangerZoneDesc": "Deactivating disables access to your account immediately. To permanently delete your personal data, use the <data>Data & Privacy</data> tab instead.",
+      "dangerZoneDesc": "Deactivating disables access to your account immediately. After {days} days, the account's personal data is permanently erased. To erase it sooner, use the <data>Data & Privacy</data> tab.",
       "deleteAccount": "Deactivate account",
       "deleteDialogTitle": "Deactivate your account?",
-      "deleteDialogBody": "This immediately disables your Fgrapher account and signs you out — the account and your data stay in our system, this is not the same as data deletion. This action cannot be undone from here. To request permanent deletion of your personal data, use Data & Privacy instead.",
+      "deleteDialogBody": "This immediately disables your Fgrapher account and signs you out. Open bookings, requests, offers and orders are cancelled and the other party is told. Within {days} days you can contact Fgrapher to restore the account (what was cancelled is not restored). After {days} days, your personal data is permanently erased.",
       "cancel": "Cancel",
       "toastAccountUpdated": "Account updated",
       "toastPasswordUpdated": "Password updated",
@@ -4391,6 +4412,12 @@
       },
       "roleChangedByAdmin": {
         "heading": "Your role has been changed"
+      },
+      "accountRestored": {
+        "subject": "Your Fgrapher account has been restored",
+        "heading": "Your account has been restored",
+        "body": "The Fgrapher team has just restored your account. You can sign in again as before, and your profile is visible again. Bookings, requests, offers and orders that were cancelled when the account was deactivated stay cancelled. If you did not ask for this, change your password now and contact Fgrapher.",
+        "cta": "Sign in"
       }
     },
     "notifications": {

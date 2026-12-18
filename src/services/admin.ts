@@ -10,6 +10,7 @@ import * as Sentry from "@sentry/nextjs";
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
 
+import { CLOSED_NOT_ANONYMISED_WHERE } from "@/lib/account/closure";
 import { resolvePartyName } from "@/lib/party-name";
 import { revalidatePublicProfile } from "@/lib/cache";
 import { generateKycSignedUrl } from "@/lib/media/cloudinary";
@@ -36,6 +37,7 @@ import {
 import { growthPercent, monthlyRecurringRevenue } from "@/lib/admin-metrics";
 import { vietnamMonthStart } from "@/lib/vietnam/date";
 import { windDownAccount } from "@/services/account-closure";
+import { getAccountClosure } from "@/services/closed-accounts";
 import { logAudit, processDeletion } from "@/services/compliance";
 import { notifyCritical } from "@/services/notification";
 import { ensureAlbumSocialPost } from "@/services/posts";
@@ -231,10 +233,16 @@ export async function getRecentActivity(t: ActivityT, limit = 15) {
 export async function listAdminUsers({
   search,
   role,
+  status,
   page = 1,
 }: {
   search?: string;
   role?: string;
+  /**
+   * "closed": deactivated accounts not erased yet — the ones an admin may
+   * still restore. Otherwise only live accounts are listed.
+   */
+  status?: "closed";
   page?: number;
 }) {
   // Names are searched without accents ("nguyen van" finds "Nguyễn Văn");
@@ -250,7 +258,9 @@ export async function listAdminUsers({
       ).map((row) => row.id)
     : null;
   const where = {
-    deletedAt: null,
+    ...(status === "closed"
+      ? CLOSED_NOT_ANONYMISED_WHERE
+      : { deletedAt: null }),
     ...(searchIds ? { id: { in: searchIds } } : {}),
     ...(role ? { roles: { some: { role: role as never, active: true } } } : {}),
   };
@@ -309,8 +319,14 @@ export async function getAdminUserDetail(id: string) {
   });
   if (!user) return null;
   // "Đổi vai trò" (owner decision, 18/12/2026): the page shows how many
-  // upcoming bookings block the change before the admin tries it.
-  return { ...user, roleChange: await getRoleChangeOptions(id) };
+  // upcoming bookings block the change before the admin tries it. Whether
+  // the account is deactivated or erased, and whether "Khôi phục tài khoản"
+  // may be offered, is decided here too, not in the browser.
+  return {
+    ...user,
+    roleChange: await getRoleChangeOptions(id),
+    closure: await getAccountClosure(user),
+  };
 }
 
 export async function suspendUser({
@@ -347,12 +363,13 @@ export async function softDeleteAdminUser(userId: string) {
   // Same as the owner deactivating their own account: close what is still
   // in motion with other people before the account goes dark.
   await windDownAccount(userId);
-  const user = await db.user.update({
-    where: { id: userId },
+  // An account that is already closed keeps its date: closing it again
+  // must not restart the countdown to its erasure (lib/account/closure.ts).
+  await db.user.updateMany({
+    where: { id: userId, deletedAt: null },
     data: { deletedAt: new Date() },
   });
   await revalidatePublicProfile(userId);
-  return user;
 }
 
 export async function updateAdminNotes(userId: string, notes: string) {

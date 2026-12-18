@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     const result = await listAdminUsers({
       search: searchParams.get("search") ?? undefined,
       role: searchParams.get("role") ?? undefined,
+      status: searchParams.get("status") === "closed" ? "closed" : undefined,
       page: Math.max(1, Number(searchParams.get("page")) || 1),
     });
 

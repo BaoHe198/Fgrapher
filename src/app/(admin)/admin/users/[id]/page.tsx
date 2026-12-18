@@ -31,6 +31,11 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import {
+  CLOSED_ACCOUNT_RETENTION_DAYS,
+  closedAccountErasureDate,
+  type RestoreBlockReason,
+} from "@/lib/account/closure";
 import { PAID_ROLES } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
@@ -53,6 +58,11 @@ type UserDetail = Omit<User, "passwordHash"> & {
     currentRole: Role;
     targets: Role[];
     upcomingBookings: number;
+  } | null;
+  // Null while the account is in use (services/closed-accounts.ts).
+  closure: {
+    anonymised: boolean;
+    restoreBlockedBy: RestoreBlockReason | null;
   } | null;
 };
 
@@ -191,51 +201,101 @@ export default function AdminUserDetailPage() {
         {user.isVerified ? (
           <Badge variant="success">{t("verifiedBadge")}</Badge>
         ) : null}
+        {user.closure ? (
+          <Badge variant="destructive">
+            {user.closure.anonymised ? t("anonymisedBadge") : t("closedBadge")}
+          </Badge>
+        ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {user.isSuspended ? (
+      {user.closure && user.deletedAt ? (
+        // A closed account: the everyday actions make no sense on it. What
+        // can still be done is restoring it, within the retention window.
+        <Card className="flex flex-col gap-3">
+          <p className="text-body-sm text-text-secondary">
+            {user.closure.anonymised
+              ? t("anonymisedNotice")
+              : t("closedNotice", {
+                  closedOn: formatDate(user.deletedAt, locale),
+                  erasedOn: formatDate(
+                    closedAccountErasureDate(new Date(user.deletedAt)),
+                    locale,
+                  ),
+                })}
+          </p>
+          {user.closure.anonymised ? null : user.closure.restoreBlockedBy ===
+            null ? (
+            <Button
+              size="sm"
+              variant="accent"
+              className="w-fit"
+              disabled={busy}
+              onClick={() => {
+                if (confirm(t("restoreConfirm"))) {
+                  runAction("restore");
+                }
+              }}
+            >
+              {t("restoreAccount")}
+            </Button>
+          ) : user.closure.restoreBlockedBy === "window_passed" ||
+            user.closure.restoreBlockedBy === "deletion_requested" ? (
+            <p className="text-body-sm text-text-tertiary">
+              {t(`restoreBlocked.${user.closure.restoreBlockedBy}`, {
+                days: CLOSED_ACCOUNT_RETENTION_DAYS,
+              })}
+            </p>
+          ) : null}
+        </Card>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {user.isSuspended ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy}
+              onClick={() => runAction("unsuspend")}
+            >
+              {t("unsuspend")}
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={busy}
+              onClick={() => setSuspendOpen(true)}
+            >
+              {t("suspend")}
+            </Button>
+          )}
+          {!user.isVerified ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy}
+              onClick={() => runAction("verify")}
+            >
+              {t("verifyAccount")}
+            </Button>
+          ) : null}
           <Button
             size="sm"
-            variant="secondary"
+            variant="ghost"
             disabled={busy}
-            onClick={() => runAction("unsuspend")}
+            onClick={() => {
+              if (
+                confirm(
+                  t("deleteConfirm", { days: CLOSED_ACCOUNT_RETENTION_DAYS }),
+                )
+              ) {
+                runAction("delete");
+              }
+            }}
           >
-            {t("unsuspend")}
+            {t("deleteAccount")}
           </Button>
-        ) : (
-          <Button
-            size="sm"
-            variant="destructive"
-            disabled={busy}
-            onClick={() => setSuspendOpen(true)}
-          >
-            {t("suspend")}
-          </Button>
-        )}
-        {!user.isVerified ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={busy}
-            onClick={() => runAction("verify")}
-          >
-            {t("verifyAccount")}
-          </Button>
-        ) : null}
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={busy}
-          onClick={() => {
-            if (confirm(t("deleteConfirm"))) {
-              runAction("delete");
-            }
-          }}
-        >
-          {t("deleteAccount")}
-        </Button>
-      </div>
+        </div>
+      )}
 
       <Tabs defaultValue="overview">
         <TabsList>
