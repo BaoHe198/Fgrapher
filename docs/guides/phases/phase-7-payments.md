@@ -18,6 +18,10 @@ flag độc lập và chỉ bật khi credential/quy trình đối soát sẵn s
 
 Không coi “Stripe tắt” là lý do tự động cấp miễn phí; hai quyết định phải tách nhau.
 
+Cập nhật 18/12/2026: gói miễn phí tự gia hạn khi mọi cách thanh toán (kể cả MoMo,
+ZaloPay, chuyển khoản) đều tắt, không còn dựa vào riêng `BILLING_ENABLED` — xem
+`docs/FEATURES.md` §3.
+
 ## 2. Mô hình subscription
 
 Subscription gắn với `UserRole`, không chỉ User. Một tài khoản nhiều vai trò có thể

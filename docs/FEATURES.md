@@ -79,6 +79,25 @@ Khi chưa thu phí, `FREE_ROLE_GRANT_ENABLED` cho phép cấp gói miễn phí. 
 gán hoặc gia hạn thủ công. Các cổng thanh toán chỉ được dùng khi flag, credential,
 webhook và quy trình đối soát đều sẵn sàng.
 
+Gói miễn phí (`plan = "FREE"`, 12 tháng) tự gia hạn chừng nào **mọi** cách thanh
+toán còn tắt. Quyết định của chủ dự án ngày 18/12/2026: ngay khi bật bất kỳ cách
+nào (`MOMO_ENABLED`, `ZALOPAY_ENABLED` hoặc `BANK_TRANSFER_ENABLED` — hàm
+`isAnyPaymentMethodEnabled()` trong `src/lib/features.ts`), gói miễn phí thôi tự gia
+hạn:
+
+- gói đang chạy vẫn dùng hết kỳ hiện tại, rồi hết hạn qua cron
+  `expire-subscriptions` như mọi gói khác (ẩn hồ sơ khỏi tìm kiếm, email "gói đã kết
+  thúc" dẫn tới trang thanh toán);
+- trong 7 ngày cuối kỳ, cron `subscription-renewal-reminders` gửi một lần duy nhất
+  thông báo + email "thời gian miễn phí sắp kết thúc" (`freePlanEnding`), dẫn tới
+  `/dashboard/settings/billing`. Gói miễn phí không nhận thêm lời nhắc 3 ngày dành cho
+  gói trả phí;
+- vai trò đã từng có gói (còn hạn hay đã hết) không được cấp gói miễn phí lần nữa khi
+  thêm lại vai trò; tài khoản mới đăng ký vẫn nhận 12 tháng miễn phí nếu
+  `FREE_ROLE_GRANT_ENABLED` bật.
+
+Khi mọi cách thanh toán đều tắt (trạng thái production hiện nay), hành vi không đổi.
+
 Quyền phải được kiểm tra ở server bằng session, vai trò đang hoạt động, trạng thái
 gói và feature flag. UI chỉ phản ánh kết quả kiểm tra đó.
 
