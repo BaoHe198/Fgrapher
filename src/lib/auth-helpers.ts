@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PAID_ROLES } from "@/lib/constants";
-import { features } from "@/lib/features";
+import { isAnyPaymentMethodEnabled } from "@/lib/features";
 import { renewsAutomatically } from "@/lib/payments/free-plan";
 
 export { loadAccountStatus };
@@ -135,7 +135,7 @@ export function isSubscriptionUsable(subscription: {
 }) {
   if (subscription.status === "ACTIVE" || subscription.status === "TRIALING") {
     return (
-      renewsAutomatically(subscription, features.billingEnabled) ||
+      renewsAutomatically(subscription, isAnyPaymentMethodEnabled()) ||
       !subscription.currentPeriodEnd ||
       subscription.currentPeriodEnd > new Date()
     );

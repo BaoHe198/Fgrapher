@@ -196,7 +196,10 @@ export async function POST(request: Request) {
     // billingEnabled is off, so this is the only place that activates
     // these roles in that case. Turning on a local payment rail (MoMo/
     // ZaloPay/bank transfer) does NOT by itself stop this — that's a
-    // separate, deliberate decision via FREE_ROLE_GRANT_ENABLED.
+    // separate, deliberate decision via FREE_ROLE_GRANT_ENABLED. What it
+    // does change is that the plan granted here no longer renews: it runs
+    // its twelve months and then has to be paid for (lib/payments/
+    // free-plan.ts, owner decision 18/12/2026).
     if (
       !features.billingEnabled &&
       features.freeRoleGrantEnabled &&

@@ -70,10 +70,13 @@ describe("paying for a plan", () => {
 describe("the renewal reminder", () => {
   const reminder = body("sendSubscriptionRenewalReminders");
 
-  it("skips a free plan that renews itself", () => {
+  // Free plans get their own, earlier "free period ending" message once a
+  // payment method is on (sendFreePlanEndingReminders), and renew silently
+  // before that — never this one.
+  it("leaves free plans out", () => {
     assert.match(
       reminder,
-      /if \(renewsAutomatically\(subscription, features\.billingEnabled\)\) continue;/,
+      /OR: \[\{ plan: null \}, \{ plan: \{ not: FREE_PLAN \} \}\]/,
     );
   });
 

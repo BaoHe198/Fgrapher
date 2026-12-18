@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { rolePricesVnd } from "@/lib/constants/plans";
-import { features } from "@/lib/features";
+import { features, isAnyPaymentMethodEnabled } from "@/lib/features";
 import { getBillingOverview } from "@/services/subscription";
 import { tabTitle } from "@/lib/page-title";
 
@@ -26,23 +26,22 @@ export default async function BillingSettingsPage() {
   }
   // A plan belongs to a provider or shop role. An account without one has
   // no Billing tab (settings-nav.tsx), so on this page no tab was marked;
-  // it goes to the settings it does have.
-  const hasPlan = session.user.roles.some(
-    (role) => role !== "CUSTOMER" && role !== "ADMIN",
-  );
+  // it goes to the settings it does have. "Has one" includes a role whose
+  // plan has run out: the session lists active roles only, and this page
+  // is where a lapsed provider pays to come back — the "plan ended" email
+  // links here.
+  const userRoles = await getBillingOverview(session.user.id);
+  const hasPlan =
+    userRoles.length > 0 ||
+    session.user.roles.some((role) => role !== "CUSTOMER" && role !== "ADMIN");
   if (!hasPlan) {
     redirect("/dashboard/settings");
   }
 
-  const localPaymentsEnabled =
-    features.momoEnabled ||
-    features.zalopayEnabled ||
-    features.bankTransferEnabled;
-
   // Dormant while BILLING_ENABLED=false — see CLAUDE.md. Falls through to
-  // the local-rail picker below whenever at least one of those is on;
-  // only shows this flat message when every payment method is off.
-  if (!features.billingEnabled && !localPaymentsEnabled) {
+  // the local-rail picker below whenever MoMo, ZaloPay or bank transfer is
+  // on; only shows this flat message when every payment method is off.
+  if (!isAnyPaymentMethodEnabled()) {
     const t = await getTranslations("dashboardSettings.billing");
     return (
       <div className="rounded-[var(--fg-radius-lg)] border border-border-subtle bg-surface-card p-8 text-center">
@@ -56,8 +55,6 @@ export default async function BillingSettingsPage() {
       </div>
     );
   }
-
-  const userRoles = await getBillingOverview(session.user.id);
 
   if (!features.billingEnabled) {
     return (

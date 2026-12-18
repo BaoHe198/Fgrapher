@@ -26,7 +26,7 @@ import {
   SQL_FOLD_FROM,
   SQL_FOLD_TO,
 } from "@/lib/vietnam/fold";
-import { features } from "@/lib/features";
+import { isAnyPaymentMethodEnabled } from "@/lib/features";
 import { FREE_PLAN } from "@/lib/payments/free-plan";
 import {
   KYC_PURGE_AFTER_DAYS,
@@ -117,9 +117,10 @@ export async function getAdminStats() {
       where: {
         status: { in: ["ACTIVE", "TRIALING"] },
         currentPeriodEnd: { lte: new Date(Date.now() + 7 * 86_400_000) },
-        // A free plan renews itself while billing is off — nothing for an
-        // admin to do about it, so it doesn't belong in an alert count.
-        ...(features.billingEnabled ? {} : { NOT: { plan: FREE_PLAN } }),
+        // A free plan renews itself while no payment method is on —
+        // nothing for an admin to do about it, so it doesn't belong in an
+        // alert count. Once one is on, free plans run out like any other.
+        ...(isAnyPaymentMethodEnabled() ? {} : { NOT: { plan: FREE_PLAN } }),
       },
     }),
   ]);

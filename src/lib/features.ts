@@ -37,7 +37,8 @@ export const features = {
   // independent of billingEnabled (which is Stripe-specific and stays
   // permanently off per CLAUDE.md rule 1). Each defaults off; flip on
   // only once the business is actually ready to charge — see
-  // src/services/payments.ts.
+  // src/services/payments.ts. Turning any one on also stops free plans
+  // renewing themselves: see isAnyPaymentMethodEnabled() below.
   momoEnabled: env.MOMO_ENABLED,
   zalopayEnabled: env.ZALOPAY_ENABLED,
   bankTransferEnabled: env.BANK_TRANSFER_ENABLED,
@@ -49,3 +50,25 @@ export const features = {
   // only for visitors who allowed analytics cookies (app/layout.tsx).
   vercelAnalyticsEnabled: env.VERCEL_ANALYTICS_ENABLED,
 } as const;
+
+type PaymentFlags = Pick<
+  typeof features,
+  "billingEnabled" | "momoEnabled" | "zalopayEnabled" | "bankTransferEnabled"
+>;
+
+/**
+ * Whether a provider can pay for a plan at all right now: MoMo, ZaloPay or
+ * bank transfer is on. Stripe (billingEnabled) counts too, but CLAUDE.md
+ * rule 1 keeps it off for good. Ask this, not one flag, wherever the
+ * answer is "can this person pay?" — chiefly whether free plans still renew
+ * themselves (lib/payments/free-plan.ts). All off is the production state
+ * today. `flags` exists for tests.
+ */
+export function isAnyPaymentMethodEnabled(flags: PaymentFlags = features) {
+  return (
+    flags.billingEnabled ||
+    flags.momoEnabled ||
+    flags.zalopayEnabled ||
+    flags.bankTransferEnabled
+  );
+}

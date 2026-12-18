@@ -9,7 +9,12 @@ import {
   subscriptionEndedEmailHtml,
   welcomeSubscriptionEmailHtml,
 } from "@/lib/email";
-import { FREE_PLAN, freePlanTermEnd } from "@/lib/payments/free-plan";
+import {
+  FREE_PLAN,
+  freePlanTermEnd,
+  rolesEligibleForFreePlan,
+} from "@/lib/payments/free-plan";
+import { isAnyPaymentMethodEnabled } from "@/lib/features";
 import { revalidatePublicProfile } from "@/lib/cache";
 import { db } from "@/lib/db";
 import { intervalForPriceId, ROLE_PLANS } from "@/lib/constants/plans";
@@ -420,12 +425,31 @@ export async function assignManualPlan({
 
 // Called from /api/auth/register when BILLING_ENABLED=false — every new
 // paid-role signup gets a free plan immediately instead of being routed
-// through Stripe Checkout. It renews itself for as long as billing stays
-// off — see lib/payments/free-plan.ts.
+// through Stripe Checkout. It renews itself for as long as no payment
+// method is on, and runs out at the end of its term once one is — see
+// lib/payments/free-plan.ts. In that second state a role that already has
+// a plan (running or run out) is skipped: a free plan is a one-time start,
+// not something adding the role again hands out anew.
 export async function assignFreePlan(userId: string, roles: Role[]) {
+  const paymentsEnabled = isAnyPaymentMethodEnabled();
+  const rolesWithPlan = paymentsEnabled
+    ? new Set(
+        (
+          await db.subscription.findMany({
+            where: { userRole: { userId, role: { in: roles } } },
+            select: { userRole: { select: { role: true } } },
+          })
+        ).map((subscription) => subscription.userRole.role),
+      )
+    : new Set<Role>();
+  const eligible = rolesEligibleForFreePlan(
+    roles,
+    rolesWithPlan,
+    paymentsEnabled,
+  );
   const expiresAt = freePlanTermEnd(new Date());
   return Promise.all(
-    roles.map((role) =>
+    eligible.map((role) =>
       assignManualPlan({ userId, role, plan: FREE_PLAN, expiresAt }),
     ),
   );

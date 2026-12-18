@@ -151,6 +151,13 @@ export function RolesSettings({
         });
         return;
       }
+      // The role was added but has no plan yet (a free plan already used
+      // up, once payments are on): paying is the next step, not "done".
+      if (body.data?.awaitingPlan?.length) {
+        toast.add({ title: body.message, type: "info" });
+        router.push("/dashboard/settings/billing");
+        return;
+      }
       await syncRoles(t("activated", { role: roleT(role) }));
     } catch {
       toast.add({ title: t("activateFailed"), type: "error" });

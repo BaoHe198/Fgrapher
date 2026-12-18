@@ -1536,7 +1536,8 @@
       "removeFailed": "Couldn't remove this role, please try again",
       "changeRequestFailed": "Couldn't submit the request, please try again",
       "modelGuidelinesRequired": "You must confirm you are 18 or over and accept the content guidelines before taking the Model role.",
-      "roleChangeAdminOnly": "Only an admin can change a provider role. If you need a different role, please contact support."
+      "roleChangeAdminOnly": "Only an admin can change a provider role. If you need a different role, please contact support.",
+      "awaitingPlan": "Role added. This role needs an active plan — pay for one to make your profile visible and bookable."
     },
     "phone": {
       "notConfigured": "Phone verification isn't configured on this system",
@@ -4372,6 +4373,12 @@
         "heading": "Your plan is about to end",
         "body": "Your {role} plan ends on {periodEndLabel}. It does not renew by itself: pay before then to keep your profile visible and bookable. After that date the profile is hidden until you renew; your data is kept.",
         "cta": "Renew plan"
+      },
+      "freePlanEnding": {
+        "subject": "Your free period on Fgrapher is ending",
+        "heading": "Your free period is ending",
+        "body": "The free plan for your {role} role ends on {periodEndLabel} and will not renew. Choose a plan and pay before then to keep your profile visible and bookable. After that date the profile is hidden until you pay; your data is kept.",
+        "cta": "See plans"
       },
       "scheduleDigest": {
         "eveningSubject": "{count} jobs tomorrow ({day}) — Fgrapher",

@@ -154,11 +154,30 @@ export async function POST(request: Request) {
       await assignFreePlan(session.user.id, paidRoles);
     }
 
+    // A paid role can come out of this still inactive: once a payment
+    // method is on, a role whose plan has run out is not given another free
+    // one (assignFreePlan), and with free-granting switched off no role is.
+    // Say so, so the screen sends them to pay instead of reporting the role
+    // as switched on.
+    const awaitingPlan =
+      paidRoles.length > 0
+        ? (
+            await db.userRole.findMany({
+              where: {
+                userId: session.user.id,
+                role: { in: paidRoles },
+                active: false,
+              },
+              select: { role: true },
+            })
+          ).map((r) => r.role)
+        : [];
+
     return NextResponse.json(
       {
-        data: { roles: userRoles.map((r) => r.role) },
+        data: { roles: userRoles.map((r) => r.role), awaitingPlan },
         error: null,
-        message: t("saved"),
+        message: awaitingPlan.length > 0 ? t("awaitingPlan") : t("saved"),
       },
       { status: 200 },
     );

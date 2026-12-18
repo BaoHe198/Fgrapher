@@ -1536,7 +1536,8 @@
       "removeFailed": "Không thể xóa vai trò, vui lòng thử lại",
       "changeRequestFailed": "Không thể gửi yêu cầu, vui lòng thử lại",
       "modelGuidelinesRequired": "Bạn cần xác nhận đã đủ 18 tuổi và đồng ý với quy tắc nội dung trước khi nhận vai trò Người mẫu.",
-      "roleChangeAdminOnly": "Chỉ quản trị viên mới đổi được vai trò nhà cung cấp. Nếu bạn cần vai trò khác, hãy liên hệ bộ phận hỗ trợ."
+      "roleChangeAdminOnly": "Chỉ quản trị viên mới đổi được vai trò nhà cung cấp. Nếu bạn cần vai trò khác, hãy liên hệ bộ phận hỗ trợ.",
+      "awaitingPlan": "Đã thêm vai trò. Vai trò này cần một gói đang hoạt động — hãy thanh toán gói để hồ sơ được hiển thị và nhận đặt lịch."
     },
     "phone": {
       "notConfigured": "Xác minh số điện thoại chưa được cấu hình trên hệ thống",
@@ -4372,6 +4373,12 @@
         "heading": "Gói của bạn sắp hết hạn",
         "body": "Gói {role} của bạn hết hạn vào {periodEndLabel}. Gói không tự gia hạn: hãy thanh toán trước ngày đó để hồ sơ tiếp tục hiển thị và nhận đặt lịch. Sau ngày đó hồ sơ sẽ tạm ẩn cho tới khi bạn gia hạn; dữ liệu của bạn vẫn được giữ nguyên.",
         "cta": "Gia hạn gói"
+      },
+      "freePlanEnding": {
+        "subject": "Thời gian miễn phí trên Fgrapher sắp kết thúc",
+        "heading": "Thời gian miễn phí của bạn sắp kết thúc",
+        "body": "Gói miễn phí cho vai trò {role} của bạn kết thúc vào {periodEndLabel} và sẽ không tự gia hạn nữa. Hãy chọn gói và thanh toán trước ngày đó để hồ sơ tiếp tục hiển thị và nhận đặt lịch. Sau ngày đó hồ sơ sẽ tạm ẩn cho tới khi bạn thanh toán; dữ liệu của bạn vẫn được giữ nguyên.",
+        "cta": "Xem các gói"
       },
       "scheduleDigest": {
         "eveningSubject": "Ngày mai bạn có {count} việc ({day}) — Fgrapher",
