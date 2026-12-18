@@ -691,6 +691,28 @@ Hệ thống có hạ tầng cho:
 Code chỉ thực thi quy tắc đã mô tả; luật sư vẫn phải xác nhận căn cứ, thời hạn và
 nội dung chính sách trước khi ra mắt.
 
+### Tài khoản bị vô hiệu hóa: khôi phục và tự xóa sau 30 ngày (18/12/2026)
+
+Quyết định của chủ dự án. Chi tiết vận hành: `docs/ops/xoa-tai-khoan.md`.
+
+- "Vô hiệu hóa tài khoản" (người dùng) và "Xóa tài khoản" (admin) chỉ đặt
+  `User.deletedAt`, sau khi `windDownAccount()` hủy lịch đặt, yêu cầu, báo giá
+  và đơn hàng còn mở. Hồ sơ, tin đăng, bài viết không bị sửa: mọi trang công
+  khai lọc theo `deletedAt` của chủ tài khoản.
+- Trong `CLOSED_ACCOUNT_RETENTION_DAYS` (30 ngày, `lib/account/closure.ts`),
+  admin bấm "Khôi phục tài khoản" ở `/admin/users/[id]` (lọc "Đã vô hiệu hóa" ở
+  danh sách người dùng). Khôi phục xóa `deletedAt`, ghi `AdminAction` +
+  `AuditLog` (`ACCOUNT_RESTORED`) và gửi email qua outbox. Hồ sơ hiện lại như
+  cũ; những gì đã hủy vẫn giữ trạng thái hủy. Không khôi phục được khi tài
+  khoản có yêu cầu xóa dữ liệu đang mở (admin từ chối yêu cầu đó trước).
+- Quá 30 ngày, cron hằng ngày `/api/cron/purge-kyc-documents` ẩn danh hóa tài
+  khoản qua đúng `processDeletion()`, với một `DataRequest` loại `DELETION`
+  được hoàn tất và một dòng `AuditLog` `ACCOUNT_AUTO_ERASED`. Sau đó nút khôi
+  phục không còn.
+- File Cloudinary: `processDeletion()` và việc xóa hồ sơ khi gỡ/đổi vai trò đưa
+  file của các dòng bị xóa vào hàng đợi `pending_cloud_uploads`; cron
+  `purge-unused-uploads` xóa file khi không còn dòng nào trỏ tới.
+
 ## 17. Chất lượng và vận hành
 
 Project có lint, typecheck, unit/integration test, Playwright E2E/smoke/visual, build
