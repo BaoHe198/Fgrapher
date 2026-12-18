@@ -14,6 +14,11 @@ import {
   updateAdminNotes,
   verifyUser,
 } from "@/services/admin";
+import {
+  adminChangeProviderRole,
+  roleChangeErrorMessage,
+  RoleChangeRequestError,
+} from "@/services/role-change-requests";
 import { assignManualPlan } from "@/services/subscription";
 
 export async function GET(
@@ -69,6 +74,7 @@ export async function PATCH(
       );
     }
 
+    let details: Record<string, unknown> = parsed.data;
     // Every branch performs its action and the response is then read back
     // through getAdminUserDetail: the helpers return the raw row (password
     // hash included), which used to be sent to the browser as it was.
@@ -114,6 +120,15 @@ export async function PATCH(
           expiresAt: new Date(parsed.data.expiresAt),
         });
         break;
+      case "change_role": {
+        const { fromRole } = await adminChangeProviderRole({
+          userId: id,
+          toRole: parsed.data.toRole,
+          adminId: session.user.id,
+        });
+        details = { ...parsed.data, fromRole };
+        break;
+      }
     }
     const user = await getAdminUserDetail(id);
 
@@ -122,7 +137,7 @@ export async function PATCH(
       action: parsed.data.action,
       targetType: "user",
       targetId: id,
-      details: parsed.data,
+      details,
     });
 
     return NextResponse.json(
@@ -134,6 +149,16 @@ export async function PATCH(
       return NextResponse.json(
         { data: null, error: "unauthorized", message: err.message },
         { status: err.status },
+      );
+    }
+    if (err instanceof RoleChangeRequestError) {
+      return NextResponse.json(
+        {
+          data: null,
+          error: err.message,
+          message: roleChangeErrorMessage(t, err),
+        },
+        { status: 400 },
       );
     }
 

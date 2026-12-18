@@ -15,15 +15,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { PAID_ROLES, SELLER_ROLES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -119,31 +110,24 @@ export function RolesSettings({
     startRefresh(() => router.refresh());
   };
   const [activatingRole, setActivatingRole] = useState<Role | null>(null);
-  const [removingRole, setRemovingRole] = useState<Role | null>(null);
-  const [changeRequestRole, setChangeRequestRole] = useState<Role | null>(null);
-  const [changeRequestTarget, setChangeRequestTarget] = useState<Role | "">("");
-  const [changeRequestReason, setChangeRequestReason] = useState("");
-  const [isSubmittingRequest, setIsSubmittingRequest] = useState(false);
   // A model accepts the content guidelines before the role is theirs, here
-  // as at sign-up. Never pre-ticked; one tick each for the two ways in
-  // (adding the role, asking to change to it).
+  // as at sign-up. Never pre-ticked.
   const [modelGuidelinesAccepted, setModelGuidelinesAccepted] = useState(false);
-  const [changeGuidelinesAccepted, setChangeGuidelinesAccepted] =
-    useState(false);
   const activeRoles = currentRoles.filter((r) => r !== "CUSTOMER");
-  // MVP scope decision — one provider role per account (CLAUDE.md): once
-  // an account already holds one, hide the option to add another entirely
-  // rather than letting them pick a second. The API route enforces this
-  // too, this is just so the option never shows up to begin with.
+  // One provider role per account, and only an admin changes it (project
+  // owner, 18/12/2026). A customer-only account picks its first one here;
+  // once it holds one — active or not, so `verifications`, which lists
+  // every provider role row — the list is gone and the page points to
+  // support instead. The API route refuses the same.
   // Product-only shops stay hidden while Chợ F is disabled.
-  const availableRoles =
-    activeRoles.length > 0
-      ? []
-      : PAID_ROLES.filter(
-          (r) =>
-            !currentRoles.includes(r) &&
-            (marketplaceEnabled || !SELLER_ROLES.includes(r)),
-        );
+  const hasProviderRole = activeRoles.length > 0 || verifications.length > 0;
+  const availableRoles = hasProviderRole
+    ? []
+    : PAID_ROLES.filter(
+        (r) =>
+          !currentRoles.includes(r) &&
+          (marketplaceEnabled || !SELLER_ROLES.includes(r)),
+      );
   const verificationByRole = new Map(verifications.map((v) => [v.role, v]));
 
   const activateRole = async (role: Role) => {
@@ -174,77 +158,6 @@ export function RolesSettings({
       setActivatingRole(null);
     }
   };
-
-  // MVP-stage-only: undoing a self-activated role is allowed as long as
-  // it's never been verified — once VERIFIED, removal has to go through
-  // an admin like everything else billing-adjacent while
-  // BILLING_ENABLED=false. The API enforces this too; this is just the UI
-  // gate.
-  const removeRole = async (role: Role) => {
-    if (!window.confirm(t("removeRoleConfirm", { role: roleT(role) }))) return;
-    setRemovingRole(role);
-    try {
-      const res = await fetch(`/api/users/roles/${role}`, { method: "DELETE" });
-      const body = await res.json();
-      if (!res.ok) {
-        toast.add({ title: body.message ?? t("removeFailed"), type: "error" });
-        return;
-      }
-      await syncRoles(t("removed", { role: roleT(role) }));
-    } catch {
-      toast.add({ title: t("removeFailed"), type: "error" });
-    } finally {
-      setRemovingRole(null);
-    }
-  };
-
-  const openChangeRequestDialog = (role: Role) => {
-    setChangeRequestRole(role);
-    setChangeRequestTarget("");
-    setChangeRequestReason("");
-    setChangeGuidelinesAccepted(false);
-  };
-
-  const submitRoleChangeRequest = async () => {
-    if (!changeRequestTarget) return;
-    setIsSubmittingRequest(true);
-    try {
-      const res = await fetch("/api/users/role-change-requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          toRole: changeRequestTarget,
-          reason: changeRequestReason.trim() || undefined,
-          ...(changeRequestTarget === "MODEL"
-            ? { acceptedContentGuidelines: changeGuidelinesAccepted }
-            : {}),
-        }),
-      });
-      const body = await res.json();
-      if (!res.ok) {
-        toast.add({
-          title: body.message ?? t("changeRequestFailed"),
-          type: "error",
-        });
-        return;
-      }
-      toast.add({ title: t("changeRequestSubmitted"), type: "success" });
-      setChangeRequestRole(null);
-      router.refresh();
-    } catch {
-      toast.add({ title: t("changeRequestFailed"), type: "error" });
-    } finally {
-      setIsSubmittingRequest(false);
-    }
-  };
-
-  const changeRequestTargetOptions = changeRequestRole
-    ? PAID_ROLES.filter(
-        (r) =>
-          r !== changeRequestRole &&
-          (marketplaceEnabled || !SELLER_ROLES.includes(r)),
-      )
-    : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -281,8 +194,6 @@ export function RolesSettings({
           const needsVerification =
             verification?.verificationStatus === "UNVERIFIED" ||
             verification?.verificationStatus === "REJECTED";
-          const canRemove = verification?.verificationStatus !== "VERIFIED";
-          const isRemoving = removingRole === role;
 
           return (
             <Card key={role} className="fg-icon-hover flex flex-col gap-3">
@@ -303,34 +214,15 @@ export function RolesSettings({
                   >
                     {t("manage")}
                   </Button>
-                  {canRemove ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-danger"
-                      disabled={removingRole !== null || isRefreshing}
-                      onClick={() => removeRole(role)}
-                    >
-                      {isRemoving ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : null}
-                      {t("removeRole")}
-                    </Button>
-                  ) : pendingRoleChangeRequest?.fromRole === role ? (
+                  {/* A request sent before only admins could change roles
+                      is still reviewed (18/12/2026). */}
+                  {pendingRoleChangeRequest?.fromRole === role ? (
                     <Badge variant="warning">
                       {t("pendingRequestBadge", {
                         role: roleT(pendingRoleChangeRequest.toRole),
                       })}
                     </Badge>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => openChangeRequestDialog(role)}
-                    >
-                      {t("requestRoleChange")}
-                    </Button>
-                  )}
+                  ) : null}
                 </div>
               </div>
 
@@ -364,6 +256,21 @@ export function RolesSettings({
             </Card>
           );
         })}
+
+        {hasProviderRole ? (
+          <p className="text-body-sm text-text-secondary">
+            {t.rich("changeRoleContactSupport", {
+              link: (chunks) => (
+                <Link
+                  href="/contact"
+                  className="text-text-link hover:underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </p>
+        ) : null}
       </div>
 
       {availableRoles.length > 0 ? (
@@ -446,99 +353,6 @@ export function RolesSettings({
           })}
         </div>
       ) : null}
-
-      <Dialog
-        open={changeRequestRole !== null}
-        onOpenChange={(open) => {
-          if (!open) setChangeRequestRole(null);
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {changeRequestRole
-                ? t("requestRoleChangeDialogTitle", {
-                    role: roleT(changeRequestRole),
-                  })
-                : ""}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="flex flex-col gap-3">
-            {/* Approval removes the old role's profile outright — albums,
-                photos and service packages with it (services/
-                role-change-requests.ts). Removing an unverified role warns
-                about that; this dialog, for the verified providers who
-                have the most to lose, said nothing (found 19/11/2026). */}
-            {changeRequestRole ? (
-              <p className="rounded-[var(--fg-radius-md)] bg-warning-bg p-3 text-body-sm text-warning">
-                {t("requestRoleChangeWarning", {
-                  role: roleT(changeRequestRole),
-                })}
-              </p>
-            ) : null}
-            <NativeSelect
-              label={t("requestRoleChangeTargetLabel")}
-              value={changeRequestTarget}
-              onChange={(value) => setChangeRequestTarget(value as Role | "")}
-              options={[
-                { value: "", label: t("requestRoleChangeTargetPlaceholder") },
-                ...changeRequestTargetOptions.map((r) => ({
-                  value: r,
-                  label: roleT(r),
-                })),
-              ]}
-            />
-            <Textarea
-              placeholder={t("requestRoleChangeReasonPlaceholder")}
-              rows={3}
-              value={changeRequestReason}
-              onChange={(e) => setChangeRequestReason(e.target.value)}
-            />
-            {changeRequestTarget === "MODEL" ? (
-              <Checkbox
-                checked={changeGuidelinesAccepted}
-                onCheckedChange={(checked) =>
-                  setChangeGuidelinesAccepted(checked === true)
-                }
-                label={
-                  <>
-                    {registerT("contentGuidelinesConfirm")}
-                    <Link
-                      href="/guidelines"
-                      target="_blank"
-                      className="text-text-link hover:underline"
-                    >
-                      {registerT("contentGuidelinesLink")}
-                    </Link>
-                  </>
-                }
-              />
-            ) : null}
-          </div>
-          <DialogFooter>
-            <Button
-              variant="secondary"
-              onClick={() => setChangeRequestRole(null)}
-            >
-              {t("requestRoleChangeCancel")}
-            </Button>
-            <Button
-              variant="accent"
-              disabled={
-                !changeRequestTarget ||
-                isSubmittingRequest ||
-                (changeRequestTarget === "MODEL" && !changeGuidelinesAccepted)
-              }
-              onClick={submitRoleChangeRequest}
-            >
-              {isSubmittingRequest ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : null}
-              {t("requestRoleChangeSubmit")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

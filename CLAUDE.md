@@ -170,16 +170,26 @@ scope decision, self-service is capped to at most one active PAID/provider
 role per account at a time** (`PAID_ROLES`: PHOTOGRAPHER, VIDEOGRAPHER,
 MAKEUP_ARTIST, STUDIO, CAMERA_SHOP, MODEL) — registration only lets you pick
 one, and `/dashboard/settings/roles` hides "add another role" entirely once
-one is active; the current role must be removed first. Enforced both
-client-side and server-side (`/api/auth/register`, `/api/users/roles`).
-An **unverified** role can be self-removed and swapped for a different one
-directly; a **verified** role cannot (`UserRole.verificationStatus`) — the
-user instead submits a `RoleChangeRequest` (self-service "Yêu cầu đổi vai
-trò" button on `/dashboard/settings/roles`) that an admin approves/rejects
-at `/admin/role-change-requests` (`services/role-change-requests.ts`);
-approval performs the same remove-old/activate-new operation the
-unverified self-service path uses. CUSTOMER is unaffected and always
-coexists. This keeps launch simpler
+the account holds one. Enforced both client-side and server-side
+(`/api/auth/register`, `/api/users/roles`).
+**Only an admin changes a provider role** (project owner, 18/12/2026) —
+verified or not. A customer-only account can still add its first provider
+role itself; after that the roles page just shows the role and points to
+`/contact`. The user routes refuse (403, `admin_only`): removing a role
+(`DELETE /api/users/roles/[role]`), adding a different one
+(`POST /api/users/roles`), and new `RoleChangeRequest`s
+(`POST /api/users/role-change-requests`). The admin changes it with "Đổi
+vai trò" on `/admin/users/[id]` (logged as an `AdminAction`); requests
+sent before the rule changed stay reviewable at
+`/admin/role-change-requests`. Both run the one `changeProviderRole` in
+`services/role-change-requests.ts` (old role's identity documents, open
+offers, profile and row deleted; new role active, empty, unverified), which
+refuses while the account still has upcoming bookings as the provider of
+the old role — PENDING or CONFIRMED and not started, crew-hire child
+bookings included (`upcomingProviderBookingsWhere` in
+`lib/booking-window.ts`); the admin sees the count and has them finished
+or cancelled first. CUSTOMER is unaffected and always coexists. This keeps
+launch simpler
 (dashboard, billing, verification all assume a single active provider
 identity for now) — revisit if multi-role providers become a real need
 post-launch. Roles determine UI visibility, permissions, and billing:

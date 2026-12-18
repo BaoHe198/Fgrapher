@@ -1172,6 +1172,16 @@
           "CANCELLED": "Đã hủy",
           "EXPIRED": "Đã hết hạn",
           "TRIALING": "Dùng thử"
+        },
+        "changeRole": {
+          "title": "Đổi vai trò",
+          "current": "Vai trò hiện tại: {role}",
+          "warning": "Đổi vai trò sẽ xóa hẳn hồ sơ {role} của người này (album, ảnh, gói dịch vụ) và không khôi phục được. Vai trò mới bắt đầu bằng hồ sơ trống và cần xác minh danh tính lại.",
+          "blocked": "Chưa đổi được: còn {count} lịch đặt sắp tới với vai trò hiện tại (đang chờ hoặc đã xác nhận). Hãy để các lịch này hoàn thành hoặc được hủy trước.",
+          "newRole": "Vai trò mới",
+          "placeholder": "Chọn vai trò",
+          "submit": "Đổi vai trò",
+          "confirm": "Đổi từ {from} sang {to}? Hồ sơ {from} sẽ bị xóa và không khôi phục được."
         }
       },
       "reports": {
@@ -1243,7 +1253,7 @@
       },
       "roleChangeRequests": {
         "title": "Yêu cầu đổi vai trò",
-        "description": "Vai trò nhà cung cấp đã xác minh không thể tự xóa — người dùng gửi yêu cầu ở đây để đổi sang vai trò khác. Sắp xếp theo lượt gửi cũ nhất trước.",
+        "description": "Các yêu cầu người dùng đã gửi trước khi việc đổi vai trò chuyển sang chỉ do quản trị viên làm. Từ nay, đổi vai trò tại trang chi tiết người dùng. Không duyệt được khi tài khoản còn lịch đặt sắp tới với vai trò cũ. Sắp xếp theo lượt gửi cũ nhất trước.",
         "empty": "Không có yêu cầu nào đang chờ",
         "submittedToday": "Gửi hôm nay",
         "waitingOneDay": "Đã chờ 1 ngày",
@@ -1523,18 +1533,10 @@
       "saved": "Đã lưu vai trò",
       "saveFailed": "Không thể lưu vai trò, vui lòng thử lại",
       "invalidRole": "Vai trò không hợp lệ",
-      "onlyOneProviderRole": "Bạn chỉ có thể kích hoạt 1 vai trò nhà cung cấp. Hãy xóa vai trò hiện tại trước khi thêm vai trò khác.",
-      "roleNotFound": "Bạn chưa có vai trò này",
-      "cannotRemoveVerified": "Không thể xóa vai trò đã được xác minh",
-      "removed": "Đã xóa vai trò",
       "removeFailed": "Không thể xóa vai trò, vui lòng thử lại",
-      "changeRequestSubmitted": "Đã gửi yêu cầu đổi vai trò, chờ quản trị viên duyệt",
       "changeRequestFailed": "Không thể gửi yêu cầu, vui lòng thử lại",
-      "changeRequestNoActiveRole": "Bạn chưa có vai trò nhà cung cấp nào đang hoạt động",
-      "changeRequestNotVerified": "Vai trò này chưa được xác minh — bạn có thể tự xóa và thêm vai trò khác trực tiếp",
-      "changeRequestSameRole": "Vai trò mới phải khác vai trò hiện tại",
-      "changeRequestAlreadyPending": "Bạn đã có một yêu cầu đổi vai trò đang chờ duyệt",
-      "modelGuidelinesRequired": "Bạn cần xác nhận đã đủ 18 tuổi và đồng ý với quy tắc nội dung trước khi nhận vai trò Người mẫu."
+      "modelGuidelinesRequired": "Bạn cần xác nhận đã đủ 18 tuổi và đồng ý với quy tắc nội dung trước khi nhận vai trò Người mẫu.",
+      "roleChangeAdminOnly": "Chỉ quản trị viên mới đổi được vai trò nhà cung cấp. Nếu bạn cần vai trò khác, hãy liên hệ bộ phận hỗ trợ."
     },
     "phone": {
       "notConfigured": "Xác minh số điện thoại chưa được cấu hình trên hệ thống",
@@ -1670,7 +1672,13 @@
       "serviceRequestAlreadyReviewed": "Yêu cầu này đã được xử lý",
       "serviceRequestReviewFailed": "Không thể xử lý yêu cầu",
       "documentNotOnFile": "Giấy tờ này không còn trên hệ thống: chưa được nộp, hoặc đã tự xóa khi hết thời hạn lưu.",
-      "verificationNotPending": "Hồ sơ xác minh này không còn chờ duyệt — có thể một quản trị viên khác vừa xử lý. Tải lại trang để xem kết quả."
+      "verificationNotPending": "Hồ sơ xác minh này không còn chờ duyệt — có thể một quản trị viên khác vừa xử lý. Tải lại trang để xem kết quả.",
+      "roleChangeUpcomingBookings": "Chưa đổi được vai trò: tài khoản này còn {count} lịch đặt sắp tới với vai trò hiện tại. Hãy để các lịch này hoàn thành hoặc được hủy trước.",
+      "roleChangeNoProviderRole": "Tài khoản này chưa có vai trò nhà cung cấp nào",
+      "roleChangeRoleNotHeld": "Tài khoản không còn giữ vai trò cũ ghi trong yêu cầu này",
+      "roleChangeSameRole": "Vai trò mới phải khác vai trò hiện tại",
+      "roleChangeInvalidRole": "Vai trò không hợp lệ",
+      "roleChangeFailed": "Không đổi được vai trò, vui lòng thử lại"
     },
     "auth": {
       "invalidInput": "Dữ liệu không hợp lệ",
@@ -3566,22 +3574,9 @@
       "activate": "Kích hoạt",
       "activated": "Đã kích hoạt vai trò {role}",
       "activateFailed": "Không thể kích hoạt vai trò này, vui lòng thử lại",
-      "removeRole": "Xóa vai trò",
-      "removeRoleConfirm": "Xóa vai trò {role}? Hồ sơ và thông tin đã nhập cho vai trò này (nếu có) sẽ bị xóa.",
-      "removed": "Đã xóa vai trò {role}",
-      "removeFailed": "Không thể xóa vai trò này, vui lòng thử lại",
-      "requestRoleChange": "Yêu cầu đổi vai trò",
-      "requestRoleChangeDialogTitle": "Yêu cầu đổi từ {role} sang vai trò khác",
-      "requestRoleChangeTargetLabel": "Vai trò mới",
-      "requestRoleChangeTargetPlaceholder": "Chọn vai trò",
-      "requestRoleChangeReasonPlaceholder": "Lý do (không bắt buộc)",
-      "requestRoleChangeCancel": "Hủy",
-      "requestRoleChangeSubmit": "Gửi yêu cầu",
       "pendingRequestBadge": "Đang chờ duyệt đổi sang {role}",
-      "changeRequestSubmitted": "Đã gửi yêu cầu đổi vai trò",
-      "changeRequestFailed": "Không thể gửi yêu cầu, vui lòng thử lại",
-      "oneProviderRoleNote": "Mỗi tài khoản có một vai trò nhà cung cấp tại một thời điểm. Bạn có thể đổi sau.",
-      "requestRoleChangeWarning": "Khi yêu cầu được duyệt, hồ sơ {role} của bạn sẽ bị xóa cùng toàn bộ album, ảnh và gói dịch vụ trong đó, và không khôi phục được. Vai trò mới bắt đầu bằng hồ sơ trống và cần xác minh lại."
+      "oneProviderRoleNote": "Mỗi tài khoản có một vai trò nhà cung cấp. Sau khi chọn, muốn đổi vai trò bạn cần liên hệ bộ phận hỗ trợ.",
+      "changeRoleContactSupport": "Muốn đổi sang vai trò khác? Hãy <link>liên hệ bộ phận hỗ trợ</link>, quản trị viên sẽ đổi giúp bạn."
     },
     "nav": {
       "profile": "Hồ sơ",
@@ -4386,6 +4381,9 @@
         "intro": "Bạn có {count} việc đã xác nhận:",
         "cta": "Mở lịch làm việc",
         "availabilityNudge": "Có buổi mới nhận ngoài Fgrapher hay ngày nào sắp bận? Cập nhật lịch hôm nay và 7 ngày tới để khách không đặt nhầm giờ bạn đã có việc."
+      },
+      "roleChangedByAdmin": {
+        "heading": "Vai trò của bạn đã được thay đổi"
       }
     },
     "notifications": {

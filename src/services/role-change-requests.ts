@@ -1,6 +1,7 @@
 import type { Role, RoleChangeRequest } from "@prisma/client";
 import { getTranslations } from "next-intl/server";
 
+import { upcomingProviderBookingsWhere } from "@/lib/booking-window";
 import { revalidatePublicProfile } from "@/lib/cache";
 import { bookingEmailShell } from "@/lib/email";
 import { db } from "@/lib/db";
@@ -13,65 +14,267 @@ import { notifyCritical } from "@/services/notification";
 import { withdrawOffer } from "@/services/request-offers";
 import { purgeKycDocumentsNow } from "@/services/verification";
 
-// MVP scope decision (CLAUDE.md) — an account holds at most one active
-// provider role, and a VERIFIED role can't be self-removed (UserRole.
-// verificationStatus). Switching to a different role while verified goes
-// through this admin-approved request instead, mirroring the existing
-// verification-queue pattern in this same file's sibling, services/admin.ts.
+// Only an admin changes an account's provider role (project owner,
+// 18/12/2026). The account holder can add a first provider role to a
+// customer-only account, and nothing more: removing or swapping it, and
+// asking for a swap through a RoleChangeRequest, are refused by the user
+// routes. An admin changes it from the user's page (adminChangeProviderRole)
+// or by approving a request that was already waiting when the rule changed
+// (reviewRoleChangeRequest); both run changeProviderRole below.
 
-class RoleChangeRequestError extends Error {}
-
-export async function createRoleChangeRequest(
-  userId: string,
-  toRole: Role,
-  reason?: string,
-  acceptedContentGuidelines?: boolean,
-) {
-  // Same gate as sign-up and as adding the role in settings: nobody becomes
-  // a model without accepting the content guidelines. The request can only
-  // exist with that acceptance, so its creation time is the acceptance time
-  // (recorded on the new role when an admin approves it).
-  if (toRole === "MODEL" && acceptedContentGuidelines !== true) {
-    throw new RoleChangeRequestError("guidelines_required");
+class RoleChangeRequestError extends Error {
+  constructor(
+    message: string,
+    /** For "upcoming_bookings": how many are left to finish or cancel. */
+    readonly upcomingBookings = 0,
+  ) {
+    super(message);
   }
-  if (!features.marketplaceEnabled && toRole === "CAMERA_SHOP") {
+}
+
+const ERROR_MESSAGE_KEY: Record<string, string> = {
+  upcoming_bookings: "roleChangeUpcomingBookings",
+  no_provider_role: "roleChangeNoProviderRole",
+  role_not_held: "roleChangeRoleNotHeld",
+  same_role: "roleChangeSameRole",
+  invalid_role: "roleChangeInvalidRole",
+  not_found: "roleChangeRequestNotFound",
+  already_reviewed: "roleChangeRequestAlreadyReviewed",
+};
+
+/**
+ * The apiMessages.admin message explaining why a role change was refused,
+ * for both admin routes that change a role.
+ */
+export function roleChangeErrorMessage(
+  t: (key: string, values?: Record<string, number>) => string,
+  err: RoleChangeRequestError,
+) {
+  return t(ERROR_MESSAGE_KEY[err.message] ?? "roleChangeFailed", {
+    count: err.upcomingBookings,
+  });
+}
+
+/** See upcomingProviderBookingsWhere. */
+export function countUpcomingProviderBookings(
+  userId: string,
+  role: Role,
+  now = new Date(),
+) {
+  return db.booking.count({
+    where: upcomingProviderBookingsWhere(userId, role, now),
+  });
+}
+
+// One provider role per account; should an older account hold two, the
+// active one is the one being changed.
+function findProviderRole(userId: string) {
+  return db.userRole.findFirst({
+    where: { userId, role: { in: PAID_ROLES } },
+    orderBy: { active: "desc" },
+    select: { role: true },
+  });
+}
+
+/** The provider roles an admin may move an account holding `current` to. */
+export function roleChangeTargets(current: Role) {
+  return PAID_ROLES.filter(
+    (role) =>
+      role !== current &&
+      (features.marketplaceEnabled || role !== "CAMERA_SHOP"),
+  );
+}
+
+/**
+ * What the admin's user page needs to offer "Đổi vai trò": the provider
+ * role the account holds, where it may go, and how many upcoming bookings
+ * stand in the way. Null for an account with no provider role.
+ */
+export async function getRoleChangeOptions(userId: string) {
+  const current = await findProviderRole(userId);
+  if (!current) return null;
+  return {
+    currentRole: current.role,
+    targets: roleChangeTargets(current.role),
+    upcomingBookings: await countUpcomingProviderBookings(userId, current.role),
+  };
+}
+
+/**
+ * Moves an account from its provider role to another one: the old role's
+ * identity documents, open offers, profile (albums, photos and packages
+ * with it) and the role itself go; the new role starts active, empty and
+ * unverified. The one implementation behind both admin paths.
+ *
+ * Refused while the account still has upcoming bookings as the provider of
+ * the old role — the profile they were made against would be deleted under
+ * them. The admin has them finished or cancelled first.
+ */
+async function changeProviderRole({
+  userId,
+  fromRole,
+  toRole,
+  adminId,
+  guidelinesAcceptedAt,
+}: {
+  userId: string;
+  /** The role the caller expects the account to hold, when it knows one. */
+  fromRole?: Role;
+  toRole: Role;
+  adminId: string;
+  /** A MODEL's content-guidelines acceptance, when there is one. */
+  guidelinesAcceptedAt?: Date;
+}) {
+  if (
+    !PAID_ROLES.includes(toRole) ||
+    (!features.marketplaceEnabled && toRole === "CAMERA_SHOP")
+  ) {
     throw new RoleChangeRequestError("invalid_role");
   }
 
-  const currentRole = await db.userRole.findFirst({
-    where: { userId, active: true, role: { in: PAID_ROLES } },
-    select: { role: true, verificationStatus: true },
-  });
-  if (!currentRole) {
-    throw new RoleChangeRequestError("no_active_role");
+  const current = await findProviderRole(userId);
+  if (!current) {
+    throw new RoleChangeRequestError("no_provider_role");
   }
-  // Unverified roles already have a plain self-service remove-then-re-add
-  // path (DELETE /api/users/roles/[role] + POST /api/users/roles) — this
-  // request flow exists specifically for the verified case that path
-  // can't reach.
-  if (currentRole.verificationStatus !== "VERIFIED") {
-    throw new RoleChangeRequestError("not_verified");
+  if (fromRole && current.role !== fromRole) {
+    throw new RoleChangeRequestError("role_not_held");
   }
-  if (currentRole.role === toRole) {
+  if (current.role === toRole) {
     throw new RoleChangeRequestError("same_role");
   }
+  const oldRole = current.role;
 
-  // "One pending request per account" checked and written as one step — a
-  // double press on "Gửi yêu cầu" otherwise left two for the admin queue.
-  return db.$transaction(async (tx) => {
+  // Checked before anything is deleted, and again under the lock below.
+  const upcoming = await countUpcomingProviderBookings(userId, oldRole);
+  if (upcoming > 0) {
+    throw new RoleChangeRequestError("upcoming_bookings", upcoming);
+  }
+
+  // The old role's row is deleted below, and with it the only reference
+  // to the identity documents it was verified with (kept for 90 days
+  // after approval). Delete the files first — see deleteKycFiles.
+  await purgeKycDocumentsNow({ userId, role: oldRole }, "role_removed");
+
+  // Offers made in the old role can never be honoured: accepting one
+  // books that role, which this account is about to stop holding, and the
+  // customer got "Nhà cung cấp hiện không nhận đặt lịch" for an offer
+  // still sitting on their request. Withdrawn here, through the function
+  // that owns that change (it reopens the request when no offer is left).
+  const staleOffers = await db.requestOffer.findMany({
+    where: {
+      providerId: userId,
+      status: "PENDING",
+      request: { role: oldRole },
+    },
+    select: { id: true },
+  });
+  for (const offer of staleOffers) {
+    await withdrawOffer(offer.id, userId);
+  }
+
+  const now = new Date();
+  await db.$transaction(async (tx) => {
+    // Two admins changing the same account at once (or one approving a
+    // request while the other changes the role directly) take turns.
     await lockInTransaction(tx, `role-change:${userId}`);
-    const existingPending = await tx.roleChangeRequest.findFirst({
-      where: { userId, status: "PENDING" },
-      select: { id: true },
+    const stillUpcoming = await tx.booking.count({
+      where: upcomingProviderBookingsWhere(userId, oldRole, now),
     });
-    if (existingPending) {
-      throw new RoleChangeRequestError("already_pending");
+    if (stillUpcoming > 0) {
+      throw new RoleChangeRequestError("upcoming_bookings", stillUpcoming);
     }
 
-    return tx.roleChangeRequest.create({
-      data: { userId, fromRole: currentRole.role, toRole, reason },
+    await tx.profile.deleteMany({ where: { userId, role: oldRole } });
+    await tx.userRole.delete({
+      where: { userId_role: { userId, role: oldRole } },
+    });
+    const guidelines =
+      toRole === "MODEL" && guidelinesAcceptedAt
+        ? { contentGuidelinesAcceptedAt: guidelinesAcceptedAt }
+        : {};
+    await tx.userRole.upsert({
+      where: { userId_role: { userId, role: toRole } },
+      create: { userId, role: toRole, active: true, ...guidelines },
+      update: { active: true, ...guidelines },
+    });
+
+    // A request still waiting for this account is settled by the change:
+    // the one asking for this role is done, any other asked to leave a
+    // role the account no longer holds.
+    await tx.roleChangeRequest.updateMany({
+      where: { userId, status: "PENDING", toRole },
+      data: { status: "APPROVED", reviewedBy: adminId, reviewedAt: now },
+    });
+    await tx.roleChangeRequest.updateMany({
+      where: { userId, status: "PENDING" },
+      data: { status: "REJECTED", reviewedBy: adminId, reviewedAt: now },
     });
   }, LOCKED_TRANSACTION);
+
+  // Mirrors /api/users/roles' own assignFreePlan call (CLAUDE.md's
+  // Stripe ban) — the upsert above only marks the role active, this is
+  // what actually unblocks every subscription-gated feature for it.
+  // See src/lib/features.ts's freeRoleGrantEnabled comment for why
+  // that's now its own condition alongside billingEnabled.
+  if (!features.billingEnabled && features.freeRoleGrantEnabled) {
+    await assignFreePlan(userId, [toRole]);
+  }
+
+  // The old role's Profile (possibly published) is gone and a new role is
+  // active — both the browse role facets and this provider's public
+  // profile change.
+  await revalidatePublicProfile(userId);
+
+  return { fromRole: oldRole, toRole };
+}
+
+/**
+ * "Đổi vai trò" on the admin's user page. The account holder asked for it
+ * through support; there is no request row. A change to MODEL records no
+ * content-guidelines acceptance, because the account holder has not given
+ * one here.
+ */
+export async function adminChangeProviderRole({
+  userId,
+  toRole,
+  adminId,
+}: {
+  userId: string;
+  toRole: Role;
+  adminId: string;
+}) {
+  const result = await changeProviderRole({ userId, toRole, adminId });
+
+  const [roleT, emailT] = await Promise.all([
+    getTranslations("role"),
+    getTranslations("libServices.email"),
+  ]);
+  const body = emailT("roleChangeApproved.body", { role: roleT(toRole) });
+  await notifyCritical({
+    userId,
+    type: "ROLE_CHANGE_APPROVED",
+    title: emailT("roleChangedByAdmin.heading"),
+    message: body,
+    data: { fromRole: result.fromRole, toRole },
+    email: {
+      subject: emailT("roleChangedByAdmin.heading"),
+      html: bookingEmailShell({
+        t: emailT,
+        heading: emailT("roleChangedByAdmin.heading"),
+        body,
+        ctaLabel: emailT("roleChangeApproved.cta"),
+        ctaUrl: `${process.env.NEXTAUTH_URL ?? ""}/dashboard/settings/roles`,
+      }),
+      dedupe: [
+        "admin-role-change",
+        result.fromRole,
+        toRole,
+        new Date().toISOString(),
+      ],
+    },
+  });
+
+  return result;
 }
 
 export function getPendingRoleChangeRequest(userId: string) {
@@ -171,87 +374,16 @@ async function applyRoleChangeReview({
   ]);
 
   if (approve) {
-    // The old role's row is deleted below, and with it the only reference
-    // to the identity documents it was verified with (kept for 90 days
-    // after approval). Delete the files first — see deleteKycFiles.
-    await purgeKycDocumentsNow(
-      { userId: request.userId, role: request.fromRole },
-      "role_removed",
-    );
-
-    // Offers made in the old role can never be honoured: accepting one
-    // books that role, which this account is about to stop holding, and the
-    // customer got "Nhà cung cấp hiện không nhận đặt lịch" for an offer
-    // still sitting on their request. Withdrawn here, through the function
-    // that owns that change (it reopens the request when no offer is left).
-    // Bookings already agreed are deliberately left alone — the same person
-    // can still turn up for them.
-    const staleOffers = await db.requestOffer.findMany({
-      where: {
-        providerId: request.userId,
-        status: "PENDING",
-        request: { role: request.fromRole },
-      },
-      select: { id: true },
+    // Marks this request APPROVED in the same transaction as the swap.
+    // A request could only be made after accepting the content guidelines
+    // when it asked for MODEL, so its creation time is the acceptance time.
+    await changeProviderRole({
+      userId: request.userId,
+      fromRole: request.fromRole,
+      toRole: request.toRole,
+      adminId,
+      guidelinesAcceptedAt: request.createdAt,
     });
-    for (const offer of staleOffers) {
-      await withdrawOffer(offer.id, request.userId);
-    }
-
-    await db.$transaction([
-      // Same operation DELETE /api/users/roles/[role] already performs
-      // for an unverified role — reachable here for a verified one only
-      // because an admin approved it.
-      db.profile.deleteMany({
-        where: { userId: request.userId, role: request.fromRole },
-      }),
-      db.userRole.delete({
-        where: {
-          userId_role: { userId: request.userId, role: request.fromRole },
-        },
-      }),
-      db.userRole.upsert({
-        where: {
-          userId_role: { userId: request.userId, role: request.toRole },
-        },
-        create: {
-          userId: request.userId,
-          role: request.toRole,
-          active: true,
-          ...(request.toRole === "MODEL"
-            ? { contentGuidelinesAcceptedAt: request.createdAt }
-            : {}),
-        },
-        update: {
-          active: true,
-          ...(request.toRole === "MODEL"
-            ? { contentGuidelinesAcceptedAt: request.createdAt }
-            : {}),
-        },
-      }),
-      db.roleChangeRequest.update({
-        where: { id: requestId },
-        data: {
-          status: "APPROVED",
-          reviewedBy: adminId,
-          reviewedAt: new Date(),
-        },
-      }),
-    ]);
-
-    // Mirrors /api/users/roles' own assignFreePlan call (CLAUDE.md's
-    // Stripe ban) — the upsert above only marks the role active, this is
-    // what actually unblocks every subscription-gated feature for it.
-    // See src/lib/features.ts's freeRoleGrantEnabled comment for why
-    // that's now its own condition alongside billingEnabled.
-    if (!features.billingEnabled && features.freeRoleGrantEnabled) {
-      await assignFreePlan(request.userId, [request.toRole]);
-    }
-
-    // The old role's Profile (possibly published) is gone and a new role is
-    // active — both the browse role facets and this provider's public
-    // profile change.
-    await revalidatePublicProfile(request.userId);
 
     await notifyCritical({
       userId: request.userId,

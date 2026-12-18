@@ -1,3 +1,5 @@
+import type { Role } from "@prisma/client";
+
 import { timeToMinutes } from "@/lib/sun";
 
 // Pure date arithmetic for bookings, kept apart from services/bookings.ts
@@ -99,14 +101,46 @@ export function parseRescheduleNote(
  * as UTC midnight).
  */
 export function upcomingBookingFilter(now: Date) {
+  return { status: "CONFIRMED" as const, ...notStartedFilter(now) };
+}
+
+/**
+ * A booking that has not started yet, whatever its status: by startAt, or
+ * for rows older than startAt by the calendar day in Vietnam time.
+ */
+export function notStartedFilter(now: Date) {
   const todayInVietnam = new Date(now.getTime() + 7 * 3_600_000)
     .toISOString()
     .slice(0, 10);
   return {
-    status: "CONFIRMED" as const,
     OR: [
       { startAt: { gte: now } },
       { startAt: null, date: { gte: new Date(todayInVietnam) } },
+    ],
+  };
+}
+
+/**
+ * Bookings an account still owes as the provider of `role`: waiting for an
+ * answer or confirmed, and not started yet. A crew-hire child booking (a
+ * photographer hiring this model for their own shoot) is one of them —
+ * this account is its provider too. Rows from before recipientRole existed
+ * have it null and count: an account holds one provider role at a time, so
+ * they were made in the role it holds. While any is left, an admin may not
+ * change the account's provider role (owner decision, 18/12/2026) — the
+ * profile those bookings were made against would be deleted under them.
+ */
+export function upcomingProviderBookingsWhere(
+  userId: string,
+  role: Role,
+  now: Date,
+) {
+  return {
+    providerId: userId,
+    status: { in: ["PENDING" as const, "CONFIRMED" as const] },
+    AND: [
+      notStartedFilter(now),
+      { OR: [{ recipientRole: role }, { recipientRole: null }] },
     ],
   };
 }

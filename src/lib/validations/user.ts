@@ -4,20 +4,6 @@ import { z } from "zod";
 
 import { PAID_ROLE_VALUES } from "@/lib/validations/auth";
 
-// A verified role can't be self-removed (see UserRole.verificationStatus),
-// so switching roles instead goes through this admin-approved request —
-// see services/role-change-requests.ts.
-export const createRoleChangeRequestSchema = z.object({
-  toRole: z.enum(PAID_ROLE_VALUES),
-  reason: z.string().max(500).optional(),
-  // Required when toRole is MODEL — see createRoleChangeRequest.
-  acceptedContentGuidelines: z.boolean().optional(),
-});
-
-export type CreateRoleChangeRequestInput = z.infer<
-  typeof createRoleChangeRequestSchema
->;
-
 const notificationChannelsSchema = z.object({
   email: z.boolean(),
   inApp: z.boolean(),

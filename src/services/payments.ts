@@ -91,8 +91,8 @@ function periodEndFrom(base: Date, interval: BillingInterval) {
   return end;
 }
 
-// Same one-active-paid-role-per-account rule /api/users/roles and
-// createRoleChangeRequest already enforce (CLAUDE.md) — checked here too
+// Same one-active-paid-role-per-account rule /api/users/roles and the
+// admin role change already enforce (CLAUDE.md) — checked here too
 // because these 3 create-intent functions are a second, independent path
 // that can activate a role, and previously validated nothing beyond "is
 // this a real Role enum value" (which includes CAMERA_SHOP regardless of
@@ -102,7 +102,7 @@ function periodEndFrom(base: Date, interval: BillingInterval) {
 // between creating an intent and its confirmation landing (a MoMo/ZaloPay
 // redirect-and-pay round trip, or a bank-transfer submission sitting in
 // the admin queue for days) during which the account's eligibility can
-// change — a RoleChangeRequest approval, or MARKETPLACE_ENABLED flipping.
+// change — an admin changing the role, or MARKETPLACE_ENABLED flipping.
 async function assertPayableRole(userId: string, role: Role) {
   if (role === "CAMERA_SHOP" && !features.marketplaceEnabled) {
     throw new PaymentError("invalid_role");

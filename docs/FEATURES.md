@@ -64,6 +64,17 @@ Admin không thể tự chọn khi đăng ký. Quyền admin được cấp bằ
 thể có một `Profile` và trạng thái gói riêng. Tắt hoặc hết hạn một vai trò không
 được làm hỏng các vai trò khác của cùng tài khoản.
 
+Mỗi tài khoản có tối đa một vai trò nhà cung cấp. Tài khoản khách tự thêm được
+vai trò nhà cung cấp đầu tiên; sau đó **chỉ admin mới đổi được vai trò** (quyết
+định của chủ dự án, 18/12/2026), dù đã xác minh hay chưa. Người dùng muốn đổi thì
+liên hệ hỗ trợ (`/contact`); admin bấm "Đổi vai trò" ở trang chi tiết người dùng.
+Đổi vai trò xóa hồ sơ của vai trò cũ (album, ảnh, gói dịch vụ) và giấy tờ xác minh
+của nó; vai trò mới bắt đầu với hồ sơ trống và phải xác minh lại. Admin không đổi
+được khi tài khoản còn lịch đặt sắp tới với vai trò cũ (đang chờ hoặc đã xác nhận,
+chưa diễn ra, kể cả lịch thuê ê-kíp); trang báo số lịch còn lại và chúng phải hoàn
+thành hoặc được hủy trước. Yêu cầu đổi vai trò gửi trước ngày 18/12/2026 vẫn được
+duyệt tại `/admin/role-change-requests`, cùng điều kiện đó.
+
 Khi chưa thu phí, `FREE_ROLE_GRANT_ENABLED` cho phép cấp gói miễn phí. Admin có thể
 gán hoặc gia hạn thủ công. Các cổng thanh toán chỉ được dùng khi flag, credential,
 webhook và quy trình đối soát đều sẵn sàng.

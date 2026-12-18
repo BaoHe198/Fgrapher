@@ -40,6 +40,7 @@ import { logAudit, processDeletion } from "@/services/compliance";
 import { notifyCritical } from "@/services/notification";
 import { ensureAlbumSocialPost } from "@/services/posts";
 import { tryAutoPublish } from "@/services/public-profile";
+import { getRoleChangeOptions } from "@/services/role-change-requests";
 
 // Reads the requesting admin's locale cookie, same as the other
 // request-triggered (non-cron) service call sites — see
@@ -305,7 +306,10 @@ export async function getAdminUserDetail(id: string) {
       bookingsAsProvider: { select: { id: true, status: true }, take: 200 },
     },
   });
-  return user;
+  if (!user) return null;
+  // "Đổi vai trò" (owner decision, 18/12/2026): the page shows how many
+  // upcoming bookings block the change before the admin tries it.
+  return { ...user, roleChange: await getRoleChangeOptions(id) };
 }
 
 export async function suspendUser({

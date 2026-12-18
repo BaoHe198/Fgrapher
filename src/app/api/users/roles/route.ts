@@ -44,17 +44,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // MVP scope decision — one provider role per account. parsed.data.roles
-    // is already capped to at most 1 by the schema, but that alone doesn't
-    // catch the self-service "add a role" flow: it sends just the one new
-    // role, while an existing active role (if any) lives only in the DB,
-    // never in this request. Check both together.
+    // One provider role per account, and only an admin changes it (project
+    // owner, 18/12/2026). parsed.data.roles is capped to at most 1 by the
+    // schema; what this route can still do is give a customer-only account
+    // its first provider role. An account that already holds a different
+    // one — active or not, verified or not — is refused: that would be a
+    // change, which goes through support and the admin's user page.
     const requestedPaidRole = parsed.data.roles[0] as string | undefined;
     if (requestedPaidRole) {
-      const existingActivePaidRole = await db.userRole.findFirst({
+      const existingPaidRole = await db.userRole.findFirst({
         where: {
           userId: session.user.id,
-          active: true,
           role: {
             in: PAID_ROLES,
             not: requestedPaidRole as (typeof PAID_ROLES)[number],
@@ -62,14 +62,14 @@ export async function POST(request: Request) {
         },
         select: { role: true },
       });
-      if (existingActivePaidRole) {
+      if (existingPaidRole) {
         return NextResponse.json(
           {
             data: null,
-            error: "validation_error",
-            message: t("onlyOneProviderRole"),
+            error: "admin_only",
+            message: t("roleChangeAdminOnly"),
           },
-          { status: 400 },
+          { status: 403 },
         );
       }
     }

@@ -55,15 +55,17 @@ describe("identity documents never outlive their reference", () => {
   });
 
   it("removing a role deletes its files before the row goes", () => {
-    for (const path of [
-      "src/app/api/users/roles/[role]/route.ts",
-      "src/services/role-change-requests.ts",
-    ]) {
-      const text = read(path);
-      const purge = text.indexOf("purgeKycDocumentsNow(");
-      const drop = text.indexOf("db.userRole.delete(");
-      assert.ok(purge > 0 && drop > 0 && purge < drop, path);
-    }
+    // Only an admin removes a provider role since 18/12/2026; the user's
+    // own DELETE route refuses and deletes nothing.
+    const path = "src/services/role-change-requests.ts";
+    const text = read(path);
+    const purge = text.indexOf("purgeKycDocumentsNow(");
+    const drop = text.indexOf("tx.userRole.delete(");
+    assert.ok(purge > 0 && drop > 0 && purge < drop, path);
+    assert.doesNotMatch(
+      read("src/app/api/users/roles/[role]/route.ts"),
+      /userRole\.delete/,
+    );
   });
 
   it("deleting an account deletes them at once", () => {

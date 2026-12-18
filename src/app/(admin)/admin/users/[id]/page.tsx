@@ -48,6 +48,12 @@ type UserDetail = Omit<User, "passwordHash"> & {
   })[];
   bookingsAsCustomer: { id: string; status: BookingStatus }[];
   bookingsAsProvider: { id: string; status: BookingStatus }[];
+  // See getRoleChangeOptions in services/role-change-requests.ts.
+  roleChange: {
+    currentRole: Role;
+    targets: Role[];
+    upcomingBookings: number;
+  } | null;
 };
 
 const SUB_STATUS_VARIANT: Record<
@@ -77,6 +83,7 @@ export default function AdminUserDetailPage() {
   const [planName, setPlanName] = useState("FREE");
   const [planExpiresAt, setPlanExpiresAt] = useState(defaultExpiryDate());
   const [planNote, setPlanNote] = useState("");
+  const [newRole, setNewRole] = useState<Role | "">("");
 
   const load = () => {
     fetch(`/api/admin/users/${params.id}`)
@@ -92,6 +99,7 @@ export default function AdminUserDetailPage() {
               (r) => r.active && PAID_ROLES.includes(r.role),
             );
             if (paidRole) setPlanRole(paidRole.role);
+            setNewRole("");
           }
           setIsLoading(false);
         });
@@ -134,6 +142,21 @@ export default function AdminUserDetailPage() {
       note: planNote.trim() || undefined,
     });
     setPlanNote("");
+  };
+
+  // Only an admin changes a provider role (owner decision, 18/12/2026).
+  // The service refuses while upcoming bookings remain; the page says so
+  // before the admin tries.
+  const changeRole = async () => {
+    if (!user?.roleChange || !newRole) return;
+    const confirmed = confirm(
+      t("changeRole.confirm", {
+        from: roleT(user.roleChange.currentRole),
+        to: roleT(newRole),
+      }),
+    );
+    if (!confirmed) return;
+    await runAction("change_role", { toRole: newRole });
   };
 
   if (isLoading || !user) {
@@ -321,6 +344,55 @@ export default function AdminUserDetailPage() {
         </TabsPanel>
 
         <TabsPanel value="billing" className="mt-4">
+          {user.roleChange ? (
+            <Card className="mb-4 flex flex-col gap-3">
+              <span className="text-body-sm font-semibold! text-text-primary">
+                {t("changeRole.title")}
+              </span>
+              <p className="text-body-sm text-text-secondary">
+                {t("changeRole.current", {
+                  role: roleT(user.roleChange.currentRole),
+                })}
+              </p>
+              {user.roleChange.upcomingBookings > 0 ? (
+                <p className="rounded-[var(--fg-radius-md)] bg-warning-bg p-3 text-body-sm text-warning">
+                  {t("changeRole.blocked", {
+                    count: user.roleChange.upcomingBookings,
+                  })}
+                </p>
+              ) : (
+                <p className="rounded-[var(--fg-radius-md)] bg-warning-bg p-3 text-body-sm text-warning">
+                  {t("changeRole.warning", {
+                    role: roleT(user.roleChange.currentRole),
+                  })}
+                </p>
+              )}
+              <NativeSelect
+                label={t("changeRole.newRole")}
+                value={newRole}
+                onChange={(v) => setNewRole(v as Role | "")}
+                disabled={user.roleChange.upcomingBookings > 0}
+                options={[
+                  { value: "", label: t("changeRole.placeholder") },
+                  ...user.roleChange.targets.map((role) => ({
+                    value: role,
+                    label: roleT(role),
+                  })),
+                ]}
+              />
+              <Button
+                size="sm"
+                variant="destructive"
+                className="w-fit"
+                disabled={
+                  busy || !newRole || user.roleChange.upcomingBookings > 0
+                }
+                onClick={changeRole}
+              >
+                {t("changeRole.submit")}
+              </Button>
+            </Card>
+          ) : null}
           <Card className="mb-4 flex flex-col gap-3">
             <span className="text-body-sm font-semibold! text-text-primary">
               {t("manualPlan.title")}

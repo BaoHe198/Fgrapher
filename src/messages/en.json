@@ -1172,6 +1172,16 @@
           "CANCELLED": "Cancelled",
           "EXPIRED": "Expired",
           "TRIALING": "Trialing"
+        },
+        "changeRole": {
+          "title": "Change role",
+          "current": "Current role: {role}",
+          "warning": "Changing the role permanently deletes this person's {role} profile (albums, photos, service packages); it can't be restored. The new role starts with an empty profile and needs identity verification again.",
+          "blocked": "Can't change yet: {count} upcoming bookings remain in the current role (pending or confirmed). Have them completed or cancelled first.",
+          "newRole": "New role",
+          "placeholder": "Choose a role",
+          "submit": "Change role",
+          "confirm": "Change from {from} to {to}? The {from} profile will be deleted and can't be restored."
         }
       },
       "reports": {
@@ -1243,7 +1253,7 @@
       },
       "roleChangeRequests": {
         "title": "Role change requests",
-        "description": "A verified provider role can't be self-removed — users submit a request here to switch to a different one instead. Sorted oldest submission first.",
+        "description": "Requests users sent before role changes became admin-only. From now on, change a role on the user's detail page. A request can't be approved while the account has upcoming bookings in its old role. Oldest first.",
         "empty": "Nothing pending",
         "submittedToday": "Submitted today",
         "waitingOneDay": "Waiting 1 day",
@@ -1523,18 +1533,10 @@
       "saved": "Role saved",
       "saveFailed": "Couldn't save this role, please try again",
       "invalidRole": "Invalid role",
-      "onlyOneProviderRole": "You can only have 1 active provider role. Remove your current role before adding another.",
-      "roleNotFound": "You don't have this role",
-      "cannotRemoveVerified": "Can't remove a role that's already verified",
-      "removed": "Role removed",
       "removeFailed": "Couldn't remove this role, please try again",
-      "changeRequestSubmitted": "Role change request submitted, waiting on admin review",
       "changeRequestFailed": "Couldn't submit the request, please try again",
-      "changeRequestNoActiveRole": "You don't have an active provider role",
-      "changeRequestNotVerified": "This role isn't verified yet — you can remove and add a different role directly",
-      "changeRequestSameRole": "The new role must be different from your current one",
-      "changeRequestAlreadyPending": "You already have a role change request pending review",
-      "modelGuidelinesRequired": "You must confirm you are 18 or over and accept the content guidelines before taking the Model role."
+      "modelGuidelinesRequired": "You must confirm you are 18 or over and accept the content guidelines before taking the Model role.",
+      "roleChangeAdminOnly": "Only an admin can change a provider role. If you need a different role, please contact support."
     },
     "phone": {
       "notConfigured": "Phone verification isn't configured on this system",
@@ -1670,7 +1672,13 @@
       "serviceRequestAlreadyReviewed": "This request has already been reviewed",
       "serviceRequestReviewFailed": "Couldn't review the request",
       "documentNotOnFile": "This document is not on file: it was never submitted, or it was deleted when its retention period ended.",
-      "verificationNotPending": "This verification is no longer waiting for a decision — another admin may have just handled it. Reload to see the outcome."
+      "verificationNotPending": "This verification is no longer waiting for a decision — another admin may have just handled it. Reload to see the outcome.",
+      "roleChangeUpcomingBookings": "The role can't be changed yet: this account still has {count} upcoming bookings in its current role. Have them completed or cancelled first.",
+      "roleChangeNoProviderRole": "This account has no provider role",
+      "roleChangeRoleNotHeld": "The account no longer holds the old role named in this request",
+      "roleChangeSameRole": "The new role must be different from the current one",
+      "roleChangeInvalidRole": "Invalid role",
+      "roleChangeFailed": "Couldn't change the role, please try again"
     },
     "auth": {
       "invalidInput": "Invalid input",
@@ -3566,22 +3574,9 @@
       "activate": "Activate",
       "activated": "{role} role activated",
       "activateFailed": "Couldn't activate this role, please try again",
-      "removeRole": "Remove role",
-      "removeRoleConfirm": "Remove the {role} role? Any profile info already entered for it (if any) will be deleted.",
-      "removed": "{role} role removed",
-      "removeFailed": "Couldn't remove this role, please try again",
-      "requestRoleChange": "Request role change",
-      "requestRoleChangeDialogTitle": "Request switching from {role} to another role",
-      "requestRoleChangeTargetLabel": "New role",
-      "requestRoleChangeTargetPlaceholder": "Select a role",
-      "requestRoleChangeReasonPlaceholder": "Reason (optional)",
-      "requestRoleChangeCancel": "Cancel",
-      "requestRoleChangeSubmit": "Submit request",
       "pendingRequestBadge": "Pending review — switching to {role}",
-      "changeRequestSubmitted": "Role change request submitted",
-      "changeRequestFailed": "Couldn't submit the request, please try again",
-      "oneProviderRoleNote": "An account holds one provider role at a time. You can change it later.",
-      "requestRoleChangeWarning": "When this is approved, your {role} profile is deleted together with every album, photo and service package in it, and cannot be restored. The new role starts with an empty profile and needs verifying again."
+      "oneProviderRoleNote": "Each account has one provider role. Once chosen, changing it goes through support.",
+      "changeRoleContactSupport": "Need a different role? <link>Contact support</link> and an admin will change it for you."
     },
     "nav": {
       "profile": "Profile",
@@ -4386,6 +4381,9 @@
         "intro": "You have {count} confirmed jobs:",
         "cta": "Open my calendar",
         "availabilityNudge": "Taken a job elsewhere, or busy soon? Update today and the next 7 days so nobody books a time you are already working."
+      },
+      "roleChangedByAdmin": {
+        "heading": "Your role has been changed"
       }
     },
     "notifications": {

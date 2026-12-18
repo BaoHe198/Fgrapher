@@ -1,6 +1,8 @@
 import { Role } from "@prisma/client";
 import { z } from "zod";
 
+import { PAID_ROLE_VALUES } from "@/lib/validations/auth";
+
 export const adminUserActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("suspend"),
@@ -32,6 +34,13 @@ export const adminUserActionSchema = z.discriminatedUnion("action", [
     role: z.enum(Role),
     plan: z.string().min(1).max(40),
     expiresAt: z.string().min(1),
+    note: z.string().max(1000).optional(),
+  }),
+  // Only an admin changes a provider role (project owner, 18/12/2026) —
+  // see services/role-change-requests.ts's adminChangeProviderRole.
+  z.object({
+    action: z.literal("change_role"),
+    toRole: z.enum(PAID_ROLE_VALUES),
     note: z.string().max(1000).optional(),
   }),
 ]);

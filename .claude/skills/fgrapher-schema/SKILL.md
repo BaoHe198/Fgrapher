@@ -52,9 +52,14 @@ Hệ quả bắt buộc nhớ:
 - **Giới hạn MVP: mỗi tài khoản chỉ có tối đa MỘT role trả phí đang hoạt động**
   (`PAID_ROLES` trong `src/lib/constants/index.ts`). Chặn cả ở client lẫn server
   (`/api/auth/register`, `/api/users/roles`).
-- Role **chưa xác minh** thì tự gỡ và đổi sang role khác được. Role **đã xác minh**
-  thì không — phải qua `RoleChangeRequest`, admin duyệt tại
-  `/admin/role-change-requests` (`services/role-change-requests.ts`).
+- **Chỉ admin đổi được role provider** (chủ dự án, 18/12/2026), dù đã xác minh
+  hay chưa. Người dùng chỉ tự thêm role provider đầu tiên cho tài khoản khách;
+  muốn đổi thì liên hệ hỗ trợ. Admin đổi tại `/admin/users/[id]` ("Đổi vai
+  trò"); `RoleChangeRequest` gửi trước ngày đó vẫn duyệt được tại
+  `/admin/role-change-requests`. Cả hai đi qua `changeProviderRole`
+  (`services/role-change-requests.ts`), bị chặn khi tài khoản còn lịch đặt
+  sắp tới với vai trò cũ (PENDING/CONFIRMED chưa bắt đầu, kể cả booking thuê
+  ê-kíp).
 - `Profile` là **một dòng cho mỗi cặp (user, role)** — `@@unique([userId, role])`,
   không phải một profile cho cả tài khoản
 - Booking tham chiếu `customerId`/`providerId` là userId; với booking thuê ê-kíp
