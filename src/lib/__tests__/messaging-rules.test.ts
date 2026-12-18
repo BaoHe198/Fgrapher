@@ -394,6 +394,11 @@ describe("group chats in the data-subject paths", () => {
     assert.match(exportBody, /groupChats:/);
   });
 
+  it("the export carries the one-to-one messages they wrote", () => {
+    assert.match(exportBody, /kind: "DIRECT"/);
+    assert.match(exportBody, /directMessagesSent,/);
+  });
+
   it("deletion takes their group messages and memberships", () => {
     assert.match(
       deletionBody,

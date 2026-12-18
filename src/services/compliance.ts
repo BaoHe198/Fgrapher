@@ -292,6 +292,26 @@ export async function exportUserData(userId: string) {
     },
   });
 
+  // One-to-one messages this person wrote (18/12/2026: they had never been
+  // in the export). Same rule as the groups above: only their own words,
+  // since the other side's messages are that person's data. The
+  // conversation id lets them group the messages by thread.
+  const directMessagesSent = await db.message.findMany({
+    where: {
+      senderId: userId,
+      type: { in: ["text", "image"] },
+      conversation: { kind: "DIRECT" },
+    },
+    orderBy: { createdAt: "asc" },
+    select: {
+      conversationId: true,
+      content: true,
+      type: true,
+      mediaUrl: true,
+      createdAt: true,
+    },
+  });
+
   return {
     exportedAt: new Date().toISOString(),
     user,
@@ -325,6 +345,7 @@ export async function exportUserData(userId: string) {
       ...membership,
       messagesSent: conversation.messages,
     })),
+    directMessagesSent,
   };
 }
 
