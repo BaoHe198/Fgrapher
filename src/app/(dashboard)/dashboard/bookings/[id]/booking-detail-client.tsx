@@ -673,13 +673,18 @@ export function BookingDetailClient({
             </Card>
           ) : null}
 
-          {booking.locationAddress ? (
+          {/* The booking form writes the spot's name into the address, but
+              a booking made with a spot and no address still shows the
+              spot rather than nothing. */}
+          {booking.locationAddress || booking.locationPlace ? (
             <Card className="flex flex-row items-start gap-2">
               <MapPin className="mt-0.5 size-4 shrink-0 text-text-tertiary" />
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="text-body-md [overflow-wrap:anywhere] text-text-primary">
-                  {booking.locationAddress}
-                </span>
+                {booking.locationAddress ? (
+                  <span className="text-body-md [overflow-wrap:anywhere] text-text-primary">
+                    {booking.locationAddress}
+                  </span>
+                ) : null}
                 {booking.locationPlace ? (
                   <Link
                     href={booking.locationPlace.href}
