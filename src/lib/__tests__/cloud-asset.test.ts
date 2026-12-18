@@ -75,25 +75,24 @@ describe("whose file it is", () => {
 });
 
 describe("where files are queued", () => {
-  it("queues them with the profile delete on both role-removal paths", () => {
-    for (const file of [
-      "src/services/role-change-requests.ts",
-      "src/app/api/users/roles/[role]/route.ts",
-    ]) {
-      const source = readFileSync(file, "utf8");
-      const transaction = source.slice(source.indexOf("$transaction(["));
-      assert.ok(
-        source.indexOf("profileMediaAssets(") <
-          source.indexOf("$transaction(["),
-        file,
-      );
-      assert.match(transaction, /queueCloudDeletion\(/, file);
-    }
+  it("queues them with the profile delete when an admin changes a role", () => {
+    // Users can no longer remove a provider role themselves (18/12/2026);
+    // the only path that deletes a profile is changeProviderRole.
+    const source = readFileSync("src/services/role-change-requests.ts", "utf8");
+    const transaction = source.slice(source.indexOf("$transaction(async"));
+    assert.ok(
+      source.indexOf("profileMediaAssets(") <
+        source.indexOf("$transaction(async"),
+    );
+    assert.match(
+      transaction,
+      /profile\.deleteMany[\s\S]*queueCloudDeletion\(oldProfileFiles, tx\)/,
+    );
   });
 
   it("hands them to the upload clean-up rather than calling Cloudinary", () => {
     const cleanup = readFileSync("src/services/media-cleanup.ts", "utf8");
-    assert.match(cleanup, /db\.pendingCloudUpload\.createMany\(/);
+    assert.match(cleanup, /client\.pendingCloudUpload\.createMany\(/);
     assert.match(cleanup, /skipDuplicates: true/);
     assert.doesNotMatch(cleanup, /deleteCloudinaryAsset|uploader\.destroy/);
   });
