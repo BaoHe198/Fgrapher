@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 
+import { subscriptionEndedCopy } from "@/lib/email/templates";
 import { isAnyPaymentMethodEnabled } from "@/lib/features";
 import {
   FREE_PLAN,
@@ -264,5 +265,56 @@ describe("free plan grants once payments are on", () => {
       rolesEligibleForFreePlan(["PHOTOGRAPHER"], new Set<string>(), true),
       ["PHOTOGRAPHER"],
     );
+  });
+});
+
+// Checklist task 39 (19/12/2026): the "plan ended" message has to match
+// what the billing page says. With every payment method off the page says
+// "contact support", so the email does too; a free plan that ran out reads
+// as the free period ending; neither calls a plan "Fgrapher Pro".
+describe("plan ended wording", () => {
+  const key = (k: string) => k;
+
+  it("picks the support wording, the free wording or the paid wording", () => {
+    assert.equal(
+      subscriptionEndedCopy(key, "contact").body,
+      "subscriptionEnded.contactBody",
+    );
+    assert.equal(
+      subscriptionEndedCopy(key, "contact").cta,
+      "subscriptionEnded.contactCta",
+    );
+    assert.equal(
+      subscriptionEndedCopy(key, "free").heading,
+      "subscriptionEnded.freeHeading",
+    );
+    assert.equal(
+      subscriptionEndedCopy(key, "paid").body,
+      "subscriptionEnded.body",
+    );
+  });
+
+  it("has every variant in both languages and never says Pro", () => {
+    for (const file of ["src/messages/vi.json", "src/messages/en.json"]) {
+      const copy = JSON.parse(read(file)).libServices.email.subscriptionEnded;
+      for (const k of [
+        "heading",
+        "body",
+        "cta",
+        "freeHeading",
+        "freeBody",
+        "contactBody",
+        "contactCta",
+      ]) {
+        assert.ok(copy?.[k], `${file} subscriptionEnded.${k}`);
+        assert.doesNotMatch(copy[k], /\bPro\b/, `${file} ${k}`);
+      }
+    }
+  });
+
+  it("the expiry cron sends support wording while nothing can be paid", () => {
+    const source = read("src/services/payments.ts");
+    assert.match(source, /!isAnyPaymentMethodEnabled\(\)\s*\?\s*"contact"/);
+    assert.match(source, /variant === "contact" \? contactUrl\(\)/);
   });
 });

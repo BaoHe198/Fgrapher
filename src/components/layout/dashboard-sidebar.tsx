@@ -92,9 +92,12 @@ function NavLink({
 export function DashboardSidebar({
   className,
   marketplaceEnabled,
+  freePlan,
 }: {
   className?: string;
   marketplaceEnabled: boolean;
+  /** providerPlanIsFree(): "Free", not "Pro", for a plan nobody paid for. */
+  freePlan: boolean;
 }) {
   const t = useTranslations("sharedComponents.dashboardSidebar");
   const roleT = useTranslations("role");
@@ -143,7 +146,9 @@ export function DashboardSidebar({
             {t("currentPlan")}
           </span>
           <span className="text-heading-sm text-gold-50">
-            {t("planPro", { role: roleT(providerRole) })}
+            {t(freePlan ? "planFree" : "planPro", {
+              role: roleT(providerRole),
+            })}
           </span>
           <Button
             variant="accent"

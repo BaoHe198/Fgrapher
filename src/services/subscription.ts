@@ -455,6 +455,27 @@ export async function assignFreePlan(userId: string, roles: Role[]) {
   );
 }
 
+/**
+ * Whether the dashboard menu should call the provider's plan "free" rather
+ * than "Pro". With every payment method off every plan is free and nothing
+ * is read. Once one is on, a provider still on the free plan until its term
+ * ends sees "free" too; only a plan bought (or assigned under another name)
+ * reads "Pro".
+ */
+export async function providerPlanIsFree(userId: string): Promise<boolean> {
+  if (!isAnyPaymentMethodEnabled()) return true;
+  const paid = await db.subscription.findFirst({
+    where: {
+      userRole: { userId, active: true, role: { in: PAID_ROLES } },
+      status: { in: ["ACTIVE", "TRIALING", "PAST_DUE"] },
+      // plan is nullable, and NOT (plan = 'FREE') skips a null row.
+      OR: [{ plan: null }, { plan: { not: FREE_PLAN } }],
+    },
+    select: { id: true },
+  });
+  return paid === null;
+}
+
 export async function getBillingOverview(userId: string) {
   const userRoles = await db.userRole.findMany({
     where: { userId, role: { in: PAID_ROLES } },
