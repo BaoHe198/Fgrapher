@@ -8,6 +8,7 @@ import { formatAdministrativeLocation } from "@/lib/location";
 import { upcomingBookingFilter } from "@/lib/booking-window";
 import { resolvePartyName } from "@/lib/party-name";
 import { vietnamMonthStart } from "@/lib/vietnam/date";
+import { countUnreadMessages } from "@/services/messaging";
 
 // Midnight on the 1st of the current month in Vietnam — see
 // vietnamMonthStart for why the server's own clock is not used.
@@ -50,7 +51,7 @@ export async function getCostumeShopStats(
   userId: string,
 ): Promise<CostumeShopStats> {
   const [unreadMessages, activeCostumes, profile] = await Promise.all([
-    db.message.count({ where: { receiverId: userId, readAt: null } }),
+    countUnreadMessages(userId),
     db.costumeItem.count({
       where: {
         profile: { userId, role: "COSTUME_SHOP" },
@@ -94,7 +95,7 @@ export async function getCameraShopStats(
       db.product.count({
         where: { userId, isActive: true, deletedAt: null },
       }),
-      db.message.count({ where: { receiverId: userId, readAt: null } }),
+      countUnreadMessages(userId),
       db.profile.findUnique({
         where: { userId_role: { userId, role: "CAMERA_SHOP" } },
         select: { viewCount: true },
@@ -156,7 +157,7 @@ export async function getCustomerStats(userId: string): Promise<CustomerStats> {
         where: { customerId: userId, ...upcomingBookingFilter(new Date()) },
       }),
       db.savedProfile.count({ where: { userId } }),
-      db.message.count({ where: { receiverId: userId, readAt: null } }),
+      countUnreadMessages(userId),
       // Skipped while MARKETPLACE_ENABLED=false — the dashboard doesn't show
       // this card at all in that case (see dashboard/page.tsx).
       features.marketplaceEnabled

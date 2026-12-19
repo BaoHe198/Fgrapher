@@ -1005,9 +1005,12 @@ export async function createBooking(
     },
   });
 
+  // Trusted: the booking was just accepted as a request between these two,
+  // so the one-to-one messaging rules have nothing left to decide.
   const conversationId = await getOrCreateConversation(
     booking.customerId,
     booking.providerId,
+    { trusted: true },
   );
   await sendMessage({
     conversationId,

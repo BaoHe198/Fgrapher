@@ -1,6 +1,8 @@
 import { Role } from "@prisma/client";
 import { z } from "zod";
 
+import { PAID_ROLE_VALUES } from "@/lib/validations/auth";
+
 export const adminUserActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("suspend"),
@@ -10,6 +12,9 @@ export const adminUserActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("unsuspend") }),
   z.object({ action: z.literal("verify") }),
   z.object({ action: z.literal("delete") }),
+  // Undoes a deactivation within CLOSED_ACCOUNT_RETENTION_DAYS (services/
+  // closed-accounts.ts decides whether it still may).
+  z.object({ action: z.literal("restore") }),
   z.object({ action: z.literal("notes"), notes: z.string().max(2000) }),
   // Recording a violation is a deliberate act taken AFTER the admin has
   // contacted and warned the provider — never a side effect of rejecting
@@ -32,6 +37,13 @@ export const adminUserActionSchema = z.discriminatedUnion("action", [
     role: z.enum(Role),
     plan: z.string().min(1).max(40),
     expiresAt: z.string().min(1),
+    note: z.string().max(1000).optional(),
+  }),
+  // Only an admin changes a provider role (project owner, 18/12/2026) —
+  // see services/role-change-requests.ts's adminChangeProviderRole.
+  z.object({
+    action: z.literal("change_role"),
+    toRole: z.enum(PAID_ROLE_VALUES),
     note: z.string().max(1000).optional(),
   }),
 ]);

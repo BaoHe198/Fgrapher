@@ -5,7 +5,10 @@ import {
   isCloudinaryConfigured,
 } from "@/lib/media/cloudinary";
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+// How old a pending_cloud_uploads row must be before the clean-up looks at
+// it. services/media-cleanup.ts backdates the rows it queues by exactly
+// this much, so a file whose last row was deleted is checked on the next run.
+export const UNUSED_UPLOAD_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 const CLOUDINARY_TYPES = ["image", "video", "raw"] as const;
 
 // An identity document is only ever named by the verification columns of a
@@ -59,7 +62,9 @@ export async function purgeUnusedUploads(now = new Date()) {
   // New media stops being accepted for attachment after six days. Leave a
   // full day for an in-progress request before checking references and deleting.
   const pending = await db.pendingCloudUpload.findMany({
-    where: { createdAt: { lt: new Date(now.getTime() - WEEK_MS) } },
+    where: {
+      createdAt: { lt: new Date(now.getTime() - UNUSED_UPLOAD_GRACE_MS) },
+    },
     orderBy: { createdAt: "asc" },
     take: 100,
   });

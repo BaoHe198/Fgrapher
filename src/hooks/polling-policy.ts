@@ -92,6 +92,8 @@ export function mergeMessages<T extends OrderedMessage>(
 }
 
 export interface ReadStateMessage {
+  /** Needed for a group's read-marking (newestIncomingId). */
+  id?: string;
   senderId: string;
   readAt: string | Date | null;
 }
@@ -113,8 +115,27 @@ export interface ReadStateMessage {
 export function shouldMarkRead(
   messages: ReadStateMessage[],
   currentUserId: string,
+  /**
+   * A booking group only (task 54): the newest message from someone else
+   * already marked, or null if none. A group message has no receiver, so
+   * its readAt is always null and the test above would PATCH on every poll;
+   * there the answer is "has a newer one arrived since".
+   */
+  groupMarkedThrough?: string | null,
 ): boolean {
+  if (groupMarkedThrough !== undefined) {
+    const newest = newestIncomingId(messages, currentUserId);
+    return newest !== null && newest !== groupMarkedThrough;
+  }
   return messages.some(
     (message) => message.senderId !== currentUserId && message.readAt === null,
   );
+}
+
+/** The newest message someone else sent, or null. Oldest-first input. */
+export function newestIncomingId(
+  messages: ReadStateMessage[],
+  currentUserId: string,
+): string | null {
+  return messages.findLast((m) => m.senderId !== currentUserId)?.id ?? null;
 }

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { features } from "@/lib/features";
+import { features, isAnyPaymentMethodEnabled } from "@/lib/features";
 import { assignFreePlan } from "@/services/subscription";
 
 // Duplicate of isSubscriptionUsable in src/lib/auth-helpers.ts — kept as
@@ -101,7 +101,10 @@ export async function SubscriptionGate({
           unsubscribed role — so reaching this fallback in that mode means
           the role genuinely isn't active yet, not that a subscription
           needs activating. Only send them through the real Checkout step
-          once billing is actually on; otherwise that's a dead end. */}
+          once billing is actually on; otherwise that's a dead end. Once
+          MoMo, ZaloPay or bank transfer is on, a plan can run out (free
+          plans stop renewing — lib/payments/free-plan.ts), and the billing
+          page is where it is paid for. */}
       <Button
         variant="accent"
         nativeButton={false}
@@ -110,7 +113,9 @@ export async function SubscriptionGate({
             href={
               features.billingEnabled
                 ? `/onboarding/billing?roles=${role}`
-                : "/dashboard/settings/roles"
+                : isAnyPaymentMethodEnabled()
+                  ? "/dashboard/settings/billing"
+                  : "/dashboard/settings/roles"
             }
           />
         }

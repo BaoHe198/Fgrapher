@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { SimplePage } from "@/components/sections/simple-page";
+import { CLOSED_ACCOUNT_RETENTION_DAYS } from "@/lib/account/closure";
 import { RECENTLY_VIEWED_MAX } from "@/lib/recently-viewed";
 
 export const metadata: Metadata = { title: "Chính sách bảo mật — Fgrapher" };
@@ -27,7 +28,7 @@ const SECTIONS = [
   },
   {
     title: "4. Thời gian lưu trữ",
-    note: "Dữ liệu tài khoản lưu trong thời gian tài khoản hoạt động. Ảnh giấy tờ tùy thân tự động xóa sau 90 ngày kể từ khi xác minh xong.",
+    note: `Dữ liệu tài khoản lưu trong thời gian tài khoản hoạt động. Tài khoản đã vô hiệu hóa được giữ ${CLOSED_ACCOUNT_RETENTION_DAYS} ngày để có thể khôi phục, sau đó dữ liệu cá nhân tự động bị xóa vĩnh viễn. Ảnh giấy tờ tùy thân tự động xóa sau 90 ngày kể từ khi xác minh xong.`,
   },
   {
     title: "5. Chia sẻ dữ liệu với bên thứ ba",

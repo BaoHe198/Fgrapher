@@ -88,7 +88,7 @@ Giải thích nhanh:
 | `REQUEST_REJECTED`                                                                    | core                  | có         | critical                                                     | không có                | `requestRejectedEmailHtml`                                                                 | `reviewServiceRequest` (admin từ chối)                                                                                  |
 | `REQUEST_EXPIRED`                                                                     | core                  | có         | none                                                         | `serviceRequests`       | không có                                                                                   | `expireOverdueRequests` (cron)                                                                                          |
 | `SUBSCRIPTION_ACTIVE`                                                                 | core                  | có         | critical                                                     | không có                | `welcomeSubscriptionEmailHtml`, `receiptEmailHtml`                                         | `subscription.ts`, `payments.ts`                                                                                        |
-| `SUBSCRIPTION_EXPIRING`                                                               | core                  | có         | critical                                                     | không có                | `subscriptionCancellingEmailHtml`                                                          | `subscription.ts`, `payments.ts`                                                                                        |
+| `SUBSCRIPTION_EXPIRING`                                                               | core                  | có         | critical                                                     | không có                | `subscriptionCancellingEmailHtml`, `subscriptionRenewalDue`, `freePlanEnding`              | `subscription.ts`, `payments.ts`                                                                                        |
 | `SUBSCRIPTION_CANCELLED`                                                              | core                  | có         | critical                                                     | không có                | `subscriptionEndedEmailHtml`                                                               | `subscription.ts`, `payments.ts`                                                                                        |
 | `PAYMENT_FAILED`                                                                      | core                  | có         | critical                                                     | không có                | `paymentFailedEmailHtml` hoặc mẫu chung                                                    | `subscription.ts`, `payments.ts`                                                                                        |
 | `MEDIA_APPROVED`                                                                      | core                  | có         | critical                                                     | không có                | `mediaApprovedEmailHtml`                                                                   | `admin.ts`                                                                                                              |
@@ -126,6 +126,11 @@ trong web:
   gọi email trong `orders.ts` phải bổ sung `dedupe`.
 - Thông báo `SUBSCRIPTION_EXPIRING` chỉ hiện trong web không dùng reservation của
   email. Caller tự chống trùng bằng thời điểm “đã cảnh báo”.
+- `SUBSCRIPTION_EXPIRING` từ cron `subscription-renewal-reminders`: gói trả phí
+  nhận `subscriptionRenewalDue` 3 ngày trước khi hết hạn; gói miễn phí nhận
+  `freePlanEnding` một lần trong 7 ngày cuối kỳ, chỉ khi đã bật MoMo, ZaloPay hoặc
+  chuyển khoản. Cả hai dùng id thông báo cố định theo gói + ngày hết hạn để không
+  gửi trùng.
 
 ## Từ ngữ cần nhớ
 

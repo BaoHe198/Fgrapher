@@ -15,6 +15,15 @@ import {
   verifyPurposeImageUpload,
 } from "@/lib/media/cloudinary";
 import { newMessageEmailHtml } from "@/lib/email";
+import {
+  canSeeMessage,
+  decodeGroupSystemMessage,
+  directMessageRefusal,
+  groupUnreadSince,
+  isAccountUnavailable,
+  type AccountFacts,
+  type DirectMessageRefusal,
+} from "@/lib/messaging/rules";
 import { hasPublicPage, PUBLIC_PAGE_PROFILES } from "@/lib/public-page";
 import { messagePreview } from "@/lib/notifications";
 import { notify } from "@/services/notification";
@@ -42,23 +51,78 @@ const PARTY_SELECT = {
 } as const;
 
 // The other person in a conversation, with what it takes to know whether
-// their page is public. Neither flag leaves this file.
+// their page is public and whether they may still be written to. None of
+// the three account facts leaves this file.
 const LISTED_PARTY_SELECT = {
   ...PARTY_SELECT,
   isSuspended: true,
   deletedAt: true,
+  roles: { where: { active: true }, select: { role: true } },
 } as const;
+
+/**
+ * What the other members of a booking group see of each other: a name and a
+ * picture. Never an email, a phone or a handle — some of them were added by
+ * email by someone else and know nobody else in the group (task 54).
+ */
+export const GROUP_MEMBER_SELECT = {
+  id: true,
+  name: true,
+  firstName: true,
+  avatar: true,
+  profiles: {
+    where: PUBLIC_PAGE_PROFILES,
+    select: { displayName: true },
+    orderBy: { role: "asc" },
+    take: 1,
+  },
+} as const;
+
+/** A participant row that is still in the conversation. */
+export const ACTIVE_MEMBER = { leftAt: null } as const;
 
 export class MessagingError extends Error {
   constructor(
     message: string,
     public status: 400 | 403 | 404,
     /** Lets a route answer in the user's language instead of this English. */
-    public code?: "blocked",
+    public code?: "blocked" | DirectMessageRefusal,
   ) {
     super(message);
     this.name = "MessagingError";
   }
+}
+
+/** The account facts the messaging rules need, for each id given. */
+export async function loadAccountFacts(userIds: readonly string[]) {
+  const users = await db.user.findMany({
+    where: { id: { in: [...new Set(userIds)] } },
+    select: {
+      id: true,
+      isSuspended: true,
+      deletedAt: true,
+      roles: { where: { active: true }, select: { role: true } },
+    },
+  });
+  return new Map<string, AccountFacts>(
+    users.map((user) => [
+      user.id,
+      {
+        roles: user.roles.map((row) => row.role),
+        isSuspended: user.isSuspended,
+        deletedAt: user.deletedAt,
+      },
+    ]),
+  );
+}
+
+const DIRECT_REFUSAL_MESSAGES: Record<DirectMessageRefusal, string> = {
+  recipient_unavailable: "This account can no longer receive messages",
+  customer_to_customer: "Customers can't message each other one to one",
+};
+
+function directRefusalError(refusal: DirectMessageRefusal) {
+  return new MessagingError(DIRECT_REFUSAL_MESSAGES[refusal], 403, refusal);
 }
 
 /** Whether `blockerId` has blocked `blockedId` — one direction only. */
@@ -82,16 +146,67 @@ async function isBlocked(userId: string, otherUserId: string) {
   return Boolean(block);
 }
 
+/**
+ * Unread messages per booking group for this member: newer than what they
+ * have read (or than when they joined), and never older than what they may
+ * see. One query for every group they are in. A group message has no
+ * receiver, so Message.readAt says nothing here.
+ */
+async function groupUnreadByConversation(
+  userId: string,
+  conversationIds?: readonly string[],
+) {
+  const memberships = await db.conversationParticipant.findMany({
+    where: {
+      userId,
+      ...ACTIVE_MEMBER,
+      conversation: { kind: "BOOKING_GROUP" },
+      ...(conversationIds
+        ? { conversationId: { in: [...conversationIds] } }
+        : {}),
+    },
+    select: {
+      conversationId: true,
+      lastReadAt: true,
+      joinedAt: true,
+      historyVisibleFrom: true,
+    },
+  });
+  if (memberships.length === 0) return new Map<string, number>();
+  const rows = await db.message.groupBy({
+    by: ["conversationId"],
+    where: {
+      senderId: { not: userId },
+      // "X added Y" is not something to read.
+      type: { not: "system" },
+      OR: memberships.map((member) => ({
+        conversationId: member.conversationId,
+        createdAt: { gt: groupUnreadSince(member) },
+      })),
+    },
+    _count: true,
+  });
+  return new Map(rows.map((row) => [row.conversationId, row._count]));
+}
+
 export async function listConversations(userId: string, page = 1) {
   const participantRows = await db.conversationParticipant.findMany({
-    where: { userId },
+    where: { userId, ...ACTIVE_MEMBER },
     include: {
       conversation: {
         include: {
           participants: {
+            where: ACTIVE_MEMBER,
             include: { user: { select: LISTED_PARTY_SELECT } },
           },
           messages: { orderBy: { createdAt: "desc" }, take: 1 },
+          booking: {
+            select: {
+              id: true,
+              date: true,
+              service: { select: { name: true } },
+            },
+          },
         },
       },
     },
@@ -103,64 +218,141 @@ export async function listConversations(userId: string, page = 1) {
   // One batched groupBy for the whole page instead of a per-conversation
   // db.message.count() in the loop below — this list is polled from
   // /dashboard/messages, so avoiding N+1 here matters more than most reads.
-  const unreadRows = await db.message.groupBy({
-    by: ["conversationId"],
-    where: {
-      conversationId: { in: participantRows.map((row) => row.conversationId) },
-      receiverId: userId,
-      readAt: null,
-    },
-    _count: true,
-  });
+  const conversationIds = participantRows.map((row) => row.conversationId);
+  const [unreadRows, groupUnread, viewerFacts] = await Promise.all([
+    db.message.groupBy({
+      by: ["conversationId"],
+      where: {
+        conversationId: { in: conversationIds },
+        receiverId: userId,
+        readAt: null,
+      },
+      _count: true,
+    }),
+    groupUnreadByConversation(userId, conversationIds),
+    loadAccountFacts([userId]),
+  ]);
   const unreadByConversation = new Map(
     unreadRows.map((r) => [r.conversationId, r._count]),
   );
+  const viewer = viewerFacts.get(userId) ?? {
+    roles: [],
+    isSuspended: false,
+    deletedAt: null,
+  };
 
   const results = participantRows.map((row) => {
-    const other = row.conversation.participants.find(
+    const { conversation } = row;
+    const newest = conversation.messages[0] ?? null;
+
+    if (conversation.kind === "BOOKING_GROUP") {
+      const members = conversation.participants
+        .filter((p) => p.userId !== userId)
+        .map(({ user }) => ({
+          id: user.id,
+          name: user.name,
+          firstName: user.firstName,
+          avatar: user.avatar,
+          profiles: user.profiles,
+        }));
+      return {
+        id: conversation.id,
+        kind: "BOOKING_GROUP" as const,
+        otherUser: null,
+        group: {
+          bookingId: conversation.booking?.id ?? null,
+          serviceName: conversation.booking?.service?.name ?? null,
+          date: conversation.booking?.date ?? null,
+          members,
+          memberCount: conversation.participants.length,
+        },
+        readOnlyReason: null,
+        // A member added "from now on" must not read the thread's last
+        // line from before they came in, even as a preview.
+        lastMessage:
+          newest && canSeeMessage(newest.createdAt, row.historyVisibleFrom)
+            ? newest
+            : null,
+        lastMessageAt: conversation.lastMessageAt,
+        unreadCount: groupUnread.get(row.conversationId) ?? 0,
+      };
+    }
+
+    const other = conversation.participants.find(
       (p) => p.userId !== userId,
     )?.user;
-    const lastMessage = row.conversation.messages[0] ?? null;
 
     let otherUser = null;
+    let readOnlyReason: DirectMessageRefusal | null = null;
     if (other) {
-      const { isSuspended, deletedAt, ...party } = other;
+      const { isSuspended, deletedAt, roles, ...party } = other;
       otherUser = {
         ...party,
         hasPublicPage: hasPublicPage({ ...party, isSuspended, deletedAt }),
       };
+      // An existing thread stays readable; this replaces its composer with
+      // the reason a new message would be refused.
+      readOnlyReason = directMessageRefusal(viewer, {
+        roles: roles.map((r) => r.role),
+        isSuspended,
+        deletedAt,
+      });
     }
 
     return {
-      id: row.conversation.id,
+      id: conversation.id,
+      kind: "DIRECT" as const,
       otherUser,
-      lastMessage,
-      lastMessageAt: row.conversation.lastMessageAt,
+      group: null,
+      readOnlyReason,
+      lastMessage: newest,
+      lastMessageAt: conversation.lastMessageAt,
       unreadCount: unreadByConversation.get(row.conversationId) ?? 0,
     };
   });
 
-  // A plain `!== null` filter doesn't narrow the element type on its own —
-  // this type predicate lets callers (page.tsx passes this straight into
-  // a ConversationSummary[]-typed prop) see that otherUser is guaranteed
-  // non-null after filtering, matching what was already true at runtime.
+  // A direct conversation whose other side is gone has nothing to show.
   return results.filter(
-    (r): r is typeof r & { otherUser: NonNullable<typeof r.otherUser> } =>
-      r.otherUser !== null,
+    (r) => r.kind === "BOOKING_GROUP" || r.otherUser !== null,
   );
 }
 
 export async function getUnreadConversationCount(userId: string) {
-  const rows = await db.message.groupBy({
-    by: ["conversationId"],
-    where: { receiverId: userId, readAt: null },
-  });
-  return rows.length;
+  const [rows, groupUnread] = await Promise.all([
+    db.message.groupBy({
+      by: ["conversationId"],
+      where: { receiverId: userId, readAt: null },
+    }),
+    groupUnreadByConversation(userId),
+  ]);
+  return rows.length + groupUnread.size;
 }
 
+/**
+ * Unread messages, one to one and in booking groups together — the number
+ * the dashboard cards show.
+ */
+export async function countUnreadMessages(userId: string) {
+  const [direct, groupUnread] = await Promise.all([
+    db.message.count({ where: { receiverId: userId, readAt: null } }),
+    groupUnreadByConversation(userId),
+  ]);
+  let total = direct;
+  for (const count of groupUnread.values()) total += count;
+  return total;
+}
+
+/**
+ * The one direct conversation between two people, created if there is none.
+ *
+ * An existing thread is always handed back, so it can be read; only a new
+ * one is subject to the messaging rules (lib/messaging/rules.ts). `trusted`
+ * is for the booking service, which posts the booking card itself.
+ */
 export async function getOrCreateConversation(
   userId: string,
   otherUserId: string,
+  { trusted = false }: { trusted?: boolean } = {},
 ) {
   if (userId === otherUserId) {
     throw new MessagingError("You can't message yourself", 400);
@@ -177,15 +369,29 @@ export async function getOrCreateConversation(
     throw new MessagingError("You can't message this user", 403, "blocked");
   }
 
+  // DIRECT only: two people who share a booking group are not thereby in
+  // a one-to-one conversation.
   const existing = await db.conversationParticipant.findFirst({
     where: {
       userId,
-      conversation: { participants: { some: { userId: otherUserId } } },
+      conversation: {
+        kind: "DIRECT",
+        participants: { some: { userId: otherUserId } },
+      },
     },
     select: { conversationId: true },
   });
 
   if (existing) return existing.conversationId;
+
+  if (!trusted) {
+    const facts = await loadAccountFacts([userId, otherUserId]);
+    const sender = facts.get(userId);
+    const recipient = facts.get(otherUserId);
+    const refusal =
+      sender && recipient ? directMessageRefusal(sender, recipient) : null;
+    if (refusal) throw directRefusalError(refusal);
+  }
 
   // Nothing in the schema says "one conversation per pair", so the look-up
   // and the insert have to happen as one step: both people pressing "Nhắn
@@ -204,7 +410,10 @@ export async function getOrCreateConversation(
       const again = await tx.conversationParticipant.findFirst({
         where: {
           userId,
-          conversation: { participants: { some: { userId: otherUserId } } },
+          conversation: {
+            kind: "DIRECT",
+            participants: { some: { userId: otherUserId } },
+          },
         },
         select: { conversationId: true },
       });
@@ -236,11 +445,19 @@ export function conversationPairKey(userId: string, otherUserId: string) {
   return [userId, otherUserId].sort().join(":");
 }
 
-async function requireParticipant(conversationId: string, userId: string) {
+/**
+ * The caller's membership of a conversation, with the conversation's kind.
+ * A member who left or was removed from a group is no longer part of it.
+ */
+export async function requireParticipant(
+  conversationId: string,
+  userId: string,
+) {
   const participant = await db.conversationParticipant.findUnique({
     where: { conversationId_userId: { conversationId, userId } },
+    include: { conversation: { select: { kind: true, bookingId: true } } },
   });
-  if (!participant) {
+  if (!participant || participant.leftAt) {
     throw new MessagingError("You are not part of this conversation", 403);
   }
   return participant;
@@ -255,10 +472,17 @@ export async function listMessages({
   userId: string;
   cursor?: string;
 }) {
-  await requireParticipant(conversationId, userId);
+  const membership = await requireParticipant(conversationId, userId);
+  const isGroup = membership.conversation.kind === "BOOKING_GROUP";
 
   const messages = await db.message.findMany({
-    where: { conversationId },
+    where: {
+      conversationId,
+      // A member added "from now on" reads nothing from before that.
+      ...(membership.historyVisibleFrom
+        ? { createdAt: { gte: membership.historyVisibleFrom } }
+        : {}),
+    },
     orderBy: { createdAt: "desc" },
     take: MESSAGES_PAGE_SIZE,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -290,11 +514,53 @@ export async function listMessages({
     : [];
   const bookingById = new Map(bookings.map((b) => [b.id, b]));
 
-  return messages.reverse().map((m) => ({
-    ...m,
-    booking: m.bookingId ? (bookingById.get(m.bookingId) ?? null) : null,
-  }));
+  // In a group the panel shows who wrote each message, and "X added Y" for
+  // the system lines — both by name only (GROUP_MEMBER_SELECT). Looked up
+  // here rather than stored, so a later name change or a deleted account
+  // reads the same everywhere.
+  const people = new Map<string, GroupPerson>();
+  if (isGroup) {
+    const ids = new Set<string>();
+    for (const m of messages) {
+      ids.add(m.senderId);
+      if (m.type === "system") {
+        const payload = decodeGroupSystemMessage(m.content);
+        if (payload) ids.add(payload.targetId);
+      }
+    }
+    const users = await db.user.findMany({
+      where: { id: { in: [...ids] } },
+      select: GROUP_MEMBER_SELECT,
+    });
+    for (const user of users) people.set(user.id, user);
+  }
+
+  return messages.reverse().map((m) => {
+    const system =
+      isGroup && m.type === "system"
+        ? decodeGroupSystemMessage(m.content)
+        : null;
+    return {
+      ...m,
+      booking: m.bookingId ? (bookingById.get(m.bookingId) ?? null) : null,
+      sender: isGroup ? (people.get(m.senderId) ?? null) : null,
+      system: system
+        ? {
+            event: system.event,
+            target: people.get(system.targetId) ?? null,
+          }
+        : null,
+    };
+  });
 }
+
+type GroupPerson = {
+  id: string;
+  name: string | null;
+  firstName: string | null;
+  avatar: string | null;
+  profiles: { displayName: string | null }[];
+};
 
 export async function sendMessage({
   conversationId,
@@ -313,22 +579,40 @@ export async function sendMessage({
   mediaPublicId?: string;
   bookingId?: string;
 }) {
-  await requireParticipant(conversationId, senderId);
+  const membership = await requireParticipant(conversationId, senderId);
+  const isGroup = membership.conversation.kind === "BOOKING_GROUP";
 
   const conversation = await db.conversation.findUnique({
     where: { id: conversationId },
-    include: { participants: true },
+    include: { participants: { where: ACTIVE_MEMBER } },
   });
   if (!conversation) throw new MessagingError("Conversation not found", 404);
 
-  const receiverId = conversation.participants.find(
-    (p) => p.userId !== senderId,
-  )?.userId;
-  if (!receiverId)
-    throw new MessagingError("Conversation has no other participant", 400);
+  // A group message goes to every member and has no single receiver. Block
+  // lists do not silence a group: someone who blocked another member can
+  // leave, or ask the customer or provider to remove them (task 54).
+  let receiverId: string | null = null;
+  if (!isGroup) {
+    receiverId =
+      conversation.participants.find((p) => p.userId !== senderId)?.userId ??
+      null;
+    if (!receiverId)
+      throw new MessagingError("Conversation has no other participant", 400);
 
-  if (await isBlocked(senderId, receiverId)) {
-    throw new MessagingError("You can't message this user", 403, "blocked");
+    if (await isBlocked(senderId, receiverId)) {
+      throw new MessagingError("You can't message this user", 403, "blocked");
+    }
+
+    // The booking card is posted by the booking service when a request is
+    // made, which has already decided the two may deal with each other.
+    if (type !== "booking_link") {
+      const facts = await loadAccountFacts([senderId, receiverId]);
+      const sender = facts.get(senderId);
+      const recipient = facts.get(receiverId);
+      const refusal =
+        sender && recipient ? directMessageRefusal(sender, recipient) : null;
+      if (refusal) throw directRefusalError(refusal);
+    }
   }
 
   if (type === "booking_link") {
@@ -343,7 +627,11 @@ export async function sendMessage({
     const bookingParties = booking
       ? new Set([booking.customerId, booking.providerId])
       : null;
-    if (!bookingParties?.has(senderId) || !bookingParties.has(receiverId)) {
+    if (
+      !receiverId ||
+      !bookingParties?.has(senderId) ||
+      !bookingParties.has(receiverId)
+    ) {
       throw new MessagingError("Booking is not part of this conversation", 403);
     }
   }
@@ -407,28 +695,48 @@ export async function sendMessage({
   const emailable = type === "text" || type === "image";
   const emailT = emailable ? await getTranslations("libServices.email") : null;
 
-  await notify({
-    userId: receiverId,
-    type: "NEW_MESSAGE",
-    title: nt("message.title", { senderName }),
-    message: nt("message.body", { senderName, preview }),
-    data: { conversationId },
-    email:
-      emailable && emailT
-        ? {
-            subject: emailT("newMessage.subject"),
-            html: newMessageEmailHtml({
-              t: emailT,
-              senderName,
-              preview,
-              conversationUrl: appUrl(
-                `/dashboard/messages?c=${conversationId}`,
-              ),
-            }),
-            dedupe: [conversationId],
-          }
-        : undefined,
-  });
+  // Every other member of a group who can still be reached; the one
+  // receiver of a direct message.
+  let recipients: string[] = receiverId ? [receiverId] : [];
+  if (isGroup) {
+    const others = conversation.participants
+      .map((p) => p.userId)
+      .filter((id) => id !== senderId);
+    const reachable = await db.user.findMany({
+      where: { id: { in: others } },
+      select: { id: true, isSuspended: true, deletedAt: true },
+    });
+    recipients = reachable
+      .filter((user) => !isAccountUnavailable(user))
+      .map((user) => user.id);
+  }
+
+  for (const recipientId of recipients) {
+    await notify({
+      userId: recipientId,
+      type: "NEW_MESSAGE",
+      title: isGroup
+        ? nt("message.groupTitle", { senderName })
+        : nt("message.title", { senderName }),
+      message: nt("message.body", { senderName, preview }),
+      data: { conversationId },
+      email:
+        emailable && emailT
+          ? {
+              subject: emailT("newMessage.subject"),
+              html: newMessageEmailHtml({
+                t: emailT,
+                senderName,
+                preview,
+                conversationUrl: appUrl(
+                  `/dashboard/messages?c=${conversationId}`,
+                ),
+              }),
+              dedupe: [conversationId],
+            }
+          : undefined,
+    });
+  }
 
   return message;
 }
@@ -439,6 +747,8 @@ export async function markConversationRead(
 ) {
   await requireParticipant(conversationId, userId);
 
+  // In a group only lastReadAt moves: its messages have no receiver, and
+  // the updateMany below simply finds nothing there.
   await db.$transaction([
     db.conversationParticipant.update({
       where: { conversationId_userId: { conversationId, userId } },

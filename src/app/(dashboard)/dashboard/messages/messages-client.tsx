@@ -30,6 +30,9 @@ export function MessagesClient({
   const [conversations, setConversations] =
     useState<ConversationSummary[]>(initialConversations);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Why "Nhắn tin" could not open a conversation (e.g. the account is
+  // suspended, or both are customer accounts). It used to fail silently.
+  const [startError, setStartError] = useState<string | null>(null);
   const startedRef = useRef(false);
   const productId = searchParams.get("product");
   const productName = searchParams.get("productName");
@@ -134,6 +137,10 @@ export function MessagesClient({
       })
         .then((res) => res.json())
         .then((body) => {
+          if (!body.data?.id) {
+            setStartError(body.message ?? t("startFailed"));
+            return;
+          }
           if (body.data?.id) {
             setSelectedId(body.data.id);
             const nextParams = new URLSearchParams({ c: body.data.id });
@@ -152,7 +159,8 @@ export function MessagesClient({
             router.replace(`/dashboard/messages?${nextParams.toString()}`);
             loadConversations();
           }
-        });
+        })
+        .catch(() => setStartError(t("startFailed")));
       return;
     }
 
@@ -231,15 +239,22 @@ export function MessagesClient({
           {selectedConversation ? (
             <ChatPanel
               key={`${selectedConversation.id}:${productId ?? costumeId ?? ""}`}
-              conversationId={selectedConversation.id}
+              conversation={selectedConversation}
               currentUserId={session.user.id}
-              otherUser={selectedConversation.otherUser}
               initialDraft={rentalDraft}
               onBack={onBack}
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
               <MessageCircle className="size-16 text-text-tertiary" />
+              {startError ? (
+                <p
+                  role="alert"
+                  className="max-w-sm px-6 text-body-md text-text-secondary"
+                >
+                  {startError}
+                </p>
+              ) : null}
               <p className="text-body-lg font-semibold! text-text-primary">
                 {t("selectConversation")}
               </p>

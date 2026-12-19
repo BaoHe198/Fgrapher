@@ -1110,7 +1110,11 @@
         "statusActive": "Đang hoạt động",
         "empty": "Không tìm thấy người dùng nào",
         "scrollHint": "Vuốt ngang để xem thêm cột",
-        "roleFilterLabel": "Lọc theo vai trò"
+        "roleFilterLabel": "Lọc theo vai trò",
+        "statusFilterLabel": "Lọc theo trạng thái tài khoản",
+        "statusFilterLive": "Đang dùng",
+        "statusFilterClosed": "Đã vô hiệu hóa",
+        "statusClosed": "Đã vô hiệu hóa"
       },
       "userDetail": {
         "manualPlan": {
@@ -1131,7 +1135,7 @@
         "suspend": "Tạm khóa",
         "verifyAccount": "Xác minh",
         "deleteAccount": "Xóa tài khoản",
-        "deleteConfirm": "Xóa mềm tài khoản này? Có thể khôi phục lại trong cơ sở dữ liệu nếu cần.",
+        "deleteConfirm": "Vô hiệu hóa tài khoản này? Các lịch đặt, yêu cầu và đơn hàng đang mở sẽ bị hủy ngay. Có thể khôi phục trong {days} ngày; sau đó dữ liệu cá nhân bị xóa vĩnh viễn.",
         "tabs": {
           "overview": "Tổng quan",
           "billing": "Vai trò & Thanh toán",
@@ -1172,6 +1176,26 @@
           "CANCELLED": "Đã hủy",
           "EXPIRED": "Đã hết hạn",
           "TRIALING": "Dùng thử"
+        },
+        "changeRole": {
+          "title": "Đổi vai trò",
+          "current": "Vai trò hiện tại: {role}",
+          "warning": "Đổi vai trò sẽ xóa hẳn hồ sơ {role} của người này (album, ảnh, gói dịch vụ) và không khôi phục được. Vai trò mới bắt đầu bằng hồ sơ trống và cần xác minh danh tính lại.",
+          "blocked": "Chưa đổi được: còn {count} lịch đặt sắp tới với vai trò hiện tại (đang chờ hoặc đã xác nhận). Hãy để các lịch này hoàn thành hoặc được hủy trước.",
+          "newRole": "Vai trò mới",
+          "placeholder": "Chọn vai trò",
+          "submit": "Đổi vai trò",
+          "confirm": "Đổi từ {from} sang {to}? Hồ sơ {from} sẽ bị xóa và không khôi phục được."
+        },
+        "closedBadge": "Đã vô hiệu hóa",
+        "anonymisedBadge": "Đã ẩn danh hóa",
+        "closedNotice": "Tài khoản bị vô hiệu hóa ngày {closedOn}. Dữ liệu cá nhân sẽ tự động bị xóa vào ngày {erasedOn}.",
+        "anonymisedNotice": "Dữ liệu cá nhân của tài khoản này đã bị xóa (ẩn danh hóa). Không thể khôi phục.",
+        "restoreAccount": "Khôi phục tài khoản",
+        "restoreConfirm": "Khôi phục tài khoản này? Người dùng đăng nhập lại được và hồ sơ hiển thị trở lại; họ sẽ nhận email báo. Lịch đặt, yêu cầu, báo giá và đơn hàng đã bị hủy khi vô hiệu hóa vẫn giữ trạng thái đã hủy.",
+        "restoreBlocked": {
+          "window_passed": "Đã quá {days} ngày kể từ khi vô hiệu hóa: không còn khôi phục được. Tài khoản sẽ được ẩn danh hóa trong lần chạy tự động kế tiếp.",
+          "deletion_requested": "Tài khoản có yêu cầu xóa dữ liệu đang chờ. Muốn khôi phục, hãy từ chối yêu cầu đó ở mục Yêu cầu dữ liệu trước."
         }
       },
       "reports": {
@@ -1238,11 +1262,12 @@
         "dateOfBirthLine": "Ngày sinh khai báo: {date} ({age} tuổi)",
         "dateOfBirthMissing": "Tài khoản này chưa khai ngày sinh.",
         "viewAllDocuments": "Xem các giấy tờ cạnh nhau",
-        "hideDocuments": "Ẩn giấy tờ"
+        "hideDocuments": "Ẩn giấy tờ",
+        "documentsAutoHide": "Giấy tờ tự ẩn sau {minutes} phút, khi liên kết xem hết hạn."
       },
       "roleChangeRequests": {
         "title": "Yêu cầu đổi vai trò",
-        "description": "Vai trò nhà cung cấp đã xác minh không thể tự xóa — người dùng gửi yêu cầu ở đây để đổi sang vai trò khác. Sắp xếp theo lượt gửi cũ nhất trước.",
+        "description": "Các yêu cầu người dùng đã gửi trước khi việc đổi vai trò chuyển sang chỉ do quản trị viên làm. Từ nay, đổi vai trò tại trang chi tiết người dùng. Không duyệt được khi tài khoản còn lịch đặt sắp tới với vai trò cũ. Sắp xếp theo lượt gửi cũ nhất trước.",
         "empty": "Không có yêu cầu nào đang chờ",
         "submittedToday": "Gửi hôm nay",
         "waitingOneDay": "Đã chờ 1 ngày",
@@ -1522,18 +1547,11 @@
       "saved": "Đã lưu vai trò",
       "saveFailed": "Không thể lưu vai trò, vui lòng thử lại",
       "invalidRole": "Vai trò không hợp lệ",
-      "onlyOneProviderRole": "Bạn chỉ có thể kích hoạt 1 vai trò nhà cung cấp. Hãy xóa vai trò hiện tại trước khi thêm vai trò khác.",
-      "roleNotFound": "Bạn chưa có vai trò này",
-      "cannotRemoveVerified": "Không thể xóa vai trò đã được xác minh",
-      "removed": "Đã xóa vai trò",
       "removeFailed": "Không thể xóa vai trò, vui lòng thử lại",
-      "changeRequestSubmitted": "Đã gửi yêu cầu đổi vai trò, chờ quản trị viên duyệt",
       "changeRequestFailed": "Không thể gửi yêu cầu, vui lòng thử lại",
-      "changeRequestNoActiveRole": "Bạn chưa có vai trò nhà cung cấp nào đang hoạt động",
-      "changeRequestNotVerified": "Vai trò này chưa được xác minh — bạn có thể tự xóa và thêm vai trò khác trực tiếp",
-      "changeRequestSameRole": "Vai trò mới phải khác vai trò hiện tại",
-      "changeRequestAlreadyPending": "Bạn đã có một yêu cầu đổi vai trò đang chờ duyệt",
-      "modelGuidelinesRequired": "Bạn cần xác nhận đã đủ 18 tuổi và đồng ý với quy tắc nội dung trước khi nhận vai trò Người mẫu."
+      "modelGuidelinesRequired": "Bạn cần xác nhận đã đủ 18 tuổi và đồng ý với quy tắc nội dung trước khi nhận vai trò Người mẫu.",
+      "roleChangeAdminOnly": "Chỉ quản trị viên mới đổi được vai trò nhà cung cấp. Nếu bạn cần vai trò khác, hãy liên hệ bộ phận hỗ trợ.",
+      "awaitingPlan": "Đã thêm vai trò. Vai trò này cần một gói đang hoạt động — hãy thanh toán gói để hồ sơ được hiển thị và nhận đặt lịch."
     },
     "phone": {
       "notConfigured": "Xác minh số điện thoại chưa được cấu hình trên hệ thống",
@@ -1669,7 +1687,20 @@
       "serviceRequestAlreadyReviewed": "Yêu cầu này đã được xử lý",
       "serviceRequestReviewFailed": "Không thể xử lý yêu cầu",
       "documentNotOnFile": "Giấy tờ này không còn trên hệ thống: chưa được nộp, hoặc đã tự xóa khi hết thời hạn lưu.",
-      "verificationNotPending": "Hồ sơ xác minh này không còn chờ duyệt — có thể một quản trị viên khác vừa xử lý. Tải lại trang để xem kết quả."
+      "verificationNotPending": "Hồ sơ xác minh này không còn chờ duyệt — có thể một quản trị viên khác vừa xử lý. Tải lại trang để xem kết quả.",
+      "roleChangeUpcomingBookings": "Chưa đổi được vai trò: tài khoản này còn {count} lịch đặt sắp tới với vai trò hiện tại. Hãy để các lịch này hoàn thành hoặc được hủy trước.",
+      "roleChangeNoProviderRole": "Tài khoản này chưa có vai trò nhà cung cấp nào",
+      "roleChangeRoleNotHeld": "Tài khoản không còn giữ vai trò cũ ghi trong yêu cầu này",
+      "roleChangeSameRole": "Vai trò mới phải khác vai trò hiện tại",
+      "roleChangeInvalidRole": "Vai trò không hợp lệ",
+      "roleChangeFailed": "Không đổi được vai trò, vui lòng thử lại",
+      "restoreBlocked": {
+        "not_found": "Không tìm thấy người dùng",
+        "not_closed": "Tài khoản này không ở trạng thái vô hiệu hóa",
+        "anonymised": "Tài khoản đã bị ẩn danh hóa, không thể khôi phục",
+        "window_passed": "Đã quá 30 ngày kể từ khi vô hiệu hóa, không thể khôi phục",
+        "deletion_requested": "Tài khoản có yêu cầu xóa dữ liệu đang chờ. Hãy từ chối yêu cầu đó ở mục Yêu cầu dữ liệu trước khi khôi phục"
+      }
     },
     "auth": {
       "invalidInput": "Dữ liệu không hợp lệ",
@@ -1778,7 +1809,14 @@
       "loadFailed": "Không thể tải danh sách hội thoại",
       "userIdRequired": "userId là bắt buộc",
       "startFailed": "Không thể bắt đầu hội thoại",
-      "unreadCountLoadFailed": "Không thể tải số tin nhắn chưa đọc"
+      "unreadCountLoadFailed": "Không thể tải số tin nhắn chưa đọc",
+      "groupOpenFailed": "Không mở được nhóm trao đổi, vui lòng thử lại",
+      "groupLoadFailed": "Không tải được thông tin nhóm",
+      "memberInvalid": "Hãy nhập một email hợp lệ",
+      "memberAdded": "Đã thêm vào nhóm",
+      "memberAddFailed": "Không thêm được thành viên, vui lòng thử lại",
+      "memberRemoved": "Đã cập nhật thành viên nhóm",
+      "memberRemoveFailed": "Không thực hiện được, vui lòng thử lại"
     },
     "dashboard": {
       "statsLoadFailed": "Không thể tải thống kê"
@@ -1968,7 +2006,21 @@
       "roleNotHeld": "Bạn chưa có vai trò này",
       "alreadyVerified": "Vai trò này đã được xác minh hoặc đang chờ duyệt",
       "documentsUnverified": "Không xác minh được ảnh giấy tờ đã tải lên, vui lòng tải lại",
-      "unknown": "Không thực hiện được, vui lòng thử lại."
+      "unknown": "Không thực hiện được, vui lòng thử lại.",
+      "recipientUnavailable": "Tài khoản này đã bị khóa hoặc không còn hoạt động, nên không nhận tin nhắn mới.",
+      "customerToCustomer": "Hai tài khoản khách hàng không nhắn tin riêng được với nhau. Hãy trò chuyện cùng nhau trong Nhóm trao đổi của một lịch đặt.",
+      "groupNotAvailable": "Lịch đặt này chưa được nhận nên chưa có nhóm trao đổi.",
+      "notAGroup": "Đây không phải nhóm trao đổi.",
+      "groupAddNotAllowed": "Chỉ khách hàng và nhà cung cấp chính mới thêm được thành viên.",
+      "groupAddNotFound": "Không tìm thấy tài khoản nào có thể thêm với email này.",
+      "groupAlreadyMember": "Người này đã ở trong nhóm.",
+      "groupAddBlocked": "Không thể thêm người này vào nhóm.",
+      "groupFull": "Nhóm đã đạt số thành viên tối đa.",
+      "groupNotBooked": "Bạn chỉ thêm được nhà cung cấp đã nhận một lịch đặt của bạn.",
+      "groupRemoveNotAllowed": "Bạn không thể mời người này ra khỏi nhóm.",
+      "groupCannotLeave": "Khách hàng và nhà cung cấp chính không thể rời nhóm.",
+      "groupCrewActive": "Ê-kíp được thuê vẫn ở trong nhóm khi lịch thuê của họ còn hiệu lực.",
+      "groupMemberNotFound": "Người này không còn trong nhóm."
     },
     "reviews": {
       "invalidInput": "Dữ liệu không hợp lệ",
@@ -2273,7 +2325,7 @@
         "budgetNotSet": "Chưa đặt",
         "flexibleRange": "Linh hoạt: {start} — {end}",
         "flexibleNoRange": "Linh hoạt — chưa chọn khoảng ngày cụ thể",
-        "addressHiddenNote": "Địa chỉ chi tiết chỉ hiển thị sau khi khách chấp nhận đề nghị của bạn.",
+        "addressHiddenNote": "Khi khách chọn đề nghị của bạn, hệ thống tạo một lịch đặt chờ bạn xác nhận. Địa chỉ chi tiết và số điện thoại của khách hiện ra sau khi bạn bấm Chấp nhận lịch đặt đó.",
         "yourOfferTitle": "Đề nghị của bạn",
         "sendOfferTitle": "Gửi đề nghị",
         "offerStatus": {
@@ -2862,7 +2914,9 @@
         "cancel": "Hủy",
         "markCompleted": "Đánh dấu hoàn tất",
         "reportNoShow": "Báo cáo không đến",
-        "doneStatusNote": "Lịch đặt này đã ở trạng thái \"{status}\" — không cần thao tác thêm."
+        "doneStatusNote": "Lịch đặt này đã ở trạng thái \"{status}\" — không cần thao tác thêm.",
+        "groupChat": "Nhóm trao đổi",
+        "groupChatFailed": "Không mở được nhóm trao đổi, vui lòng thử lại."
       },
       "cancellationWarning": "Còn dưới 24 giờ nữa đến giờ hẹn — hủy lúc này có thể bị tính phí sau khi bật thanh toán.",
       "dialogs": {
@@ -3074,7 +3128,8 @@
       "consultDraftPackage": "Chào bạn, mình vừa xem trang của bạn trên Fgrapher và quan tâm gói “{pkg}”. Bạn tư vấn thêm giúp mình nhé?",
       "consultDraftDay": "Chào bạn, mình vừa xem trang của bạn trên Fgrapher. Ngày {day} bạn còn nhận chụp không ạ?",
       "consultDraftPackageDay": "Chào bạn, mình vừa xem trang của bạn trên Fgrapher và quan tâm gói “{pkg}” vào ngày {day}. Bạn còn nhận lịch ngày đó không ạ?",
-      "costumeDraftDates": "Chào shop, mình muốn thuê “{costume}”{info, select, yes { ({detail})} other {}} từ ngày {from}, trong {days} ngày. Shop còn trống không ạ?"
+      "costumeDraftDates": "Chào shop, mình muốn thuê “{costume}”{info, select, yes { ({detail})} other {}} từ ngày {from}, trong {days} ngày. Shop còn trống không ạ?",
+      "startFailed": "Không mở được cuộc trò chuyện."
     },
     "shopOrders": {
       "title": "Đơn hàng cửa hàng",
@@ -3565,22 +3620,9 @@
       "activate": "Kích hoạt",
       "activated": "Đã kích hoạt vai trò {role}",
       "activateFailed": "Không thể kích hoạt vai trò này, vui lòng thử lại",
-      "removeRole": "Xóa vai trò",
-      "removeRoleConfirm": "Xóa vai trò {role}? Hồ sơ và thông tin đã nhập cho vai trò này (nếu có) sẽ bị xóa.",
-      "removed": "Đã xóa vai trò {role}",
-      "removeFailed": "Không thể xóa vai trò này, vui lòng thử lại",
-      "requestRoleChange": "Yêu cầu đổi vai trò",
-      "requestRoleChangeDialogTitle": "Yêu cầu đổi từ {role} sang vai trò khác",
-      "requestRoleChangeTargetLabel": "Vai trò mới",
-      "requestRoleChangeTargetPlaceholder": "Chọn vai trò",
-      "requestRoleChangeReasonPlaceholder": "Lý do (không bắt buộc)",
-      "requestRoleChangeCancel": "Hủy",
-      "requestRoleChangeSubmit": "Gửi yêu cầu",
       "pendingRequestBadge": "Đang chờ duyệt đổi sang {role}",
-      "changeRequestSubmitted": "Đã gửi yêu cầu đổi vai trò",
-      "changeRequestFailed": "Không thể gửi yêu cầu, vui lòng thử lại",
-      "oneProviderRoleNote": "Mỗi tài khoản có một vai trò nhà cung cấp tại một thời điểm. Bạn có thể đổi sau.",
-      "requestRoleChangeWarning": "Khi yêu cầu được duyệt, hồ sơ {role} của bạn sẽ bị xóa cùng toàn bộ album, ảnh và gói dịch vụ trong đó, và không khôi phục được. Vai trò mới bắt đầu bằng hồ sơ trống và cần xác minh lại."
+      "oneProviderRoleNote": "Mỗi tài khoản có một vai trò nhà cung cấp. Sau khi chọn, muốn đổi vai trò bạn cần liên hệ bộ phận hỗ trợ.",
+      "changeRoleContactSupport": "Muốn đổi sang vai trò khác? Hãy <link>liên hệ bộ phận hỗ trợ</link>, quản trị viên sẽ đổi giúp bạn."
     },
     "nav": {
       "profile": "Hồ sơ",
@@ -3613,10 +3655,10 @@
       "themeDark": "Tối",
       "themeSystem": "Theo hệ thống",
       "dangerZoneTitle": "Khu vực nguy hiểm",
-      "dangerZoneDesc": "Vô hiệu hóa sẽ khóa quyền truy cập tài khoản ngay lập tức. Muốn xóa vĩnh viễn dữ liệu cá nhân, hãy dùng tab <data>Dữ liệu & Quyền riêng tư</data>.",
+      "dangerZoneDesc": "Vô hiệu hóa sẽ khóa quyền truy cập tài khoản ngay lập tức. Sau {days} ngày, dữ liệu cá nhân của tài khoản sẽ bị xóa vĩnh viễn. Muốn xóa ngay, hãy dùng tab <data>Dữ liệu & Quyền riêng tư</data>.",
       "deleteAccount": "Vô hiệu hóa tài khoản",
       "deleteDialogTitle": "Vô hiệu hóa tài khoản của bạn?",
-      "deleteDialogBody": "Thao tác này sẽ vô hiệu hóa tài khoản Fgrapher của bạn ngay lập tức và đăng xuất — tài khoản và dữ liệu vẫn còn trong hệ thống, đây không phải là xóa dữ liệu. Không thể hoàn tác từ đây. Muốn yêu cầu xóa vĩnh viễn dữ liệu cá nhân? Dùng mục Dữ liệu & Quyền riêng tư.",
+      "deleteDialogBody": "Thao tác này sẽ vô hiệu hóa tài khoản Fgrapher của bạn ngay lập tức và đăng xuất. Các lịch đặt, yêu cầu, báo giá và đơn hàng đang mở sẽ bị hủy và phía bên kia được báo. Trong {days} ngày, bạn có thể liên hệ Fgrapher để khôi phục tài khoản (những gì đã hủy không được khôi phục). Sau {days} ngày, dữ liệu cá nhân của bạn sẽ bị xóa vĩnh viễn.",
       "cancel": "Hủy",
       "toastAccountUpdated": "Đã cập nhật tài khoản",
       "toastPasswordUpdated": "Đã cập nhật mật khẩu",
@@ -4308,7 +4350,7 @@
       },
       "requestOfferAccepted": {
         "heading": "Đề nghị của bạn đã được chấp nhận",
-        "body": "Khách hàng đã chọn đề nghị của bạn cho yêu cầu “{requestTitle}” ({requestCode}). Kiểm tra lịch đặt mới để xác nhận chi tiết.",
+        "body": "Khách hàng đã chọn đề nghị của bạn cho yêu cầu “{requestTitle}” ({requestCode}). Mở lịch đặt mới và bấm Chấp nhận để xác nhận; địa chỉ chi tiết và số điện thoại của khách hiện ra sau đó.",
         "cta": "Xem lịch đặt",
         "subject": "Đề nghị của bạn đã được chấp nhận — Fgrapher"
       },
@@ -4377,6 +4419,12 @@
         "body": "Gói {role} của bạn hết hạn vào {periodEndLabel}. Gói không tự gia hạn: hãy thanh toán trước ngày đó để hồ sơ tiếp tục hiển thị và nhận đặt lịch. Sau ngày đó hồ sơ sẽ tạm ẩn cho tới khi bạn gia hạn; dữ liệu của bạn vẫn được giữ nguyên.",
         "cta": "Gia hạn gói"
       },
+      "freePlanEnding": {
+        "subject": "Thời gian miễn phí trên Fgrapher sắp kết thúc",
+        "heading": "Thời gian miễn phí của bạn sắp kết thúc",
+        "body": "Gói miễn phí cho vai trò {role} của bạn kết thúc vào {periodEndLabel} và sẽ không tự gia hạn nữa. Hãy chọn gói và thanh toán trước ngày đó để hồ sơ tiếp tục hiển thị và nhận đặt lịch. Sau ngày đó hồ sơ sẽ tạm ẩn cho tới khi bạn thanh toán; dữ liệu của bạn vẫn được giữ nguyên.",
+        "cta": "Xem các gói"
+      },
       "scheduleDigest": {
         "eveningSubject": "Ngày mai bạn có {count} việc ({day}) — Fgrapher",
         "morningSubject": "Hôm nay bạn có {count} việc ({day}) — Fgrapher",
@@ -4385,6 +4433,15 @@
         "intro": "Bạn có {count} việc đã xác nhận:",
         "cta": "Mở lịch làm việc",
         "availabilityNudge": "Có buổi mới nhận ngoài Fgrapher hay ngày nào sắp bận? Cập nhật lịch hôm nay và 7 ngày tới để khách không đặt nhầm giờ bạn đã có việc."
+      },
+      "roleChangedByAdmin": {
+        "heading": "Vai trò của bạn đã được thay đổi"
+      },
+      "accountRestored": {
+        "subject": "Tài khoản Fgrapher của bạn đã được khôi phục",
+        "heading": "Tài khoản của bạn đã được khôi phục",
+        "body": "Đội ngũ Fgrapher vừa khôi phục tài khoản của bạn. Bạn có thể đăng nhập lại như trước, và hồ sơ của bạn hiển thị trở lại. Các lịch đặt, yêu cầu, báo giá và đơn hàng đã bị hủy khi tài khoản bị vô hiệu hóa vẫn ở trạng thái đã hủy. Nếu không phải bạn yêu cầu khôi phục, hãy đổi mật khẩu ngay và liên hệ Fgrapher.",
+        "cta": "Đăng nhập"
       }
     },
     "notifications": {
@@ -4470,7 +4527,11 @@
       "message": {
         "title": "Tin nhắn mới từ {senderName}",
         "body": "{senderName}: {preview}",
-        "imagePreview": "Đã gửi một ảnh"
+        "imagePreview": "Đã gửi một ảnh",
+        "groupTitle": "{senderName} đã nhắn trong Nhóm trao đổi",
+        "groupAddedTitle": "{actorName} đã thêm bạn vào Nhóm trao đổi",
+        "groupAddedBody": "Nhóm trao đổi của {serviceName}. Mở để xem và trò chuyện cùng mọi người.",
+        "groupFallbackName": "một lịch đặt"
       },
       "request": {
         "newMatch": {
@@ -4483,7 +4544,7 @@
         },
         "offerAccepted": {
           "title": "Đề nghị của bạn đã được chấp nhận",
-          "message": "Yêu cầu “{title}” ({code}) đã chọn bạn — kiểm tra lịch đặt mới."
+          "message": "Yêu cầu “{title}” ({code}) đã chọn bạn. Mở lịch đặt mới và bấm Chấp nhận để xác nhận; địa chỉ chi tiết hiện ra sau đó."
         },
         "offerNotChosen": {
           "title": "Yêu cầu đã chọn nhà cung cấp khác",
@@ -6484,7 +6545,16 @@
       "blockedNotice": "Bạn đã chặn người này. Bỏ chặn để tiếp tục nhắn tin.",
       "sendFailed": "Tin nhắn chưa gửi được. Vui lòng thử lại.",
       "loadOlder": "Xem tin nhắn cũ hơn",
-      "loadOlderFailed": "Không tải được tin nhắn cũ, vui lòng thử lại."
+      "loadOlderFailed": "Không tải được tin nhắn cũ, vui lòng thử lại.",
+      "readOnlyCustomer": "Hai tài khoản khách hàng không nhắn tin riêng được với nhau. Bạn vẫn xem lại được cuộc trò chuyện này.",
+      "readOnlyUnavailable": "Tài khoản này đã bị khóa hoặc không còn hoạt động, nên không nhận tin nhắn mới.",
+      "memberCount": "{count} thành viên",
+      "systemAdded": "{actor} đã thêm {target} vào nhóm",
+      "systemRemoved": "{actor} đã mời {target} ra khỏi nhóm",
+      "systemLeft": "{actor} đã rời nhóm",
+      "you": "Bạn",
+      "youObject": "bạn",
+      "groupMembersMenu": "Thành viên nhóm"
     },
     "conversationList": {
       "title": "Tin nhắn",
@@ -6500,7 +6570,11 @@
       "minutesAgo": "{count} phút",
       "hoursAgo": "{count} giờ",
       "daysAgo": "{count} ngày",
-      "yesterday": "Hôm qua"
+      "yesterday": "Hôm qua",
+      "groupTitle": "Nhóm: {service} · {date}",
+      "groupTitleNoService": "Nhóm trao đổi · {date}",
+      "groupTitlePlain": "Nhóm trao đổi",
+      "sentSystem": "Cập nhật thành viên nhóm"
     },
     "environmentBanner": {
       "staging": "STAGING",
@@ -6719,6 +6793,40 @@
       "cleared": "Đã xóa danh sách đã xem gần đây",
       "unnamed": "Nghệ sĩ Fgrapher",
       "roleIn": "{role} ở {place}"
+    },
+    "groupMembers": {
+      "title": "Thành viên nhóm",
+      "count": "{count}/{max} thành viên",
+      "privacyNote": "Thành viên chỉ thấy tên và ảnh đại diện của nhau, không thấy email hay số điện thoại.",
+      "roleCustomer": "Khách hàng",
+      "roleProvider": "Nhà cung cấp chính",
+      "roleCrew": "Ê-kíp",
+      "roleAdded": "Được thêm vào",
+      "you": "Bạn",
+      "unknown": "Thành viên",
+      "remove": "Mời ra",
+      "leave": "Rời nhóm",
+      "report": "Báo cáo",
+      "addTitle": "Thêm người vào nhóm",
+      "addHintCustomer": "Nhập đúng email tài khoản Fgrapher của bạn bè hoặc người thân.",
+      "addHintProvider": "Nhập đúng email tài khoản Fgrapher của người bạn muốn thêm, ví dụ trợ lý.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "ten@email.com",
+      "includeHistory": "Cho xem các tin nhắn trước đó",
+      "includeHistoryHint": "Nếu không chọn, người mới chỉ thấy tin nhắn từ lúc được thêm.",
+      "add": "Thêm",
+      "bookedTitle": "Nhà cung cấp bạn đã đặt",
+      "bookedHint": "Những người đã nhận một lịch đặt khác của bạn.",
+      "full": "Nhóm đã đủ {max} thành viên.",
+      "loadFailed": "Không tải được danh sách thành viên.",
+      "retry": "Thử lại",
+      "added": "Đã thêm vào nhóm.",
+      "removed": "Đã mời {name} ra khỏi nhóm.",
+      "left": "Bạn đã rời nhóm.",
+      "actionFailed": "Không thực hiện được, vui lòng thử lại.",
+      "confirmLeave": "Rời nhóm? Bạn sẽ không xem được tin nhắn của nhóm nữa, trừ khi được thêm lại.",
+      "cancel": "Hủy",
+      "viewBooking": "Xem lịch đặt"
     }
   },
   "serviceKind": {

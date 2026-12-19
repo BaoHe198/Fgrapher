@@ -17,6 +17,7 @@ import {
   MapPin,
   Phone,
   MessageCircle,
+  Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
@@ -45,6 +46,8 @@ import {
 import { NativeSelect } from "@/components/ui/native-select";
 import { StarInput } from "@/components/ui/star-input";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
+import { useMessaging } from "@/components/providers/messaging-provider";
 import { MIN_NOTICE_HOURS, PROVIDER_ROLES } from "@/lib/constants";
 import { bookingWordingFor } from "@/lib/constants/booking-wording";
 import {
@@ -57,6 +60,10 @@ import {
 import { formatAdministrativeLocation } from "@/lib/location";
 import { cn, formatCurrency } from "@/lib/utils";
 import { resolvePartyName } from "@/lib/party-name";
+import {
+  bookingHasGroupChat,
+  CREW_GROUP_STATUSES,
+} from "@/lib/messaging/rules";
 import type { DayAvailability } from "@/services/availability";
 
 type Party = Pick<User, "id" | "name" | "firstName" | "avatar" | "username"> & {
@@ -184,6 +191,28 @@ export function BookingDetailClient({
   const [isLoading, setIsLoading] = useState(false);
   const [notFoundError, setNotFoundError] = useState(initialBooking === null);
   const [busy, setBusy] = useState(false);
+  const messaging = useMessaging();
+  const [openingGroup, setOpeningGroup] = useState(false);
+
+  // "Nhóm trao đổi" (task 54): the booking's group chat, created the first
+  // time it is opened. From a crew hire it is the parent booking's group.
+  const openGroupChat = async () => {
+    if (!booking) return;
+    setOpeningGroup(true);
+    const res = await fetch(`/api/bookings/${booking.id}/group-chat`, {
+      method: "POST",
+    }).catch(() => null);
+    const body = res ? await res.json().catch(() => null) : null;
+    setOpeningGroup(false);
+    if (res?.ok && body?.data?.id) {
+      messaging.open(body.data.id);
+      return;
+    }
+    toast.add({
+      title: body?.message ?? t("actions.groupChatFailed"),
+      type: "error",
+    });
+  };
 
   const [declineOpen, setDeclineOpen] = useState(false);
   const [declineReason, setDeclineReason] = useState<string>(
@@ -282,6 +311,9 @@ export function BookingDetailClient({
       ? booking.requester.pageName
       : partyName(otherParty);
   const kind = bookingWordingFor(booking.providerRole);
+  const hasGroupChat = booking.parentBooking
+    ? CREW_GROUP_STATUSES.includes(booking.status)
+    : bookingHasGroupChat(booking.status, booking.wasConfirmed);
   // Who ended it, in the reader's terms. Null for an older booking that
   // did not record it.
   const cancelledByLabel =
@@ -560,6 +592,21 @@ export function BookingDetailClient({
                   {t("otherParty.message")}
                 </Button>
               )}
+              {hasGroupChat ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={openingGroup}
+                  onClick={() => void openGroupChat()}
+                >
+                  {openingGroup ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Users className="size-4" />
+                  )}
+                  {t("actions.groupChat")}
+                </Button>
+              ) : null}
               {!viewerIsProvider && booking.providerZaloUrl ? (
                 <Button
                   size="sm"
@@ -673,13 +720,18 @@ export function BookingDetailClient({
             </Card>
           ) : null}
 
-          {booking.locationAddress ? (
+          {/* The booking form writes the spot's name into the address, but
+              a booking made with a spot and no address still shows the
+              spot rather than nothing. */}
+          {booking.locationAddress || booking.locationPlace ? (
             <Card className="flex flex-row items-start gap-2">
               <MapPin className="mt-0.5 size-4 shrink-0 text-text-tertiary" />
               <span className="flex min-w-0 flex-col gap-1">
-                <span className="text-body-md [overflow-wrap:anywhere] text-text-primary">
-                  {booking.locationAddress}
-                </span>
+                {booking.locationAddress ? (
+                  <span className="text-body-md [overflow-wrap:anywhere] text-text-primary">
+                    {booking.locationAddress}
+                  </span>
+                ) : null}
                 {booking.locationPlace ? (
                   <Link
                     href={booking.locationPlace.href}

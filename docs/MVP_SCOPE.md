@@ -134,6 +134,10 @@ tại Việt Nam.
 phí thay vì bắt thanh toán. Tách flag này khỏi `BILLING_ENABLED` để khi bổ sung cổng
 Việt Nam, việc Stripe tắt không vô tình tiếp tục cấp miễn phí.
 
+Gói miễn phí tự gia hạn chỉ khi mọi cách thanh toán đều tắt. Bật MoMo, ZaloPay hoặc
+chuyển khoản thì gói miễn phí chạy hết kỳ hiện tại rồi hết hạn, có nhắc trước 7 ngày
+(quyết định 18/12/2026 — chi tiết ở `docs/FEATURES.md` §3).
+
 ## 8. Thanh toán Việt Nam đang tắt
 
 Các flag độc lập:
@@ -143,7 +147,8 @@ Các flag độc lập:
 - `BANK_TRANSFER_ENABLED`.
 
 Code gồm payment intent, API/webhook, trang admin đối soát, cron hết hạn/nhắc gia hạn
-và field provider transaction. Mặc định không thu tiền.
+và field provider transaction. Mặc định không thu tiền. Bật bất kỳ flag nào ở trên
+cũng làm gói miễn phí thôi tự gia hạn (mục 7).
 
 Chỉ bật sau khi có merchant credential thật, kiểm tra chữ ký, đối soát, hoàn tiền,
 support và test production có kiểm soát.

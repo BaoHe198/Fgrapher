@@ -64,9 +64,39 @@ Admin không thể tự chọn khi đăng ký. Quyền admin được cấp bằ
 thể có một `Profile` và trạng thái gói riêng. Tắt hoặc hết hạn một vai trò không
 được làm hỏng các vai trò khác của cùng tài khoản.
 
+Mỗi tài khoản có tối đa một vai trò nhà cung cấp. Tài khoản khách tự thêm được
+vai trò nhà cung cấp đầu tiên; sau đó **chỉ admin mới đổi được vai trò** (quyết
+định của chủ dự án, 18/12/2026), dù đã xác minh hay chưa. Người dùng muốn đổi thì
+liên hệ hỗ trợ (`/contact`); admin bấm "Đổi vai trò" ở trang chi tiết người dùng.
+Đổi vai trò xóa hồ sơ của vai trò cũ (album, ảnh, gói dịch vụ) và giấy tờ xác minh
+của nó; vai trò mới bắt đầu với hồ sơ trống và phải xác minh lại. Admin không đổi
+được khi tài khoản còn lịch đặt sắp tới với vai trò cũ (đang chờ hoặc đã xác nhận,
+chưa diễn ra, kể cả lịch thuê ê-kíp); trang báo số lịch còn lại và chúng phải hoàn
+thành hoặc được hủy trước. Yêu cầu đổi vai trò gửi trước ngày 18/12/2026 vẫn được
+duyệt tại `/admin/role-change-requests`, cùng điều kiện đó.
+
 Khi chưa thu phí, `FREE_ROLE_GRANT_ENABLED` cho phép cấp gói miễn phí. Admin có thể
 gán hoặc gia hạn thủ công. Các cổng thanh toán chỉ được dùng khi flag, credential,
 webhook và quy trình đối soát đều sẵn sàng.
+
+Gói miễn phí (`plan = "FREE"`, 12 tháng) tự gia hạn chừng nào **mọi** cách thanh
+toán còn tắt. Quyết định của chủ dự án ngày 18/12/2026: ngay khi bật bất kỳ cách
+nào (`MOMO_ENABLED`, `ZALOPAY_ENABLED` hoặc `BANK_TRANSFER_ENABLED` — hàm
+`isAnyPaymentMethodEnabled()` trong `src/lib/features.ts`), gói miễn phí thôi tự gia
+hạn:
+
+- gói đang chạy vẫn dùng hết kỳ hiện tại, rồi hết hạn qua cron
+  `expire-subscriptions` như mọi gói khác (ẩn hồ sơ khỏi tìm kiếm, email "gói đã kết
+  thúc" dẫn tới trang thanh toán);
+- trong 7 ngày cuối kỳ, cron `subscription-renewal-reminders` gửi một lần duy nhất
+  thông báo + email "thời gian miễn phí sắp kết thúc" (`freePlanEnding`), dẫn tới
+  `/dashboard/settings/billing`. Gói miễn phí không nhận thêm lời nhắc 3 ngày dành cho
+  gói trả phí;
+- vai trò đã từng có gói (còn hạn hay đã hết) không được cấp gói miễn phí lần nữa khi
+  thêm lại vai trò; tài khoản mới đăng ký vẫn nhận 12 tháng miễn phí nếu
+  `FREE_ROLE_GRANT_ENABLED` bật.
+
+Khi mọi cách thanh toán đều tắt (trạng thái production hiện nay), hành vi không đổi.
 
 Quyền phải được kiểm tra ở server bằng session, vai trò đang hoạt động, trạng thái
 gói và feature flag. UI chỉ phản ánh kết quả kiểm tra đó.
@@ -563,6 +593,46 @@ hiện dùng polling, không dùng Socket.io/WebSocket. Hook dùng chung phải:
 Tin nhắn có thể chứa liên kết booking hoặc ngữ cảnh nghiệp vụ. API luôn kiểm tra
 người gọi có thuộc hội thoại.
 
+### Ai nhắn được cho ai (18/12/2026, việc 54)
+
+Quy tắc nằm trong `src/lib/messaging/rules.ts`, áp dụng ở server
+(`services/messaging.ts`) khi mở hội thoại mới và khi gửi tin:
+
+- Không ai mở hội thoại mới hoặc gửi tin mới cho tài khoản **bị khóa hoặc đã
+  xóa**. Admin được miễn khi là người gửi.
+- Hai tài khoản **chỉ là khách hàng** (không có vai trò nhà cung cấp/cửa hàng
+  nào đang bật, không phải admin) không nhắn riêng 1–1 được với nhau. Nhà cung
+  cấp/cửa hàng nhắn với bất kỳ ai như cũ.
+- Hội thoại cũ vẫn đọc được; ô soạn tin được thay bằng một dòng giải thích.
+- Thẻ lịch đặt do hệ thống gửi khi tạo yêu cầu không bị các quy tắc này chặn.
+
+### Nhóm trao đổi của lịch đặt
+
+Mỗi lịch đặt đã được nhận (CONFIRMED, COMPLETED, NO_SHOW, hoặc CANCELLED sau khi
+đã nhận) có thể có **một** nhóm trò chuyện, mở bằng nút "Nhóm trao đổi" trên
+trang chi tiết lịch đặt và tạo khi mở lần đầu (`services/booking-group-chat.ts`).
+Từ một lịch thuê ê-kíp, nút này mở nhóm của lịch đặt gốc.
+
+- Tự có trong nhóm: khách hàng, nhà cung cấp chính, và nhà cung cấp của các
+  lịch thuê ê-kíp đang CONFIRMED/COMPLETED. Được đồng bộ mỗi lần mở nhóm hoặc xem
+  thành viên; không ai bị tự động gỡ ra.
+- Khách hàng thêm được bạn bè bằng đúng email (cách duy nhất để hai khách hàng
+  nói chuyện với nhau) và nhà cung cấp đã nhận một lịch đặt khác của mình. Nhà
+  cung cấp chính thêm được người khác bằng email (ví dụ trợ lý).
+- Người thêm chọn người mới có được xem tin nhắn cũ không (mặc định: chỉ từ lúc
+  được thêm) — lưu ở `ConversationParticipant.historyVisibleFrom` và áp dụng ở
+  danh sách tin, dòng xem trước, số chưa đọc và bản xuất dữ liệu.
+- Không thêm được: tài khoản bị khóa/đã xóa, người đã chặn hoặc bị chặn bởi
+  người thêm, người đã trong nhóm; tối đa 15 thành viên
+  (`GROUP_CHAT_MAX_MEMBERS`).
+- Khách hàng và nhà cung cấp chính mời được thành viên ra (trừ nhau, và trừ
+  ê-kíp khi lịch thuê còn CONFIRMED). Mọi người khác tự rời được. Thêm, mời ra,
+  rời nhóm hiện thành dòng hệ thống trong nhóm.
+- Thành viên chỉ thấy tên và ảnh đại diện của nhau, không thấy email hay số điện
+  thoại; số điện thoại/địa chỉ của khách không được đưa vào nhóm.
+- Chặn (BlockedUser) không làm im một nhóm: người bị làm phiền có thể rời nhóm
+  hoặc nhờ khách hàng/nhà cung cấp chính mời người kia ra.
+
 ## 11. Đánh giá
 
 Đánh giá gắn với booking đủ điều kiện, nhờ vậy giảm review giả. Hệ thống hỗ trợ:
@@ -660,6 +730,28 @@ Hệ thống có hạ tầng cho:
 
 Code chỉ thực thi quy tắc đã mô tả; luật sư vẫn phải xác nhận căn cứ, thời hạn và
 nội dung chính sách trước khi ra mắt.
+
+### Tài khoản bị vô hiệu hóa: khôi phục và tự xóa sau 30 ngày (18/12/2026)
+
+Quyết định của chủ dự án. Chi tiết vận hành: `docs/ops/xoa-tai-khoan.md`.
+
+- "Vô hiệu hóa tài khoản" (người dùng) và "Xóa tài khoản" (admin) chỉ đặt
+  `User.deletedAt`, sau khi `windDownAccount()` hủy lịch đặt, yêu cầu, báo giá
+  và đơn hàng còn mở. Hồ sơ, tin đăng, bài viết không bị sửa: mọi trang công
+  khai lọc theo `deletedAt` của chủ tài khoản.
+- Trong `CLOSED_ACCOUNT_RETENTION_DAYS` (30 ngày, `lib/account/closure.ts`),
+  admin bấm "Khôi phục tài khoản" ở `/admin/users/[id]` (lọc "Đã vô hiệu hóa" ở
+  danh sách người dùng). Khôi phục xóa `deletedAt`, ghi `AdminAction` +
+  `AuditLog` (`ACCOUNT_RESTORED`) và gửi email qua outbox. Hồ sơ hiện lại như
+  cũ; những gì đã hủy vẫn giữ trạng thái hủy. Không khôi phục được khi tài
+  khoản có yêu cầu xóa dữ liệu đang mở (admin từ chối yêu cầu đó trước).
+- Quá 30 ngày, cron hằng ngày `/api/cron/purge-kyc-documents` ẩn danh hóa tài
+  khoản qua đúng `processDeletion()`, với một `DataRequest` loại `DELETION`
+  được hoàn tất và một dòng `AuditLog` `ACCOUNT_AUTO_ERASED`. Sau đó nút khôi
+  phục không còn.
+- File Cloudinary: `processDeletion()` và việc xóa hồ sơ khi gỡ/đổi vai trò đưa
+  file của các dòng bị xóa vào hàng đợi `pending_cloud_uploads`; cron
+  `purge-unused-uploads` xóa file khi không còn dòng nào trỏ tới.
 
 ## 17. Chất lượng và vận hành
 

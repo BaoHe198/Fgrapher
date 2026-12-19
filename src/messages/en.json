@@ -1110,7 +1110,11 @@
         "statusActive": "Active",
         "empty": "No users found",
         "scrollHint": "Swipe to see more columns",
-        "roleFilterLabel": "Filter by role"
+        "roleFilterLabel": "Filter by role",
+        "statusFilterLabel": "Filter by account status",
+        "statusFilterLive": "In use",
+        "statusFilterClosed": "Deactivated",
+        "statusClosed": "Deactivated"
       },
       "userDetail": {
         "manualPlan": {
@@ -1131,7 +1135,7 @@
         "suspend": "Suspend",
         "verifyAccount": "Verify account",
         "deleteAccount": "Delete account",
-        "deleteConfirm": "Soft-delete this account? This can be reversed in the database if needed.",
+        "deleteConfirm": "Deactivate this account? Open bookings, requests and orders are cancelled at once. It can be restored within {days} days; after that its personal data is permanently erased.",
         "tabs": {
           "overview": "Overview",
           "billing": "Roles & Billing",
@@ -1172,6 +1176,26 @@
           "CANCELLED": "Cancelled",
           "EXPIRED": "Expired",
           "TRIALING": "Trialing"
+        },
+        "changeRole": {
+          "title": "Change role",
+          "current": "Current role: {role}",
+          "warning": "Changing the role permanently deletes this person's {role} profile (albums, photos, service packages); it can't be restored. The new role starts with an empty profile and needs identity verification again.",
+          "blocked": "Can't change yet: {count} upcoming bookings remain in the current role (pending or confirmed). Have them completed or cancelled first.",
+          "newRole": "New role",
+          "placeholder": "Choose a role",
+          "submit": "Change role",
+          "confirm": "Change from {from} to {to}? The {from} profile will be deleted and can't be restored."
+        },
+        "closedBadge": "Deactivated",
+        "anonymisedBadge": "Anonymised",
+        "closedNotice": "Deactivated on {closedOn}. Its personal data will be erased automatically on {erasedOn}.",
+        "anonymisedNotice": "This account's personal data has been erased (anonymised). It cannot be restored.",
+        "restoreAccount": "Restore account",
+        "restoreConfirm": "Restore this account? The user can sign in again and their profile becomes visible again; they will be emailed. Bookings, requests, offers and orders cancelled at deactivation stay cancelled.",
+        "restoreBlocked": {
+          "window_passed": "More than {days} days since deactivation: it can no longer be restored. It will be anonymised on the next automatic run.",
+          "deletion_requested": "This account has a pending data deletion request. To restore it, reject that request under Data requests first."
         }
       },
       "reports": {
@@ -1238,11 +1262,12 @@
         "dateOfBirthLine": "Declared date of birth: {date} (age {age})",
         "dateOfBirthMissing": "This account has not given a date of birth.",
         "viewAllDocuments": "View the documents side by side",
-        "hideDocuments": "Hide documents"
+        "hideDocuments": "Hide documents",
+        "documentsAutoHide": "The documents hide themselves after {minutes} minutes, when their links expire."
       },
       "roleChangeRequests": {
         "title": "Role change requests",
-        "description": "A verified provider role can't be self-removed — users submit a request here to switch to a different one instead. Sorted oldest submission first.",
+        "description": "Requests users sent before role changes became admin-only. From now on, change a role on the user's detail page. A request can't be approved while the account has upcoming bookings in its old role. Oldest first.",
         "empty": "Nothing pending",
         "submittedToday": "Submitted today",
         "waitingOneDay": "Waiting 1 day",
@@ -1522,18 +1547,11 @@
       "saved": "Role saved",
       "saveFailed": "Couldn't save this role, please try again",
       "invalidRole": "Invalid role",
-      "onlyOneProviderRole": "You can only have 1 active provider role. Remove your current role before adding another.",
-      "roleNotFound": "You don't have this role",
-      "cannotRemoveVerified": "Can't remove a role that's already verified",
-      "removed": "Role removed",
       "removeFailed": "Couldn't remove this role, please try again",
-      "changeRequestSubmitted": "Role change request submitted, waiting on admin review",
       "changeRequestFailed": "Couldn't submit the request, please try again",
-      "changeRequestNoActiveRole": "You don't have an active provider role",
-      "changeRequestNotVerified": "This role isn't verified yet — you can remove and add a different role directly",
-      "changeRequestSameRole": "The new role must be different from your current one",
-      "changeRequestAlreadyPending": "You already have a role change request pending review",
-      "modelGuidelinesRequired": "You must confirm you are 18 or over and accept the content guidelines before taking the Model role."
+      "modelGuidelinesRequired": "You must confirm you are 18 or over and accept the content guidelines before taking the Model role.",
+      "roleChangeAdminOnly": "Only an admin can change a provider role. If you need a different role, please contact support.",
+      "awaitingPlan": "Role added. This role needs an active plan — pay for one to make your profile visible and bookable."
     },
     "phone": {
       "notConfigured": "Phone verification isn't configured on this system",
@@ -1669,7 +1687,20 @@
       "serviceRequestAlreadyReviewed": "This request has already been reviewed",
       "serviceRequestReviewFailed": "Couldn't review the request",
       "documentNotOnFile": "This document is not on file: it was never submitted, or it was deleted when its retention period ended.",
-      "verificationNotPending": "This verification is no longer waiting for a decision — another admin may have just handled it. Reload to see the outcome."
+      "verificationNotPending": "This verification is no longer waiting for a decision — another admin may have just handled it. Reload to see the outcome.",
+      "roleChangeUpcomingBookings": "The role can't be changed yet: this account still has {count} upcoming bookings in its current role. Have them completed or cancelled first.",
+      "roleChangeNoProviderRole": "This account has no provider role",
+      "roleChangeRoleNotHeld": "The account no longer holds the old role named in this request",
+      "roleChangeSameRole": "The new role must be different from the current one",
+      "roleChangeInvalidRole": "Invalid role",
+      "roleChangeFailed": "Couldn't change the role, please try again",
+      "restoreBlocked": {
+        "not_found": "User not found",
+        "not_closed": "This account is not deactivated",
+        "anonymised": "This account has been anonymised and cannot be restored",
+        "window_passed": "More than 30 days have passed since deactivation; it cannot be restored",
+        "deletion_requested": "This account has a pending data deletion request. Reject it under Data requests before restoring"
+      }
     },
     "auth": {
       "invalidInput": "Invalid input",
@@ -1778,7 +1809,14 @@
       "loadFailed": "Failed to load conversations",
       "userIdRequired": "userId is required",
       "startFailed": "Failed to start conversation",
-      "unreadCountLoadFailed": "Failed to load unread count"
+      "unreadCountLoadFailed": "Failed to load unread count",
+      "groupOpenFailed": "Couldn't open the group chat, please try again",
+      "groupLoadFailed": "Couldn't load the group",
+      "memberInvalid": "Enter a valid email",
+      "memberAdded": "Added to the group",
+      "memberAddFailed": "Couldn't add the member, please try again",
+      "memberRemoved": "Group members updated",
+      "memberRemoveFailed": "Couldn't do that, please try again"
     },
     "dashboard": {
       "statsLoadFailed": "Failed to load stats"
@@ -1968,7 +2006,21 @@
       "roleNotHeld": "You don't hold this role",
       "alreadyVerified": "This role is already verified or under review",
       "documentsUnverified": "Uploaded documents could not be verified",
-      "unknown": "Couldn't complete that, please try again."
+      "unknown": "Couldn't complete that, please try again.",
+      "recipientUnavailable": "This account is suspended or no longer active, so it can't receive new messages.",
+      "customerToCustomer": "Two customer accounts can't message each other one to one. Talk together in a booking's group chat instead.",
+      "groupNotAvailable": "This booking hasn't been accepted yet, so it has no group chat.",
+      "notAGroup": "This is not a group chat.",
+      "groupAddNotAllowed": "Only the customer and the main provider can add members.",
+      "groupAddNotFound": "No account that can be added has this email.",
+      "groupAlreadyMember": "This person is already in the group.",
+      "groupAddBlocked": "This person can't be added to the group.",
+      "groupFull": "The group has reached its maximum size.",
+      "groupNotBooked": "You can only add providers who accepted a booking of yours.",
+      "groupRemoveNotAllowed": "You can't remove this person from the group.",
+      "groupCannotLeave": "The customer and the main provider can't leave the group.",
+      "groupCrewActive": "Hired crew stay in the group while their booking is active.",
+      "groupMemberNotFound": "This person is no longer in the group."
     },
     "reviews": {
       "invalidInput": "Invalid input",
@@ -2273,7 +2325,7 @@
         "budgetNotSet": "Not set",
         "flexibleRange": "Flexible: {start} — {end}",
         "flexibleNoRange": "Flexible — no specific window chosen",
-        "addressHiddenNote": "The detailed address only shows once the customer accepts your offer.",
+        "addressHiddenNote": "When the customer picks your offer, a booking is created for you to confirm. The customer's detailed address and phone number show once you accept that booking.",
         "yourOfferTitle": "Your offer",
         "sendOfferTitle": "Send an offer",
         "offerStatus": {
@@ -2862,7 +2914,9 @@
         "cancel": "Cancel",
         "markCompleted": "Mark completed",
         "reportNoShow": "Report no-show",
-        "doneStatusNote": "This booking is {status} — no further action needed."
+        "doneStatusNote": "This booking is {status} — no further action needed.",
+        "groupChat": "Group chat",
+        "groupChatFailed": "Couldn't open the group chat, please try again."
       },
       "cancellationWarning": "Less than 24 hours until this booking — cancelling now may be subject to a fee once payments are enabled.",
       "dialogs": {
@@ -3074,7 +3128,8 @@
       "consultDraftPackage": "Hi, I just saw your page on Fgrapher and I'm interested in the “{pkg}” package. Could you tell me more?",
       "consultDraftDay": "Hi, I just saw your page on Fgrapher. Are you available on {day}?",
       "consultDraftPackageDay": "Hi, I just saw your page on Fgrapher and I'm interested in the “{pkg}” package on {day}. Are you available that day?",
-      "costumeDraftDates": "Hi, I'd like to rent “{costume}”{info, select, yes { ({detail})} other {}} from {from}, for {days, plural, one {# day} other {# days}}. Is it available?"
+      "costumeDraftDates": "Hi, I'd like to rent “{costume}”{info, select, yes { ({detail})} other {}} from {from}, for {days, plural, one {# day} other {# days}}. Is it available?",
+      "startFailed": "Couldn't open the conversation."
     },
     "shopOrders": {
       "title": "Shop orders",
@@ -3565,22 +3620,9 @@
       "activate": "Activate",
       "activated": "{role} role activated",
       "activateFailed": "Couldn't activate this role, please try again",
-      "removeRole": "Remove role",
-      "removeRoleConfirm": "Remove the {role} role? Any profile info already entered for it (if any) will be deleted.",
-      "removed": "{role} role removed",
-      "removeFailed": "Couldn't remove this role, please try again",
-      "requestRoleChange": "Request role change",
-      "requestRoleChangeDialogTitle": "Request switching from {role} to another role",
-      "requestRoleChangeTargetLabel": "New role",
-      "requestRoleChangeTargetPlaceholder": "Select a role",
-      "requestRoleChangeReasonPlaceholder": "Reason (optional)",
-      "requestRoleChangeCancel": "Cancel",
-      "requestRoleChangeSubmit": "Submit request",
       "pendingRequestBadge": "Pending review — switching to {role}",
-      "changeRequestSubmitted": "Role change request submitted",
-      "changeRequestFailed": "Couldn't submit the request, please try again",
-      "oneProviderRoleNote": "An account holds one provider role at a time. You can change it later.",
-      "requestRoleChangeWarning": "When this is approved, your {role} profile is deleted together with every album, photo and service package in it, and cannot be restored. The new role starts with an empty profile and needs verifying again."
+      "oneProviderRoleNote": "Each account has one provider role. Once chosen, changing it goes through support.",
+      "changeRoleContactSupport": "Need a different role? <link>Contact support</link> and an admin will change it for you."
     },
     "nav": {
       "profile": "Profile",
@@ -3613,10 +3655,10 @@
       "themeDark": "Dark",
       "themeSystem": "System",
       "dangerZoneTitle": "Danger zone",
-      "dangerZoneDesc": "Deactivating disables access to your account immediately. To permanently delete your personal data, use the <data>Data & Privacy</data> tab instead.",
+      "dangerZoneDesc": "Deactivating disables access to your account immediately. After {days} days, the account's personal data is permanently erased. To erase it sooner, use the <data>Data & Privacy</data> tab.",
       "deleteAccount": "Deactivate account",
       "deleteDialogTitle": "Deactivate your account?",
-      "deleteDialogBody": "This immediately disables your Fgrapher account and signs you out — the account and your data stay in our system, this is not the same as data deletion. This action cannot be undone from here. To request permanent deletion of your personal data, use Data & Privacy instead.",
+      "deleteDialogBody": "This immediately disables your Fgrapher account and signs you out. Open bookings, requests, offers and orders are cancelled and the other party is told. Within {days} days you can contact Fgrapher to restore the account (what was cancelled is not restored). After {days} days, your personal data is permanently erased.",
       "cancel": "Cancel",
       "toastAccountUpdated": "Account updated",
       "toastPasswordUpdated": "Password updated",
@@ -4308,7 +4350,7 @@
       },
       "requestOfferAccepted": {
         "heading": "Your offer was accepted",
-        "body": "The client chose your offer for request “{requestTitle}” ({requestCode}). Check the new booking to confirm the details.",
+        "body": "The client chose your offer for request “{requestTitle}” ({requestCode}). Open the new booking and press Accept to confirm it; the client's detailed address and phone number show after that.",
         "cta": "View booking",
         "subject": "Your offer was accepted — Fgrapher"
       },
@@ -4377,6 +4419,12 @@
         "body": "Your {role} plan ends on {periodEndLabel}. It does not renew by itself: pay before then to keep your profile visible and bookable. After that date the profile is hidden until you renew; your data is kept.",
         "cta": "Renew plan"
       },
+      "freePlanEnding": {
+        "subject": "Your free period on Fgrapher is ending",
+        "heading": "Your free period is ending",
+        "body": "The free plan for your {role} role ends on {periodEndLabel} and will not renew. Choose a plan and pay before then to keep your profile visible and bookable. After that date the profile is hidden until you pay; your data is kept.",
+        "cta": "See plans"
+      },
       "scheduleDigest": {
         "eveningSubject": "{count} jobs tomorrow ({day}) — Fgrapher",
         "morningSubject": "{count} jobs today ({day}) — Fgrapher",
@@ -4385,6 +4433,15 @@
         "intro": "You have {count} confirmed jobs:",
         "cta": "Open my calendar",
         "availabilityNudge": "Taken a job elsewhere, or busy soon? Update today and the next 7 days so nobody books a time you are already working."
+      },
+      "roleChangedByAdmin": {
+        "heading": "Your role has been changed"
+      },
+      "accountRestored": {
+        "subject": "Your Fgrapher account has been restored",
+        "heading": "Your account has been restored",
+        "body": "The Fgrapher team has just restored your account. You can sign in again as before, and your profile is visible again. Bookings, requests, offers and orders that were cancelled when the account was deactivated stay cancelled. If you did not ask for this, change your password now and contact Fgrapher.",
+        "cta": "Sign in"
       }
     },
     "notifications": {
@@ -4470,7 +4527,11 @@
       "message": {
         "title": "New message from {senderName}",
         "body": "{senderName}: {preview}",
-        "imagePreview": "Sent a photo"
+        "imagePreview": "Sent a photo",
+        "groupTitle": "{senderName} wrote in a group chat",
+        "groupAddedTitle": "{actorName} added you to a group chat",
+        "groupAddedBody": "The group chat for {serviceName}. Open it to read and join in.",
+        "groupFallbackName": "a booking"
       },
       "request": {
         "newMatch": {
@@ -4483,7 +4544,7 @@
         },
         "offerAccepted": {
           "title": "Your offer was accepted",
-          "message": "Request “{title}” ({code}) chose you — check the new booking."
+          "message": "Request “{title}” ({code}) chose you. Open the new booking and press Accept to confirm it; the detailed address shows after that."
         },
         "offerNotChosen": {
           "title": "The request chose another provider",
@@ -6484,7 +6545,16 @@
       "blockedNotice": "You have blocked this person. Unblock to keep messaging.",
       "sendFailed": "Your message was not sent. Please try again.",
       "loadOlder": "Show earlier messages",
-      "loadOlderFailed": "Could not load earlier messages. Please try again."
+      "loadOlderFailed": "Could not load earlier messages. Please try again.",
+      "readOnlyCustomer": "Two customer accounts can't message each other one to one. You can still read this conversation.",
+      "readOnlyUnavailable": "This account is suspended or no longer active, so it can't receive new messages.",
+      "memberCount": "{count} members",
+      "systemAdded": "{actor} added {target} to the group",
+      "systemRemoved": "{actor} removed {target} from the group",
+      "systemLeft": "{actor} left the group",
+      "you": "You",
+      "youObject": "you",
+      "groupMembersMenu": "Group members"
     },
     "conversationList": {
       "title": "Messages",
@@ -6500,7 +6570,11 @@
       "minutesAgo": "{count}m",
       "hoursAgo": "{count}h",
       "daysAgo": "{count}d",
-      "yesterday": "Yesterday"
+      "yesterday": "Yesterday",
+      "groupTitle": "Group: {service} · {date}",
+      "groupTitleNoService": "Group chat · {date}",
+      "groupTitlePlain": "Group chat",
+      "sentSystem": "Group members changed"
     },
     "environmentBanner": {
       "staging": "STAGING",
@@ -6719,6 +6793,40 @@
       "cleared": "Recently viewed list cleared",
       "unnamed": "Fgrapher artist",
       "roleIn": "{role} in {place}"
+    },
+    "groupMembers": {
+      "title": "Group members",
+      "count": "{count}/{max} members",
+      "privacyNote": "Members only see each other's names and pictures, never emails or phone numbers.",
+      "roleCustomer": "Customer",
+      "roleProvider": "Main provider",
+      "roleCrew": "Crew",
+      "roleAdded": "Added",
+      "you": "You",
+      "unknown": "Member",
+      "remove": "Remove",
+      "leave": "Leave group",
+      "report": "Report",
+      "addTitle": "Add someone to the group",
+      "addHintCustomer": "Enter the exact email of a friend's or relative's Fgrapher account.",
+      "addHintProvider": "Enter the exact email of the Fgrapher account you want to add, for example your assistant.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "name@email.com",
+      "includeHistory": "Let them see earlier messages",
+      "includeHistoryHint": "If unticked, they only see messages from the moment they are added.",
+      "add": "Add",
+      "bookedTitle": "Providers you booked",
+      "bookedHint": "People who accepted another booking of yours.",
+      "full": "The group has {max} members, the maximum.",
+      "loadFailed": "Couldn't load the members.",
+      "retry": "Try again",
+      "added": "Added to the group.",
+      "removed": "Removed {name} from the group.",
+      "left": "You left the group.",
+      "actionFailed": "Couldn't do that, please try again.",
+      "confirmLeave": "Leave the group? You won't see its messages any more unless you are added again.",
+      "cancel": "Cancel",
+      "viewBooking": "View the booking"
     }
   },
   "serviceKind": {

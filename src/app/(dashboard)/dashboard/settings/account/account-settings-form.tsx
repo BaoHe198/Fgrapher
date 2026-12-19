@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { PhoneVerifyDialog } from "@/components/modals/phone-verify-dialog";
+import { CLOSED_ACCOUNT_RETENTION_DAYS } from "@/lib/account/closure";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -315,6 +316,7 @@ export function AccountSettingsForm({
         </span>
         <p className="text-body-sm text-text-secondary">
           {t.rich("dangerZoneDesc", {
+            days: CLOSED_ACCOUNT_RETENTION_DAYS,
             // It said "below"; it is a tab at the top of the page.
             data: (chunks) => (
               <Link
@@ -350,7 +352,7 @@ export function AccountSettingsForm({
               <DialogTitle>{t("deleteDialogTitle")}</DialogTitle>
             </DialogHeader>
             <p className="text-body-sm text-text-secondary">
-              {t("deleteDialogBody")}
+              {t("deleteDialogBody", { days: CLOSED_ACCOUNT_RETENTION_DAYS })}
             </p>
             {deleteError ? (
               <div className="rounded-[var(--fg-radius-md)] bg-danger-bg p-3 text-body-sm text-danger">

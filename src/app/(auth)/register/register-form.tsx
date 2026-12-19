@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import { Radio } from "@/components/ui/radio";
-import { PAID_ROLES, SELLER_ROLES } from "@/lib/constants";
+import { PAID_ROLES, STOREFRONT_ROLES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useMounted } from "@/hooks/use-mounted";
 import {
@@ -69,7 +69,12 @@ export function RegisterForm({
   );
   const PROVIDER_ROLE_OPTIONS = marketplaceEnabled
     ? ALL_PROVIDER_ROLE_OPTIONS
-    : ALL_PROVIDER_ROLE_OPTIONS.filter((role) => !SELLER_ROLES.includes(role));
+    : // Only the camera shop exists for Chợ F alone; photographers, videographers
+      // and studios sell gear there too but are bookable providers first, so
+      // they stay (the server refuses only CAMERA_SHOP when Chợ F is off).
+      ALL_PROVIDER_ROLE_OPTIONS.filter(
+        (role) => !STOREFRONT_ROLES.includes(role),
+      );
   // e.g. arriving from the pricing page's "Start 14-day trial" on a
   // specific role's card (/login?mode=register&role=PHOTOGRAPHER) —
   // pre-select "Creative pro" and that role rather than making the user

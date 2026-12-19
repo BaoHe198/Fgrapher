@@ -66,8 +66,10 @@ describe("account deletion", () => {
       "db.serviceRequest.updateMany(",
       // Photo spots: their photos leave the spot pages, their unapproved
       // proposals go, and approved spots stop pointing at them.
-      "db.placeMedia.updateMany(",
+      "db.placeMedia.deleteMany(",
       "db.place.updateMany(",
+      // Photos whose files are deleted with them.
+      "db.postMedia.deleteMany(",
     ]) {
       assert.ok(deletionBody.includes(write), write);
     }
@@ -75,6 +77,18 @@ describe("account deletion", () => {
       deletionBody,
       /detailedAddress: null, areaNote: null, description: null/,
     );
+  });
+
+  it("queues the files behind what it deletes, in the same transaction", () => {
+    const files = deletionBody.indexOf("accountMediaAssets(userId)");
+    const transaction = deletionBody.indexOf("await db.$transaction([");
+    const queued = deletionBody.indexOf("queueCloudDeletion(files)");
+    assert.ok(files > 0 && files < transaction, "read before the rows go");
+    assert.ok(queued > transaction, "queued inside the transaction");
+    // The avatar and cover public IDs would otherwise keep the files
+    // "referenced" for the clean-up forever.
+    assert.match(deletionBody, /avatarPublicId: null/);
+    assert.match(deletionBody, /coverImagePublicId: null/);
   });
 
   it("keeps the consent history, which is evidence", () => {

@@ -19,7 +19,7 @@ import {
   PROVIDER_ROLES,
   type ROLE_LABELS,
 } from "@/lib/constants";
-import { features } from "@/lib/features";
+import { features, isAnyPaymentMethodEnabled } from "@/lib/features";
 import { responseBucket } from "@/lib/response-time";
 import { cn, formatCurrency, jsonLdScriptProps } from "@/lib/utils";
 import { listAlbums } from "@/services/albums";
@@ -568,7 +568,9 @@ export default async function PublicProfilePage({
           isOwnProfile={isOwnProfile}
           acceptingBookings={user.acceptingBookings}
           canEditPortfolio={canEditPortfolio}
-          billingEnabled={features.billingEnabled}
+          // "Can this provider renew from the billing page?" — yes once any
+          // payment method is on, not only Stripe's flag.
+          billingEnabled={isAnyPaymentMethodEnabled()}
           facts={
             isProviderRole
               ? {

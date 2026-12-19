@@ -28,6 +28,22 @@ export const SERVICE_ERROR_KEYS: Record<string, string> = {
   "Booking is not part of this conversation": "bookingNotInConversation",
   "Uploaded media could not be verified": "mediaUnverified",
   "You can't block yourself": "blockSelf",
+  "This account can no longer receive messages": "recipientUnavailable",
+  "Customers can't message each other one to one": "customerToCustomer",
+  // services/booking-group-chat.ts
+  "This booking has no group chat yet": "groupNotAvailable",
+  "This is not a group conversation": "notAGroup",
+  "Only the customer and the provider can add members": "groupAddNotAllowed",
+  "No account that can be added has this email": "groupAddNotFound",
+  "This person is already in the group": "groupAlreadyMember",
+  "This person can't be added to the group": "groupAddBlocked",
+  "The group is full": "groupFull",
+  "You can only add providers you have an accepted booking with":
+    "groupNotBooked",
+  "You can't remove this member": "groupRemoveNotAllowed",
+  "The customer and the provider can't leave the group": "groupCannotLeave",
+  "Crew stay in the group while their booking is active": "groupCrewActive",
+  "This person is not in the group": "groupMemberNotFound",
   // services/posts.ts
   "You have posted a lot in the last hour — try again later": "postRateLimit",
   "You have commented a lot in the last hour — try again later":

@@ -31,6 +31,11 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import {
+  CLOSED_ACCOUNT_RETENTION_DAYS,
+  closedAccountErasureDate,
+  type RestoreBlockReason,
+} from "@/lib/account/closure";
 import { PAID_ROLES } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
@@ -48,6 +53,17 @@ type UserDetail = Omit<User, "passwordHash"> & {
   })[];
   bookingsAsCustomer: { id: string; status: BookingStatus }[];
   bookingsAsProvider: { id: string; status: BookingStatus }[];
+  // See getRoleChangeOptions in services/role-change-requests.ts.
+  roleChange: {
+    currentRole: Role;
+    targets: Role[];
+    upcomingBookings: number;
+  } | null;
+  // Null while the account is in use (services/closed-accounts.ts).
+  closure: {
+    anonymised: boolean;
+    restoreBlockedBy: RestoreBlockReason | null;
+  } | null;
 };
 
 const SUB_STATUS_VARIANT: Record<
@@ -77,6 +93,7 @@ export default function AdminUserDetailPage() {
   const [planName, setPlanName] = useState("FREE");
   const [planExpiresAt, setPlanExpiresAt] = useState(defaultExpiryDate());
   const [planNote, setPlanNote] = useState("");
+  const [newRole, setNewRole] = useState<Role | "">("");
 
   const load = () => {
     fetch(`/api/admin/users/${params.id}`)
@@ -92,6 +109,7 @@ export default function AdminUserDetailPage() {
               (r) => r.active && PAID_ROLES.includes(r.role),
             );
             if (paidRole) setPlanRole(paidRole.role);
+            setNewRole("");
           }
           setIsLoading(false);
         });
@@ -136,6 +154,21 @@ export default function AdminUserDetailPage() {
     setPlanNote("");
   };
 
+  // Only an admin changes a provider role (owner decision, 18/12/2026).
+  // The service refuses while upcoming bookings remain; the page says so
+  // before the admin tries.
+  const changeRole = async () => {
+    if (!user?.roleChange || !newRole) return;
+    const confirmed = confirm(
+      t("changeRole.confirm", {
+        from: roleT(user.roleChange.currentRole),
+        to: roleT(newRole),
+      }),
+    );
+    if (!confirmed) return;
+    await runAction("change_role", { toRole: newRole });
+  };
+
   if (isLoading || !user) {
     return <DetailSkeleton />;
   }
@@ -168,51 +201,101 @@ export default function AdminUserDetailPage() {
         {user.isVerified ? (
           <Badge variant="success">{t("verifiedBadge")}</Badge>
         ) : null}
+        {user.closure ? (
+          <Badge variant="destructive">
+            {user.closure.anonymised ? t("anonymisedBadge") : t("closedBadge")}
+          </Badge>
+        ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {user.isSuspended ? (
+      {user.closure && user.deletedAt ? (
+        // A closed account: the everyday actions make no sense on it. What
+        // can still be done is restoring it, within the retention window.
+        <Card className="flex flex-col gap-3">
+          <p className="text-body-sm text-text-secondary">
+            {user.closure.anonymised
+              ? t("anonymisedNotice")
+              : t("closedNotice", {
+                  closedOn: formatDate(user.deletedAt, locale),
+                  erasedOn: formatDate(
+                    closedAccountErasureDate(new Date(user.deletedAt)),
+                    locale,
+                  ),
+                })}
+          </p>
+          {user.closure.anonymised ? null : user.closure.restoreBlockedBy ===
+            null ? (
+            <Button
+              size="sm"
+              variant="accent"
+              className="w-fit"
+              disabled={busy}
+              onClick={() => {
+                if (confirm(t("restoreConfirm"))) {
+                  runAction("restore");
+                }
+              }}
+            >
+              {t("restoreAccount")}
+            </Button>
+          ) : user.closure.restoreBlockedBy === "window_passed" ||
+            user.closure.restoreBlockedBy === "deletion_requested" ? (
+            <p className="text-body-sm text-text-tertiary">
+              {t(`restoreBlocked.${user.closure.restoreBlockedBy}`, {
+                days: CLOSED_ACCOUNT_RETENTION_DAYS,
+              })}
+            </p>
+          ) : null}
+        </Card>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {user.isSuspended ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy}
+              onClick={() => runAction("unsuspend")}
+            >
+              {t("unsuspend")}
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={busy}
+              onClick={() => setSuspendOpen(true)}
+            >
+              {t("suspend")}
+            </Button>
+          )}
+          {!user.isVerified ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy}
+              onClick={() => runAction("verify")}
+            >
+              {t("verifyAccount")}
+            </Button>
+          ) : null}
           <Button
             size="sm"
-            variant="secondary"
+            variant="ghost"
             disabled={busy}
-            onClick={() => runAction("unsuspend")}
+            onClick={() => {
+              if (
+                confirm(
+                  t("deleteConfirm", { days: CLOSED_ACCOUNT_RETENTION_DAYS }),
+                )
+              ) {
+                runAction("delete");
+              }
+            }}
           >
-            {t("unsuspend")}
+            {t("deleteAccount")}
           </Button>
-        ) : (
-          <Button
-            size="sm"
-            variant="destructive"
-            disabled={busy}
-            onClick={() => setSuspendOpen(true)}
-          >
-            {t("suspend")}
-          </Button>
-        )}
-        {!user.isVerified ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={busy}
-            onClick={() => runAction("verify")}
-          >
-            {t("verifyAccount")}
-          </Button>
-        ) : null}
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={busy}
-          onClick={() => {
-            if (confirm(t("deleteConfirm"))) {
-              runAction("delete");
-            }
-          }}
-        >
-          {t("deleteAccount")}
-        </Button>
-      </div>
+        </div>
+      )}
 
       <Tabs defaultValue="overview">
         <TabsList>
@@ -321,6 +404,55 @@ export default function AdminUserDetailPage() {
         </TabsPanel>
 
         <TabsPanel value="billing" className="mt-4">
+          {user.roleChange ? (
+            <Card className="mb-4 flex flex-col gap-3">
+              <span className="text-body-sm font-semibold! text-text-primary">
+                {t("changeRole.title")}
+              </span>
+              <p className="text-body-sm text-text-secondary">
+                {t("changeRole.current", {
+                  role: roleT(user.roleChange.currentRole),
+                })}
+              </p>
+              {user.roleChange.upcomingBookings > 0 ? (
+                <p className="rounded-[var(--fg-radius-md)] bg-warning-bg p-3 text-body-sm text-warning">
+                  {t("changeRole.blocked", {
+                    count: user.roleChange.upcomingBookings,
+                  })}
+                </p>
+              ) : (
+                <p className="rounded-[var(--fg-radius-md)] bg-warning-bg p-3 text-body-sm text-warning">
+                  {t("changeRole.warning", {
+                    role: roleT(user.roleChange.currentRole),
+                  })}
+                </p>
+              )}
+              <NativeSelect
+                label={t("changeRole.newRole")}
+                value={newRole}
+                onChange={(v) => setNewRole(v as Role | "")}
+                disabled={user.roleChange.upcomingBookings > 0}
+                options={[
+                  { value: "", label: t("changeRole.placeholder") },
+                  ...user.roleChange.targets.map((role) => ({
+                    value: role,
+                    label: roleT(role),
+                  })),
+                ]}
+              />
+              <Button
+                size="sm"
+                variant="destructive"
+                className="w-fit"
+                disabled={
+                  busy || !newRole || user.roleChange.upcomingBookings > 0
+                }
+                onClick={changeRole}
+              >
+                {t("changeRole.submit")}
+              </Button>
+            </Card>
+          ) : null}
           <Card className="mb-4 flex flex-col gap-3">
             <span className="text-body-sm font-semibold! text-text-primary">
               {t("manualPlan.title")}

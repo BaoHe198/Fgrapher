@@ -6,6 +6,7 @@ import { AuthError } from "@/lib/auth-helpers";
 import { reviewRoleChangeRequestSchema } from "@/lib/validations/admin";
 import {
   reviewRoleChangeRequest,
+  roleChangeErrorMessage,
   RoleChangeRequestError,
 } from "@/services/role-change-requests";
 
@@ -57,10 +58,9 @@ export async function PATCH(
       );
     }
     if (err instanceof RoleChangeRequestError) {
-      const message =
-        err.message === "not_found"
-          ? t("roleChangeRequestNotFound")
-          : t("roleChangeRequestAlreadyReviewed");
+      // Approving runs the same change as the admin's user page, guard
+      // included: refused while the account has upcoming bookings.
+      const message = roleChangeErrorMessage(t, err);
       return NextResponse.json(
         { data: null, error: err.message, message },
         { status: err.message === "not_found" ? 404 : 400 },

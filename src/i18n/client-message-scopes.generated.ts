@@ -9,6 +9,7 @@ export const CLIENT_MESSAGE_SCOPES = {
     "rootError",
     "sharedComponents.chatPanel",
     "sharedComponents.conversationList",
+    "sharedComponents.groupMembers",
     "sharedComponents.mediaLightbox",
     "sharedComponents.messagingPopup",
     "sharedComponents.reportModal",

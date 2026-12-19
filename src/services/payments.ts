@@ -30,11 +30,14 @@ import { generateTransferReference } from "@/lib/payments/bank-transfer";
 import { escapeHtml, formatCurrency } from "@/lib/utils";
 import { type BillingInterval, ROLE_PLANS } from "@/lib/constants/plans";
 import { PAID_ROLES } from "@/lib/constants";
-import { features } from "@/lib/features";
+import { features, isAnyPaymentMethodEnabled } from "@/lib/features";
+import { formatDate } from "@/lib/format";
 import {
   FREE_PLAN,
+  FREE_PLAN_REMINDER_DAYS_BEFORE,
+  freePlanReminderDue,
+  freePlanReminderKey,
   freePlanTermEnd,
-  renewsAutomatically,
 } from "@/lib/payments/free-plan";
 import { notifyCritical } from "@/services/notification";
 import { tryAutoPublish } from "@/services/public-profile";
@@ -91,8 +94,8 @@ function periodEndFrom(base: Date, interval: BillingInterval) {
   return end;
 }
 
-// Same one-active-paid-role-per-account rule /api/users/roles and
-// createRoleChangeRequest already enforce (CLAUDE.md) — checked here too
+// Same one-active-paid-role-per-account rule /api/users/roles and the
+// admin role change already enforce (CLAUDE.md) — checked here too
 // because these 3 create-intent functions are a second, independent path
 // that can activate a role, and previously validated nothing beyond "is
 // this a real Role enum value" (which includes CAMERA_SHOP regardless of
@@ -102,7 +105,7 @@ function periodEndFrom(base: Date, interval: BillingInterval) {
 // between creating an intent and its confirmation landing (a MoMo/ZaloPay
 // redirect-and-pay round trip, or a bank-transfer submission sitting in
 // the admin queue for days) during which the account's eligibility can
-// change — a RoleChangeRequest approval, or MARKETPLACE_ENABLED flipping.
+// change — an admin changing the role, or MARKETPLACE_ENABLED flipping.
 async function assertPayableRole(userId: string, role: Role) {
   if (role === "CAMERA_SHOP" && !features.marketplaceEnabled) {
     throw new PaymentError("invalid_role");
@@ -707,11 +710,18 @@ export async function sendSubscriptionRenewalReminders() {
   // those get Stripe's own invoice-retry/dunning flow already (see
   // services/subscription.ts's handleInvoicePaymentFailed), a real
   // renewal reminder here would be redundant/confusing alongside it.
+  //
+  // Free plans are not reminded here at all. While no payment method is on
+  // they renew themselves, and "about to end" would be false; once one is,
+  // they get their own earlier "free period ending" message below, and a
+  // second one three days later would be the same news twice.
   const subscriptions = await db.subscription.findMany({
     where: {
       status: "ACTIVE",
       stripeSubscriptionId: null,
       currentPeriodEnd: { gte: from, lt: to },
+      // Spelled out: a bare NOT { plan } would also drop rows with no plan.
+      OR: [{ plan: null }, { plan: { not: FREE_PLAN } }],
     },
     include: { userRole: true },
   });
@@ -724,13 +734,8 @@ export async function sendSubscriptionRenewalReminders() {
   let sent = 0;
   for (const subscription of subscriptions) {
     if (!subscription.currentPeriodEnd) continue;
-    // A free plan renews itself while billing is off (lib/payments/
-    // free-plan.ts): telling its holder that it is about to end, three days
-    // before every anniversary, would be telling them something false.
-    if (renewsAutomatically(subscription, features.billingEnabled)) continue;
 
-    const periodEndLabel =
-      subscription.currentPeriodEnd.toLocaleDateString("vi-VN");
+    const periodEndLabel = formatDate(subscription.currentPeriodEnd);
     const role = roleT(subscription.userRole.role);
     const periodKey = subscription.currentPeriodEnd.toISOString().slice(0, 10);
     // This borrowed Stripe's "you cancelled" copy ("Rất tiếc phải chia tay
@@ -766,6 +771,94 @@ export async function sendSubscriptionRenewalReminders() {
     sent++;
   }
 
+  return sent + (await sendFreePlanEndingReminders());
+}
+
+/**
+ * "Your free period ends on …" — FREE_PLAN_REMINDER_DAYS_BEFORE days ahead,
+ * once a payment method is on and free plans have stopped renewing
+ * (lib/payments/free-plan.ts). Nothing at all while every method is off.
+ *
+ * Every free plan ending within that window is a candidate, so one already
+ * in its last week when payments are switched on is still told. Each is
+ * told once per term end: the notification id comes from
+ * freePlanReminderKey, plans that already have that notification are
+ * skipped, and the email carries the same identity as its dedupe key.
+ */
+async function sendFreePlanEndingReminders() {
+  const now = new Date();
+  if (!isAnyPaymentMethodEnabled()) return 0;
+
+  const until = new Date(
+    now.getTime() + FREE_PLAN_REMINDER_DAYS_BEFORE * 24 * 60 * 60 * 1000,
+  );
+  const candidates = await db.subscription.findMany({
+    where: {
+      status: "ACTIVE",
+      plan: FREE_PLAN,
+      stripeSubscriptionId: null,
+      currentPeriodEnd: { gt: now, lte: until },
+    },
+    include: { userRole: true },
+  });
+  const due = candidates.filter((subscription) =>
+    freePlanReminderDue(subscription, now, true),
+  );
+  if (due.length === 0) return 0;
+
+  const [emailT, roleT] = await Promise.all([
+    getEmailT(),
+    getTranslations({ locale: "vi", namespace: "role" }),
+  ]);
+  const keys = due.map((subscription) =>
+    freePlanReminderKey({
+      id: subscription.id,
+      currentPeriodEnd: subscription.currentPeriodEnd!,
+    }),
+  );
+  const alreadySent = new Set(
+    (
+      await db.notification.findMany({
+        where: { id: { in: keys } },
+        select: { id: true },
+      })
+    ).map((notification) => notification.id),
+  );
+
+  let sent = 0;
+  for (const [index, subscription] of due.entries()) {
+    const key = keys[index];
+    if (alreadySent.has(key) || !subscription.currentPeriodEnd) continue;
+
+    const periodEndLabel = formatDate(subscription.currentPeriodEnd);
+    const role = roleT(subscription.userRole.role);
+    await notifyCritical({
+      notificationId: key,
+      userId: subscription.userRole.userId,
+      type: "SUBSCRIPTION_EXPIRING",
+      title: emailT("freePlanEnding.heading"),
+      message: emailT("freePlanEnding.body", { role, periodEndLabel }),
+      data: {
+        role: subscription.userRole.role,
+        href: "/dashboard/settings/billing",
+      },
+      email: {
+        subject: emailT("freePlanEnding.subject"),
+        html: bookingEmailShell({
+          t: emailT,
+          heading: emailT("freePlanEnding.heading"),
+          body: emailT("freePlanEnding.body", {
+            role: `<strong>${escapeHtml(role)}</strong>`,
+            periodEndLabel: `<strong>${periodEndLabel}</strong>`,
+          }),
+          ctaLabel: emailT("freePlanEnding.cta"),
+          ctaUrl: billingUrl(),
+        }),
+        dedupe: [key],
+      },
+    });
+    sent++;
+  }
   return sent;
 }
 
@@ -781,12 +874,14 @@ export async function sendSubscriptionRenewalReminders() {
 export async function expireLocalSubscriptions() {
   const now = new Date();
 
-  // While billing is off, a free plan that has reached its end starts a
-  // new term instead of expiring (lib/payments/free-plan.ts). Done first, so these
-  // rows have a future end date by the time the expiry query below runs
-  // and it never touches them. The where clause is renewsAutomatically()
-  // expressed as a query.
-  if (!features.billingEnabled) {
+  // While no payment method is on, a free plan that has reached its end
+  // starts a new term instead of expiring (lib/payments/free-plan.ts). Done
+  // first, so these rows have a future end date by the time the expiry
+  // query below runs and it never touches them. The where clause is
+  // renewsAutomatically() expressed as a query. Once MoMo, ZaloPay or bank
+  // transfer is on this is skipped, and a free plan at its end expires
+  // below like any other plan.
+  if (!isAnyPaymentMethodEnabled()) {
     await db.subscription.updateMany({
       where: {
         status: "ACTIVE",
