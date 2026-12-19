@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 import { rolePricesVnd } from "@/lib/constants/plans";
 import { features, isAnyPaymentMethodEnabled } from "@/lib/features";
@@ -43,15 +45,29 @@ export default async function BillingSettingsPage() {
   // on; only shows this flat message when every payment method is off.
   if (!isAnyPaymentMethodEnabled()) {
     const t = await getTranslations("dashboardSettings.billing");
+    // Free plans renew themselves while nothing can be paid, so a role that
+    // is no longer active here had a plan an admin assigned with an end
+    // date. "Free, nothing to do" would contradict the "plan ended" email it
+    // was sent; the way back is support, which can assign a plan again.
+    const lapsed = userRoles.some((ur) => !ur.active);
     return (
       <div className="rounded-[var(--fg-radius-lg)] border border-border-subtle bg-surface-card p-8 text-center">
         {/* h2: the settings layout above already carries the page's h1. */}
         <h2 className="text-heading-lg text-text-primary">
-          {t("disabledTitle")}
+          {t(lapsed ? "lapsedTitle" : "disabledTitle")}
         </h2>
         <p className="mt-2 text-body-md text-text-secondary">
-          {t("disabledBody")}
+          {t(lapsed ? "lapsedBody" : "disabledBody")}
         </p>
+        {lapsed ? (
+          <Button
+            className="mt-4"
+            nativeButton={false}
+            render={<Link href="/contact" />}
+          >
+            {t("lapsedCta")}
+          </Button>
+        ) : null}
       </div>
     );
   }

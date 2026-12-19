@@ -16,6 +16,7 @@ import { auth } from "@/lib/auth";
 import { loadAccountStatus } from "@/lib/auth-helpers";
 import { features } from "@/lib/features";
 import { hasPublicPlaces } from "@/services/places";
+import { providerPlanIsFree } from "@/services/subscription";
 import { tabTitle } from "@/lib/page-title";
 
 // The area's own fallback title. Without it a page here that names no title
@@ -44,9 +45,10 @@ export default async function DashboardLayout({
   // The photo-spot question for the menu is asked alongside it, not after it
   // (27/11/2026): the two do not depend on each other, and the page below
   // cannot start reading its own data until this layout has returned.
-  const [user, placesEnabled] = await Promise.all([
+  const [user, placesEnabled, freePlan] = await Promise.all([
     loadAccountStatus(session.user.id),
     hasPublicPlaces(),
+    providerPlanIsFree(session.user.id),
   ]);
 
   // Same live-status check as requireAuth() (src/lib/auth-helpers.ts) —
@@ -79,7 +81,11 @@ export default async function DashboardLayout({
 
   return (
     <ScopedMessages scope="dashboard">
-      <DashboardShell placesEnabled={placesEnabled} userId={session.user.id}>
+      <DashboardShell
+        placesEnabled={placesEnabled}
+        freePlan={freePlan}
+        userId={session.user.id}
+      >
         {children}
       </DashboardShell>
     </ScopedMessages>
@@ -90,10 +96,12 @@ export default async function DashboardLayout({
 // place; nothing about it changed.
 function DashboardShell({
   placesEnabled,
+  freePlan,
   userId,
   children,
 }: {
   placesEnabled: boolean;
+  freePlan: boolean;
   userId: string;
   children: React.ReactNode;
 }) {
@@ -117,6 +125,7 @@ function DashboardShell({
           <aside className="sticky top-[104px] hidden lg:block">
             <DashboardSidebar
               marketplaceEnabled={features.marketplaceEnabled}
+              freePlan={freePlan}
             />
           </aside>
 

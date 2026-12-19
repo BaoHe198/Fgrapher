@@ -7,7 +7,9 @@ import { getTranslations } from "next-intl/server";
 import {
   bookingEmailShell,
   receiptEmailHtml,
+  subscriptionEndedCopy,
   subscriptionEndedEmailHtml,
+  type SubscriptionEndedVariant,
 } from "@/lib/email";
 import { revalidatePublicProfile } from "@/lib/cache";
 import {
@@ -72,6 +74,10 @@ export function paymentErrorKey(code: string) {
 
 function billingUrl() {
   return `${process.env.NEXTAUTH_URL ?? ""}/dashboard/settings/billing`;
+}
+
+function contactUrl() {
+  return `${process.env.NEXTAUTH_URL ?? ""}/contact`;
 }
 
 // No request/cookie context in a webhook/cron/admin-action call — defaults
@@ -937,17 +943,27 @@ export async function expireLocalSubscriptions() {
     // The role's profile is now unpublished — clear it from public caches.
     await revalidatePublicProfile(subscription.userRole.userId);
 
+    // With every payment method off the only plans that still end are ones
+    // an admin assigned with an end date; the billing page then says
+    // "free, nothing to do", so the email points to support instead.
+    const variant: SubscriptionEndedVariant = !isAnyPaymentMethodEnabled()
+      ? "contact"
+      : subscription.plan === FREE_PLAN
+        ? "free"
+        : "paid";
+    const copy = subscriptionEndedCopy(emailT, variant);
     await notifyCritical({
       userId: subscription.userRole.userId,
       type: "SUBSCRIPTION_CANCELLED",
-      title: emailT("subscriptionEnded.heading"),
-      message: emailT("subscriptionEnded.body"),
+      title: copy.heading,
+      message: copy.body,
       data: { role: subscription.userRole.role },
       email: {
-        subject: emailT("subscriptionEnded.heading"),
+        subject: copy.heading,
         html: subscriptionEndedEmailHtml({
           t: emailT,
-          billingUrl: billingUrl(),
+          billingUrl: variant === "contact" ? contactUrl() : billingUrl(),
+          variant,
         }),
         dedupe: [subscription.id, "EXPIRED"],
       },

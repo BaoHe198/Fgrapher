@@ -3700,6 +3700,9 @@
       "keepSubscription": "Keep subscription",
       "disabledTitle": "Fgrapher is currently free for all service providers",
       "disabledBody": "We'll give at least 30 days' notice before we start charging. No action is needed on this page.",
+      "lapsedTitle": "Your plan has ended",
+      "lapsedBody": "Your provider profile is hidden from search for now. Fgrapher does not take online payments yet; contact support to have it reactivated. Your data is kept.",
+      "lapsedCta": "Contact support",
       "paymentCreateFailed": "Couldn't start the payment. Please try again.",
       "billingIntervalLabel": "Billing interval",
       "payWithMomo": "Pay with MoMo",
@@ -4232,8 +4235,12 @@
       },
       "subscriptionEnded": {
         "heading": "Your subscription has ended",
-        "body": "Your Fgrapher Pro subscription has ended and your profile is no longer visible in search. All your data is kept — reactivate anytime to pick up right where you left off.",
-        "cta": "Reactivate"
+        "body": "Your Fgrapher subscription has ended and your profile is no longer visible in search. All your data is kept — reactivate anytime to pick up right where you left off.",
+        "cta": "Reactivate",
+        "freeHeading": "Your free period has ended",
+        "freeBody": "Your free period on Fgrapher has ended and your profile is hidden from search for now. All your data is kept — choose a plan and pay anytime to bring the profile back.",
+        "contactBody": "Your Fgrapher subscription has ended and your profile is no longer visible in search. All your data is kept. Contact support to reactivate it.",
+        "contactCta": "Contact support"
       },
       "receipt": {
         "heading": "Payment received",
@@ -6619,6 +6626,7 @@
     },
     "dashboardSidebar": {
       "planPro": "Pro — {role}",
+      "planFree": "Free — {role}",
       "currentPlan": "Current plan",
       "managePlan": "Manage plan",
       "menuTitle": "Dashboard menu"

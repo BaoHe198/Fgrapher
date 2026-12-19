@@ -3700,6 +3700,9 @@
       "keepSubscription": "Giữ gói đăng ký",
       "disabledTitle": "Hiện tại Fgrapher đang miễn phí cho toàn bộ nhà cung cấp dịch vụ",
       "disabledBody": "Chúng tôi sẽ thông báo trước ít nhất 30 ngày trước khi bắt đầu thu phí. Không cần làm gì thêm ở trang này.",
+      "lapsedTitle": "Gói của bạn đã hết hạn",
+      "lapsedBody": "Hồ sơ nhà cung cấp của bạn đang tạm ẩn khỏi tìm kiếm. Fgrapher chưa nhận thanh toán trực tuyến; hãy liên hệ bộ phận hỗ trợ để được kích hoạt lại. Dữ liệu của bạn vẫn được giữ nguyên.",
+      "lapsedCta": "Liên hệ hỗ trợ",
       "paymentCreateFailed": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
       "billingIntervalLabel": "Chu kỳ thanh toán",
       "payWithMomo": "Thanh toán qua MoMo",
@@ -4232,8 +4235,12 @@
       },
       "subscriptionEnded": {
         "heading": "Gói đăng ký của bạn đã kết thúc",
-        "body": "Gói đăng ký Fgrapher Pro của bạn đã kết thúc và hồ sơ của bạn không còn hiển thị trong tìm kiếm. Toàn bộ dữ liệu của bạn vẫn được lưu giữ — kích hoạt lại bất cứ lúc nào để tiếp tục.",
-        "cta": "Kích hoạt lại"
+        "body": "Gói đăng ký của bạn trên Fgrapher đã kết thúc và hồ sơ của bạn không còn hiển thị trong tìm kiếm. Toàn bộ dữ liệu của bạn vẫn được lưu giữ — kích hoạt lại bất cứ lúc nào để tiếp tục.",
+        "cta": "Kích hoạt lại",
+        "freeHeading": "Thời gian miễn phí của bạn đã kết thúc",
+        "freeBody": "Thời gian dùng miễn phí của bạn trên Fgrapher đã kết thúc và hồ sơ của bạn tạm ẩn khỏi tìm kiếm. Toàn bộ dữ liệu của bạn vẫn được lưu giữ — chọn gói và thanh toán bất cứ lúc nào để hồ sơ hiện lại.",
+        "contactBody": "Gói đăng ký của bạn trên Fgrapher đã kết thúc và hồ sơ của bạn không còn hiển thị trong tìm kiếm. Toàn bộ dữ liệu của bạn vẫn được lưu giữ. Hãy liên hệ bộ phận hỗ trợ để kích hoạt lại.",
+        "contactCta": "Liên hệ hỗ trợ"
       },
       "receipt": {
         "heading": "Đã nhận thanh toán",
@@ -6619,6 +6626,7 @@
     },
     "dashboardSidebar": {
       "planPro": "Pro — {role}",
+      "planFree": "Miễn phí — {role}",
       "currentPlan": "Gói hiện tại",
       "managePlan": "Quản lý gói",
       "menuTitle": "Menu bảng điều khiển"

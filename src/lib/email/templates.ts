@@ -642,18 +642,57 @@ export function subscriptionCancellingEmailHtml({
   });
 }
 
+/**
+ * Which "your plan has ended" wording fits — subscriptionEndedCopy() picks it.
+ *  - "paid": a plan someone paid for (or an admin assigned) ran out and the
+ *    holder can pay to come back on the billing page;
+ *  - "free": the free plan ran out after payments were switched on;
+ *  - "contact": nothing can be paid right now (every payment method off),
+ *    so the way back is support, not the billing page.
+ */
+export type SubscriptionEndedVariant = "paid" | "free" | "contact";
+
+export function subscriptionEndedCopy(
+  t: EmailT,
+  variant: SubscriptionEndedVariant,
+) {
+  if (variant === "free") {
+    return {
+      heading: t("subscriptionEnded.freeHeading"),
+      body: t("subscriptionEnded.freeBody"),
+      cta: t("subscriptionEnded.cta"),
+    };
+  }
+  if (variant === "contact") {
+    return {
+      heading: t("subscriptionEnded.heading"),
+      body: t("subscriptionEnded.contactBody"),
+      cta: t("subscriptionEnded.contactCta"),
+    };
+  }
+  return {
+    heading: t("subscriptionEnded.heading"),
+    body: t("subscriptionEnded.body"),
+    cta: t("subscriptionEnded.cta"),
+  };
+}
+
 export function subscriptionEndedEmailHtml({
   t,
   billingUrl,
+  variant = "paid",
 }: {
   t: EmailT;
+  /** Where the button goes: the billing page, or /contact for "contact". */
   billingUrl: string;
+  variant?: SubscriptionEndedVariant;
 }) {
+  const copy = subscriptionEndedCopy(t, variant);
   return bookingEmailShell({
     t,
-    heading: t("subscriptionEnded.heading"),
-    body: t("subscriptionEnded.body"),
-    ctaLabel: t("subscriptionEnded.cta"),
+    heading: copy.heading,
+    body: copy.body,
+    ctaLabel: copy.cta,
     ctaUrl: billingUrl,
   });
 }
